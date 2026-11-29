@@ -27,7 +27,20 @@ begin
   raise exception 'Invalid quantity accepted';
  exception when check_violation then null; end;
  begin
-  assert public.save_household_recipe(target,rid,1,draft||'{"prepMinutes":null,"cookMinutes":null,"totalMinutes":35,"image":"https://images.example/recipe.jpg","ingredients":[{"name":"Muskatnuss","unit":"unspecified","quantity":null,"optional":false}]}')=2;
+  begin
+  assert public.save_household_recipe(target,rid,1,draft||'{"image":"data:image/jpeg;base64,/9j/4AAQ"}')=2;
+  assert (select r.draft->>'image' from public.household_recipes r where r.id=rid)='data:image/jpeg;base64,/9j/4AAQ';
+  raise exception 'Rollback photo fixture' using errcode='P0002';
+ exception when no_data_found then null; end;
+ begin
+  perform public.save_household_recipe(target,rid,1,draft||'{"image":"data:image/svg+xml;base64,AAAA"}');
+  raise exception 'Unsafe image format accepted';
+ exception when check_violation then null; end;
+ begin
+  perform public.save_household_recipe(target,rid,1,draft||jsonb_build_object('image','data:image/jpeg;base64,/9j/'||repeat('AAAA',24000)));
+  raise exception 'Oversized recipe image accepted';
+ exception when check_violation then null; end;
+ assert public.save_household_recipe(target,rid,1,draft||'{"prepMinutes":null,"cookMinutes":null,"totalMinutes":35,"image":"https://images.example/recipe.jpg","ingredients":[{"name":"Muskatnuss","unit":"unspecified","quantity":null,"optional":false}]}')=2;
   assert (select r.draft->'prepMinutes' from public.household_recipes r where r.id=rid)='null'::jsonb;
   raise exception 'Rollback optional-field fixture' using errcode='P0002';
  exception when no_data_found then null; end;

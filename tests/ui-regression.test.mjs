@@ -41,8 +41,8 @@ test('editing targets an explicit date with searchable nonnative recipe picker',
 test('Bring-first export uses clipboard and no second checkbox shopping workflow',()=>{
  assert.match(html,/id="shopping-copy"/);
  assert.match(html,/id="shopping-copy-status"/);
- assert.match(js,/function shoppingTransferText\(\)/);
- assert.match(js,/navigator\.clipboard\.writeText\(shoppingTransferText\(\)\)/);
+ assert.match(js,/shoppingListText\(transferManifest\(\),state.names\)/);
+ assert.match(js,/navigator\.clipboard\.writeText\(text\)/);
  const shopping=js.slice(js.indexOf('function renderShopping(){'),js.indexOf('function currentServings(recipe){'));
  assert.doesNotMatch(shopping,/data-shopping=/);
  assert.match(css,/\.shopping-date-panel\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/s);

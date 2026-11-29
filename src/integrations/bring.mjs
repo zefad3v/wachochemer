@@ -14,6 +14,15 @@ export function prepareRecipeImport(recipe,requestedQuantity,publicUrl){
   importUrl:'https://api.getbring.com/rest/bringrecipes/deeplink?'+params,
   recipeSavedInBring:'unknown',ingredientsOnBringList:'unknown',transferVerified:false};
 }
+export function recipeImportUrl(recipe) {
+ if (recipe.householdRecipe) {
+  try {
+   const url=new URL(recipe.source);
+   return url.protocol==='https:' && !url.username && !url.password ? url.href : null;
+  } catch {return null;}
+ }
+ return recipe.slug?'https://zefad3v.github.io/wachochemer/rezepte/'+encodeURIComponent(recipe.slug)+'/':null;
+}
 export function buildTransferManifest(plan,recipes,from,to,{includeOptional=false,extras=[],publicRecipeUrl=()=>null}={}){
  const days=new Set(datesBetween(from,to));
  const usable=Object.fromEntries(Object.entries(recipes).filter(([,r])=>validRecipe(r)));
@@ -56,10 +65,13 @@ export function buildTransferManifest(plan,recipes,from,to,{includeOptional=fals
   bringState:{recipeSavedInBring:'unknown',ingredientsOnBringList:'unknown',transferVerified:false}};
 }
 export const serializeManifest=manifest=>JSON.stringify(manifest,null,2)+'\n';
-export function manifestText(manifest,names={}){
+export function shoppingListText(manifest,names={}){
  const amount=x=>x.unit==='unspecified'?'ohne Mengenangabe':x.quantity===null?'nach Geschmack':new Intl.NumberFormat('de-CH',{maximumFractionDigits:2}).format(x.quantity)+(x.quantityMax!=null?'–'+new Intl.NumberFormat('de-CH',{maximumFractionDigits:2}).format(x.quantityMax):'')+' '+unitLabels[x.unit];
+ return [  ...manifest.items.map(x=>(names[x.ingredientId]||x.ingredientId)+' · '+amount(x)+(x.optional?' (optional)':'')),
+  ...manifest.extras.map(x=>x.title)].join('\n');
+}
+export function manifestText(manifest,names={}){
  return ['Wa chochemer, '+manifest.range.from+' bis '+manifest.range.to,
-  ...manifest.items.map(x=>(names[x.ingredientId]||x.ingredientId)+' · '+amount(x)+(x.optional?' (optional)':'')),
-  ...manifest.extras.map(x=>x.title),...manifest.warnings.map(x=>'Hinweis: '+(mealKeyLabel(x.key)||names[x.key]||x.key)+': '+x.message),
+  shoppingListText(manifest,names),...manifest.warnings.map(x=>'Hinweis: '+(mealKeyLabel(x.key)||names[x.key]||x.key)+': '+x.message),
   'Nur vorbereitet. In Bring! gespeicherte Rezepte und Zutaten auf der Einkaufsliste sind nicht überprüft.'].join('\n');
 }

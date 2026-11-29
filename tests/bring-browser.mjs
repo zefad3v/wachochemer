@@ -22,8 +22,8 @@ try{
  const optional=JSON.parse(readFileSync(await d.path(),'utf8'));check(optional.items.length>before);
  // Clipboard mocked locally: test fallback text without touching a Bring account.
  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedText=text}},configurable:true}));
- await page.locator('#shopping-copy').click();check((await page.evaluate(()=>window.copiedText)).includes('nicht überprüft'));
- check((await page.locator('#shopping-copy-status').textContent()).includes('müend si no'));
+ await page.locator('#shopping-copy').click();check((await page.evaluate(()=>window.copiedText)).split('\n').length>1);
+ check((await page.locator('#shopping-copy-status').textContent()).includes('Zutaten kopiert'));
  check(await page.locator('#shopping-items input[type=checkbox]').count()===0);
  check(errors.length===0);console.log(n+' Bring browser checks passed');
 }finally{await browser.close()}
