@@ -6,9 +6,9 @@ import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./pl
 import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/domain/planning.mjs";
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
-import {buildTransferManifest,serializeManifest,manifestText} from "../src/integrations/bring.mjs";
-import {householdRecipe} from './household-recipes.mjs?v=20261122-spices';
-import {recipeEditor} from './recipe-editor.mjs?v=20261128-import-feedback';
+import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261129-recipe-bring";
+import {householdRecipe} from './household-recipes.mjs?v=20261129-recipe-bring';
+import {recipeEditor} from './recipe-editor.mjs?v=20261129-recipe-bring';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;
@@ -434,10 +434,23 @@ function transferManifest(){
  if(state.planBlocked||state.archiveStatus!=="ready")throw Error("Lade zuerst den Plan und die Rezepte oder stelle die Daten wieder her.");
  return buildTransferManifest(state.plan,state.recipes,state.shopping.from,state.shopping.to,{
   includeOptional:byId("shopping-optional").checked,extras:state.extras,
-  publicRecipeUrl:recipe=>!recipe.householdRecipe&&recipe.slug?"https://zefad3v.github.io/wachochemer/rezepte/"+encodeURIComponent(recipe.slug)+"/":null
+  publicRecipeUrl:recipeImportUrl
  });
 }
-function shoppingTransferText(){return manifestText(transferManifest(),state.names)}
+async function copyForBring(text,status){
+ try{
+  if(!text)throw Error("Keine Zutaten zum Kopieren vorhanden.");
+  if(!navigator.clipboard?.writeText)throw Error("Die Zwischenablage ist in diesem Browser nicht verfügbar.");
+  await navigator.clipboard.writeText(text);
+  status.textContent="Zutaten kopiert. Übernimm sie in deine Bring! Liste.";
+ }catch(error){status.textContent=error.message;}
+}
+function openBringWeek(){
+ const days=weekDays();
+ changeShoppingRange(localISO(days[0].date),localISO(days[6].date));
+ byId("shopping-copy-status").textContent="";
+ showTab("shopping");
+}
 function renderShopping(){
  byId("shopping-from").value=state.shopping.from;
  byId("shopping-to").value=state.shopping.to;
@@ -451,7 +464,13 @@ function renderShopping(){
  }
  const {items}=totals;
  const skipped=totals.warnings;
- byId("bring-imports").innerHTML=totals.cooking.map(row=>'<p>'+escapeHtml(mealKeyLabel(row.mealKey)+" · "+row.title+" · "+row.cookedServings+" Portionen")+(row.officialImport?' <a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(row.officialImport.importUrl)+'">Einzelrezept in Bring! öffnen</a>':' · Kein Einzelimport verfügbar')+'</p>').join("");
+ byId("bring-imports").innerHTML=totals.cooking.map(row=>'<p>'+escapeHtml(mealKeyLabel(row.mealKey)+" · "+row.title+" · "+row.cookedServings+" Portionen")+ (row.officialImport?' <a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(row.officialImport.importUrl)+'">'+(state.recipes[row.recipeId]?.householdRecipe?'Originalquelle in Bring! öffnen':'Einzelrezept in Bring! öffnen')+'</a>':'')+' <button type="button" data-bring-meal="'+escapeHtml(row.mealKey)+'">Zutaten kopieren</button></p>').join("");
+ byId("bring-imports").querySelectorAll("[data-bring-meal]").forEach(button=>button.onclick=()=>{
+  const row=totals.cooking.find(item=>item.mealKey===button.dataset.bringMeal);
+  const recipe=state.recipes[row.recipeId],factor=row.cookedServings/recipe.baseServings;
+  const lines=recipe.ingredients.filter(item=>totals.includeOptional||!item.optional).map(item=>formatIngredient(item,factor));
+  copyForBring(lines.join("\n"),byId("shopping-copy-status"));
+ });
  byId("bring-warnings").textContent=totals.warnings.map(x=>(mealKeyLabel(x.key)||state.names[x.key]||x.key)+": "+x.message).join("\n");
  const days=new Set(datesBetween(from,to));
  const extras=state.extras.filter(x=>days.has(x.date));
@@ -492,6 +511,9 @@ function renderPortions(recipe){
  byId("portion-plus").disabled=count>=1000;
  byId("dialog-meta").innerHTML='<span>◷ '+(recipe.totalMinutes??((recipe.prepMinutes||0)+(recipe.cookMinutes||0)))+' Min.</span>'+ (recipe?.activeMinutes!=null?'<span>'+recipe.activeMinutes+' Min. aktiv</span>':'')+'<span>♙ '+count+' '+(count===1?'Portion':'Portionen')+'</span>';
  byId("portion-session-note").hidden=state.plannedServings===null||count===state.plannedServings;
+ const bringLink=byId("dialog-bring-link");
+ const url=recipeImportUrl(recipe);
+ if(bringLink && url)bringLink.href=prepareRecipeImport(recipe,count,url).importUrl;
  const list=byId("dialog-ingredients");
  const checked=new Set([...list.querySelectorAll('input:checked')].map(el=>Number(el.dataset.index)));
  list.innerHTML=recipe.ingredients.map((row,i)=>'<li class="'+(checked.has(i)?'done':'')+'"><input type="checkbox" data-index="'+i+'" aria-label="'+escapeHtml(formatIngredient(row,factor))+'" id="ingredient-check-'+i+'"'+(checked.has(i)?' checked':'')+'><label for="ingredient-check-'+i+'">'+escapeHtml(formatIngredient(row,factor))+'</label></li>').join("");
@@ -529,18 +551,34 @@ function openRecipe(item){
  byId("dialog-hero").hidden=!item.image;
  if(item.image)image.src=item.image;
  else image.removeAttribute("src");
- byId("dialog-category").textContent=recipe?(recipe.householdRecipe?"HAUSHALTSREZEPT":(item.imageGenerated?"STARTREZEPT · KI-BILD":"STARTREZEPT")):"REZEPT NICHT VERFÜGBAR";
+ byId("dialog-category").textContent=recipe?(recipe.householdRecipe?"EIGENES REZEPT":(item.imageGenerated?"MITGELIEFERT · KI-BILD":"MITGELIEFERT")):"REZEPT NICHT VERFÜGBAR";
  byId("dialog-title").textContent=recipe?.title||item.title;
  byId("dialog-description").textContent=recipe?.description||item.description;
  byId("dialog-meta").innerHTML='<span>◷ '+(recipe?(recipe.totalMinutes??((recipe.prepMinutes||0)+(recipe.cookMinutes||0))):item.minutes)+' Min.</span>'+ (recipe?.activeMinutes!=null?'<span>'+recipe.activeMinutes+' Min. aktiv</span>':'')+'<span>♙ '+(recipe?.baseServings||3)+' Portionen</span>';
  byId("dialog-favourite").textContent=state.favorites.has(item.id)?"♥":"♡";
  byId("dialog-favourite").classList.toggle("liked",state.favorites.has(item.id));
  byId("dialog-favourite").dataset.id=item.id;
- const actions=byId("dialog-actions");
+ const actions=byId("dialog-actions"),bringStatus=byId("dialog-bring-status");
+ bringStatus.textContent="";
+ byId("dialog-bring-options").hidden=true;
  if(recipe){
-  const live="https://zefad3v.github.io/wachochemer/rezepte/"+encodeURIComponent(recipe.slug)+"/";
   actions.innerHTML='<button class="main-action" type="button" id="jump-to-ingredients">Kochmodus starten</button>'+
-  (recipe.householdRecipe?'':'<a class="bring-action" href="'+live+'" target="_blank" rel="noopener noreferrer" aria-label="Bring! Import auf der veröffentlichten Rezeptseite öffnen" title="Bring! öffnet die Rezeptseite. Die gewählte Portionszahl dort nochmals einstellen.">'+bringIcon()+'</a>');
+   '<button class="bring-action" type="button" id="dialog-bring" aria-expanded="false" aria-controls="dialog-bring-options">'+bringIcon()+'Bring!</button>';
+  const bringButton=byId("dialog-bring"),bringOptions=byId("dialog-bring-options"),bringLink=byId("dialog-bring-link");
+  const hasSource=!!recipeImportUrl(recipe);
+  bringLink.hidden=!hasSource;
+  if(!hasSource)bringLink.removeAttribute("href");
+  bringLink.textContent=recipe.householdRecipe?"Originalquelle in Bring! öffnen":"Rezept in Bring! öffnen";
+  byId("dialog-bring-web").hidden=hasSource;
+  bringButton.onclick=()=>{
+   bringOptions.hidden=!bringOptions.hidden;
+   bringButton.setAttribute("aria-expanded",String(!bringOptions.hidden));
+   if(bringOptions.hidden)bringStatus.textContent="";
+  };
+  byId("dialog-bring-copy").onclick=()=>{
+   const factor=currentServings(recipe)/recipe.baseServings;
+   copyForBring(recipe.ingredients.map(row=>formatIngredient(row,factor)).join("\n"),bringStatus);
+  };
   if(recipe.householdRecipe){
    const row=state.recipeRows.find(r=>'haushalt-'+r.id===item.id);
    const edit=document.createElement('button');edit.type='button';edit.className='plan-recipe-action';edit.textContent='Rezept bearbeiten';
@@ -824,7 +862,7 @@ function init(){
  byId("open-week-overview").addEventListener("click",()=>{
   plannerView="week";renderPlanner();
  });
- byId("prepare-bring").addEventListener("click",()=>showTab("shopping"));
+ byId("prepare-bring").addEventListener("click",openBringWeek);
  byId("shopping-back").addEventListener("click",()=>showTab("week"));
  byId("settings-back").addEventListener("click",()=>showTab(state.returnTab||"week"));
  byId("meal-recipes-more").addEventListener("click",()=>{recipeChoiceLimit+=8;renderMealRecipeOptions()});
@@ -866,22 +904,16 @@ function init(){
  for(const id of ["shopping-from","shopping-to"]){
   byId(id).addEventListener("change",()=>changeShoppingRange(byId("shopping-from").value,byId("shopping-to").value));
  }
- byId("shopping-copy").addEventListener("click",async()=>{
+ byId("shopping-copy").addEventListener("click",()=>{
   const status=byId("shopping-copy-status");
-  try{
-   if(!navigator.clipboard?.writeText)throw Error("Die Zwischenablage ist in diesem Browser nicht verfügbar");
-   await navigator.clipboard.writeText(shoppingTransferText());
-   status.textContent="Zutaten kopiert. Übernimm sie jetzt in deine Bring!-Liste.";
-  }catch(err){
-   status.textContent="Kopieren fehlgeschlagen: "+err.message;
-  }
+  try{copyForBring(shoppingListText(transferManifest(),state.names),status);}
+  catch(error){status.textContent=error.message;}
  });
  byId("shopping-seven").addEventListener("click",()=>{const w=shoppingWindow(localToday());changeShoppingRange(w.from,w.to)});
  byId("shopping-following").addEventListener("click",()=>{const from=addDays(state.shopping.to,1);changeShoppingRange(from,addDays(from,6))});
  byId("shopping-plan-week").addEventListener("click",()=>{
   const days=weekDays();
-  const local=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
-  changeShoppingRange(local(days[0].date),local(days[6].date));
+  changeShoppingRange(localISO(days[0].date),localISO(days[6].date));
  });
  byId("shopping-add-form").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -948,7 +980,7 @@ function init(){
  updateDisplay();
  for(const [id,key] of [["archive-sort","sort"],["archive-duration","duration"]])byId(id).addEventListener("change",event=>{state[key]=event.target.value;renderArchive()});
  byId("recipe-search").addEventListener("input",e=>{state.query=e.target.value;renderArchive()});
- const filters=[["all","Alle"],["favorites","Favoriten"],["household","Haushalt"],["starter","Startrezepte"]];
+ const filters=[["all","Alle"],["favorites","Favoriten"],["household","Eigene"],["starter","Mitgeliefert"]];
  byId("recipe-filters").innerHTML=filters.map(([id,label])=>'<button type="button" class="filter-chip'+(id===state.filter?' active':'')+'" data-filter="'+id+'">'+label+'</button>').join("");
  byId("recipe-filters").addEventListener("click",e=>{const target=e.target.closest("[data-filter]");if(!target)return;state.filter=target.dataset.filter;renderArchive()});
  byId("start-day").value=String(state.startDay);

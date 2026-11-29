@@ -107,5 +107,31 @@ for(const width of [393,340,768]){
  console.log('PASS recipe editor geometry',width,JSON.stringify(boxes));
 }
 assert.deepEqual(errors,[]);
+const photo=await page.evaluate(async()=>{
+ // Use a raster image produced by the real browser encoder, then decode the stored output.
+ const {compressRecipePhoto}=await import('./recipe-photo.mjs');
+ const canvas=document.createElement('canvas');
+ canvas.width=1000;canvas.height=750;
+ const context=canvas.getContext('2d');
+ context.fillStyle='#369';context.fillRect(0,0,canvas.width,canvas.height);
+ const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ const jpeg=await compressRecipePhoto(png);
+ const image=new Image();image.src=jpeg;await image.decode();
+ return {jpeg:jpeg.startsWith('data:image/jpeg;base64,'),width:image.naturalWidth,height:image.naturalHeight};
+});
+assert.deepEqual(photo,{jpeg:true,width:720,height:540});
 await page.evaluate(()=>document.getElementById('house-recipe-editor').close());
+await page.locator('.archive-card').first().click();
+await page.locator('#dialog-bring').click();
+await page.locator('#portion-plus').click();
+const href=await page.locator('#dialog-bring-link').getAttribute('href');
+assert.equal(new URL(href).searchParams.get('requestedQuantity'),String(recipe.baseServings+.5));
+await page.locator('#dialog-close').click();
+await page.locator('.bottom-nav [data-tab=week]').click();
+await page.locator('#prepare-bring').click();
+assert.equal(await page.locator('#screen-shopping').isVisible(),true);
+assert.notEqual(await page.locator('#shopping-from').inputValue(),'');
+assert.notEqual(await page.locator('#shopping-to').inputValue(),'');
+assert.deepEqual(errors,[]);
+console.log('PASS raster photo compression, Bring link with selected portions and week entry');
 await browser.close();await new Promise(resolve=>server.close(resolve));

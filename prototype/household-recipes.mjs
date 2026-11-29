@@ -1,3 +1,4 @@
+import {isRecipePhoto} from './recipe-photo.mjs';
 import {UNITS,validateRecipe} from '../src/domain/model.mjs';
 
 export {unitLabels} from '../locales/format-de-CH.mjs';
@@ -72,7 +73,7 @@ export function householdRecipe(row,catalogNames) {
     return {ingredientId,quantity,...(quantityMax!=null?{quantityMax}:{}),unit,optional};
   });
   const recipe={schemaVersion:1,locale:'de-CH',id,slug:id,title:d.title,description:d.description,
-    baseServings:d.baseServings,prepMinutes:d.prepMinutes,cookMinutes:d.cookMinutes,activeMinutes:d.activeMinutes??null,totalMinutes:d.totalMinutes??null,image:d.image||null,
+    baseServings:d.baseServings,prepMinutes:d.prepMinutes,cookMinutes:d.cookMinutes,activeMinutes:d.activeMinutes??null,totalMinutes:d.totalMinutes??null,image:d.image||null,source:d.source,
     ingredients,instructions:{'de-CH':d.steps},householdRecipe:true};
   validateRecipe(recipe,new Set(Object.keys(names)));
   return {recipe,names};
@@ -82,7 +83,10 @@ export function validateDraft(d) {
     throw Error('Bitte prüfe Titel, Beschreibung und Quelle.');
   if(!Number.isInteger(d.baseServings)||d.baseServings<1||d.baseServings>999)throw Error('Bitte gib die Portionszahl des Grundrezepts ein.');
   if([d.prepMinutes,d.cookMinutes,d.totalMinutes,d.activeMinutes].some(n=>n!=null&&(!Number.isInteger(n)||n<0||n>9999)))throw Error('Bitte gib eine gültige Dauer in Minuten ein.');
-  if(d.image)canonicalSource(d.image);
+  if(d.image && !isRecipePhoto(d.image)) {
+    if(d.image.length>2000)throw Error('Der Bildlink ist zu lang.');
+    canonicalSource(d.image);
+  }
   if(!d.steps.length || d.steps.length>100 || d.steps.some(s=>!s.trim()||s.length>3000))throw Error('Prüfe die Zubereitung. Schreibe jeden Schritt auf eine eigene Zeile.');
   if(!d.ingredients.length||d.ingredients.length>100)throw Error('Gib zwischen 1 und 100 Zutaten an.');
   for(const [i,row] of d.ingredients.entries()){

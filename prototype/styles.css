@@ -674,3 +674,12 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 #house-recipe-editor .ingredient-footer label{gap:8px}
 #house-recipe-editor #house-add-ingredient{margin-block-start:16px}
 #house-recipe-editor button{box-sizing:border-box;min-height:46px}
+
+#house-photo-thumb {width:min(100%,240px);aspect-ratio:3/2;object-fit:cover;border-radius:12px}
+.photo-actions {display:flex;flex-wrap:wrap;gap:8px}
+#dialog-bring-status {margin-bottom:16px}
+
+.bring-options:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bring-options .bring-action{font-size:inherit}
+#bring-imports button{margin-inline-start:.4rem;min-height:44px}
+.is-cooking #dialog-bring-options,.is-cooking #dialog-bring-status{display:none}

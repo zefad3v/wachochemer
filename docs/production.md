@@ -65,3 +65,9 @@ Einzeilige Eingaben und Auswahlen haben einheitlich 46 Pixel Höhe. Die Zahlenfe
 ## Rezeptimport: Swissmilk und Fehlermeldungen
 
 Die Importmeldung steht direkt unter dem Importbereich. Fehler sind orange hervorgehoben und Link sowie eingefügter Text bleiben bei einem Fehler erhalten. Beim KI-Import mit einem Link verwendet der Server zuerst vollständige strukturierte Rezeptdaten. OpenAI verarbeitet eingefügten Text oder den Seiteninhalt, falls strukturierte Daten fehlen. Die Transportprüfung enthält das Swissmilk-Rezept «Nudeln mit Krautstiel-Rahmsauce».
+
+## Rezeptvorschau, Rezeptbilder und Bring!
+
+Nach dem Linkimport öffnet sich die Vorschau. Fehlende Angaben können über «Bearbeiten» ergänzt werden. Kopierte Fotos und ausgewählte Bilddateien werden als begrenztes JPEG zusammen mit dem Haushaltsrezept gespeichert. Die Rezeptrevision umfasst das Foto. Beim Update zuerst die additive Migration für Rezeptfotos in Supabase anwenden.
+
+Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezeptseiten erzeugt. Eigene Rezepte erfassen und bearbeiten die angemeldeten Haushaltsmitglieder gemeinsam. Der Bring! Import verwendet die öffentliche Rezeptseite oder die gespeicherte Originalquelle. Die Kopierfunktion übernimmt die in Wachochemer sichtbaren Zutaten und Mengen. Im Wucheplan beginnt die Einkaufsvorschau bei der angezeigten Woche. Sie bietet Einzelimporte und eine zusammengefasste Liste zum Kopieren. Die Übernahme in die Bring! Einkaufsliste erfolgt in Bring!.

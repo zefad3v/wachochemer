@@ -46,3 +46,38 @@ assert.equal(importStatus.hasAttribute('data-error'),false);
 assert.equal(importSection.open,false);
 assert.equal(form.elements.title.value,draft.title);
 console.log('PASS import feedback location, error state and draft preservation');
+
+assert.equal(el('house-preview').hidden,false);
+assert.equal(el('house-save').disabled,false);
+assert.equal(saves,2);
+editor.open();
+el('house-import-url').value=draft.source;
+account.importRecipe=async()=>({source:draft.source,draft:{...draft,baseServings:null,lines:['1 unbekannte Masseinheit Butter']}});
+el('house-read-link').click();await settle();
+assert.equal(el('house-preview').hidden,false);
+assert.equal(el('house-save').disabled,true);
+assert.match(el('house-preview-correction').textContent,/Vor dem Speichern bearbeiten/);
+el('house-revise').click();
+assert.equal(form.elements.servings.value,'');
+assert.equal(form.querySelector('.name').value,'1 unbekannte Masseinheit Butter');
+
+const photo='data:image/jpeg;base64,/9j/4AAQ';
+const canvas=w.HTMLCanvasElement.prototype;
+canvas.getContext=()=>({fillRect(){},drawImage(){}});
+canvas.toDataURL=()=>photo;
+globalThis.Image=class {naturalWidth=800;naturalHeight=600;async decode(){}};
+const paste=Object.assign(new w.Event('paste',{bubbles:true,cancelable:true}),
+  {clipboardData:{items:[{kind:'file',type:'image/png',getAsFile:()=>new Blob(['photo'],{type:'image/png'})}]}});
+editor.open(row);
+form.dispatchEvent(paste);await settle();
+assert.equal(paste.defaultPrevented,true);
+assert.equal(el('house-photo-thumb').src,photo);
+assert.equal(form.elements.image.value,'');
+form.dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(el('house-preview-image').src,photo);
+account.saveRecipe=async(_target,_id,_revision,edited)=>{assert.equal(edited.image,photo);saves++;};
+el('house-save').click();await settle();assert.equal(saves,3);
+editor.open({...row,draft:{...draft,image:photo}});
+assert.equal(el('house-photo-thumb').src,photo);
+el('house-remove-photo').click();assert.equal(el('house-photo-thumb').hidden,true);
+console.log('PASS automatic import preview, incomplete imports, pasted photo and photo removal');
