@@ -85,6 +85,8 @@ await page.locator('.bottom-nav [data-tab=archive]').click();
 assert.equal(await page.locator('.archive-card').count(),25);
 // Open the real editor handler without a cloud session; this fixture only measures layout.
 await page.evaluate(()=>document.getElementById('new-house-recipe').click());
+assert.equal(await page.evaluate(()=>document.activeElement.id),'house-recipe-editor');
+assert.equal(await page.evaluate(()=>document.getElementById('house-recipe-editor').scrollTop),0);
 await page.locator('#house-add-ingredient').click();
 for(const width of [393,340,768]){
  await page.setViewportSize({width,height:900});

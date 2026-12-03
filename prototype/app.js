@@ -6,10 +6,10 @@ import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./pl
 import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/domain/planning.mjs";
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
-import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261129-recipe-bring";
-import {householdRecipe} from './household-recipes.mjs?v=20261129-recipe-bring';
-import {recipeEditor} from './recipe-editor.mjs?v=20261129-recipe-bring';
-import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs";
+import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
+import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261203-recipe-editor';
+import {recipeEditor} from './recipe-editor.mjs?v=20261203-recipe-editor';
+import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;
 const weekdays=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
@@ -554,6 +554,7 @@ function openRecipe(item){
  byId("dialog-category").textContent=recipe?(recipe.householdRecipe?"EIGENES REZEPT":(item.imageGenerated?"MITGELIEFERT · KI-BILD":"MITGELIEFERT")):"REZEPT NICHT VERFÜGBAR";
  byId("dialog-title").textContent=recipe?.title||item.title;
  byId("dialog-description").textContent=recipe?.description||item.description;
+ setRecipeSourceLink(byId("dialog-source"),recipe?.source);
  byId("dialog-meta").innerHTML='<span>◷ '+(recipe?(recipe.totalMinutes??((recipe.prepMinutes||0)+(recipe.cookMinutes||0))):item.minutes)+' Min.</span>'+ (recipe?.activeMinutes!=null?'<span>'+recipe.activeMinutes+' Min. aktiv</span>':'')+'<span>♙ '+(recipe?.baseServings||3)+' Portionen</span>';
  byId("dialog-favourite").textContent=state.favorites.has(item.id)?"♥":"♡";
  byId("dialog-favourite").classList.toggle("liked",state.favorites.has(item.id));

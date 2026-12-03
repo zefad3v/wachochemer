@@ -1,5 +1,5 @@
-import {compressRecipePhoto,isRecipePhoto} from './recipe-photo.mjs';
-import {canonicalSource,parseAmount,parseIngredientLines,unitLabels,validateDraft} from './household-recipes.mjs?v=20261129-recipe-bring';
+import {compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261203-recipe-editor';
+import {canonicalSource,parseAmount,parseIngredientLines,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261203-recipe-editor';
 
 const el=id=>document.getElementById(id);
 const blankIngredient=()=>({name:'',quantity:null,unit:'',optional:false});
@@ -19,6 +19,7 @@ const messages={
 export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   const dialog=el('house-recipe-editor'),form=el('house-recipe-form'), fields=form.elements;
   const photoStatus=el('house-photo-status'),photoFile=el('house-photo-file');
+  const pasteTarget=el('house-paste-target'),pasteField=el('house-photo-clipboard');
   const status=el('house-editor-status'),importStatus=el('house-import-status'),container=el('house-ingredients');
   function feedback(node,text='',error=false){
     node.toggleAttribute('data-error',error);
@@ -75,11 +76,11 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function open(row=null) {
     generation++;busy=false;dirty=false;target=household();id=row?.id??crypto.randomUUID();revision=row?.revision??0;
     preview=null;edit(row?.draft??blank());el('house-import').hidden=!!row;el('house-import').open=false;
-    el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);el('house-paste-target').hidden=true;
+    el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);pasteTarget.hidden=true;pasteField.replaceChildren();
     el('house-reload-recipe').hidden=true;el('house-delete').hidden=!row;
     el('house-editor-title').textContent=row?'Rezept bearbeiten':'Rezept erfassen';
     setBusy(false);if(!dialog.open)dialog.showModal();
-    dialog.scrollTop=0;
+    dialog.focus({preventScroll:true});dialog.scrollTop=0;
   }
   function setBusy(value){
     busy=value;
@@ -106,37 +107,64 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       }
     }finally{if(active())setBusy(false);}
   }
-  function usePhoto(getFile) {
+  function revealPasteField() {
+    pasteTarget.hidden=false;
+    feedback(photoStatus,'Halte das Feld gedrückt und wähle «Einsetzen».');
+  }
+  function usePhoto(getPhoto) {
+    const wasInPasteField=document.activeElement===pasteField;
     job(async active=>{
-      const file=await getFile();
-      if(!file || !active())return;
-      feedback(photoStatus,'Bild wird verarbeitet …');
-      const data=await compressRecipePhoto(file);
+      const input=await getPhoto();
       if(!active())return;
-      setPhoto(data);dirty=true;el('house-paste-target').hidden=true;
+      if(!input){revealPasteField();return;}
+      feedback(photoStatus,'Bild wird verarbeitet …');
+      let value;
+      if(typeof input==='string' && /^https:/i.test(input)){
+        value=canonicalSource(input);
+        if(value.length>2000)throw Error('Der Bildlink ist zu lang.');
+      }else{
+        const file=typeof input==='string'?await (await fetch(input)).blob():input;
+        value=await compressRecipePhoto(file);
+      }
+      if(!active())return;
+      setPhoto(value);dirty=true;pasteTarget.hidden=true;pasteField.replaceChildren();
       feedback(photoStatus,'Bild in den Entwurf eingefügt.');
+      if(wasInPasteField)dialog.focus({preventScroll:true});
     },photoStatus);
   }
   form.addEventListener('paste',event=>{
-    const item=Array.from(event.clipboardData?.items||[]).find(item=>item.kind==='file'&&item.type.startsWith('image/'));
-    const file=item?.getAsFile() || Array.from(event.clipboardData?.files||[]).find(file=>file.type.startsWith('image/'));
-    if(event.target.id==='house-photo-clipboard')event.preventDefault();
-    if(!file)return;
-    event.preventDefault();usePhoto(()=>file);
+    const inPasteField=event.target===pasteField;
+    const input=clipboardPhoto(event.clipboardData,inPasteField);
+    if(!input)return;
+    event.preventDefault();
+    if(!busy)usePhoto(()=>input);
   });
-  el('house-paste-photo').onclick=()=>usePhoto(async()=>{
-    if(navigator.clipboard?.read){
+  // WebKit may insert into a rich editable region without exposing the image in the paste event.
+  pasteField.addEventListener('input',()=>{
+    const input=clipboardPhoto(null,true,pasteField);
+    pasteField.replaceChildren();
+    if(input)usePhoto(()=>input);
+    else feedback(photoStatus,'Kein Bild empfangen. Wähle ein Foto oder füge einen Bildlink ein.',true);
+  });
+  el('house-paste-photo').onclick=()=>{
+    if(!navigator.clipboard?.read){revealPasteField();return;}
+    usePhoto(async()=>{
       let items;
-      try {items=await navigator.clipboard.read();}catch{}
-      for(const item of items||[]){
+      try {items=await navigator.clipboard.read();}catch{return null;}
+      for(const item of items){
         const type=item.types.find(type=>type.startsWith('image/'));
-        if(type)return item.getType(type);
+        if(type){try{return await item.getType(type);}catch{/* Try the HTML representation below. */}}
+        if(item.types.includes('text/html')){
+          try{
+            const html=await (await item.getType('text/html')).text();
+            const input=clipboardPhoto({getData:key=>key==='text/html'?html:''},true);
+            if(input)return input;
+          }catch{/* Native paste remains available. */}
+        }
       }
-    }
-    el('house-paste-target').hidden=false;
-    feedback(photoStatus,'Halte das Feld gedrückt und wähle «Einsetzen» oder verwende die Tastenkombination zum Einfügen.');
-    return null;
-  });
+      return null;
+    });
+  };
   el('house-choose-photo').onclick=()=>photoFile.click();
   photoFile.onchange=()=>{
     const [file]=photoFile.files;
@@ -187,12 +215,12 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     const image=el('house-preview-image');
     image.hidden=!draft.image;
     if(draft.image)image.src=draft.image;else image.removeAttribute('src');
-    el('house-preview-source').textContent=draft.source;
+    setRecipeSourceLink(el('house-preview-source'),draft.source);
     list('house-preview-ingredients',draft.ingredients.map(r=>[r.quantityMax!=null?r.quantity+'–'+r.quantityMax:r.quantity,unitLabels[r.unit],r.name,r.optional?'(optional)':''].filter(x=>x!=null&&x!=='').join(' ')));
     list('house-preview-steps',draft.steps);
     el('house-editor-title').textContent='Rezept prüfen';el('house-editor-input').hidden=true;el('house-preview').hidden=false;
     el('house-save').disabled=busy||!preview;
-    dialog.scrollTop=0;el('house-editor-title').focus({preventScroll:true});
+    dialog.focus({preventScroll:true});dialog.scrollTop=0;
   }
   form.onsubmit=event=>{
     event.preventDefault();if(busy)return;

@@ -81,3 +81,25 @@ editor.open({...row,draft:{...draft,image:photo}});
 assert.equal(el('house-photo-thumb').src,photo);
 el('house-remove-photo').click();assert.equal(el('house-photo-thumb').hidden,true);
 console.log('PASS automatic import preview, incomplete imports, pasted photo and photo removal');
+
+editor.open(row);
+assert.equal(w.document.activeElement,el('house-recipe-editor'));
+const pasteField=el('house-photo-clipboard');
+el('house-paste-target').hidden=false;
+const richPaste=Object.assign(new w.Event('paste',{bubbles:true,cancelable:true}),{
+ clipboardData:{getData:type=>type==='text/html'?'<img src="https://images.example/copied.jpg" alt="">':''}
+});
+pasteField.dispatchEvent(richPaste);await settle();
+assert.equal(richPaste.defaultPrevented,true);
+assert.equal(el('house-photo-thumb').src,'https://images.example/copied.jpg');
+el('house-paste-target').hidden=false;
+const nativePhoto=w.document.createElement('img');
+nativePhoto.src='https://images.example/native.jpg';
+pasteField.append(nativePhoto);
+pasteField.dispatchEvent(new w.Event('input',{bubbles:true}));await settle();
+assert.equal(el('house-photo-thumb').src,'https://images.example/native.jpg');
+assert.equal(pasteField.childNodes.length,0);
+form.dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(el('house-preview-source').href,draft.source);
+assert.equal(el('house-preview-source').hidden,false);
+console.log('PASS dialog focus, rich and native image pastes, and original recipe link');

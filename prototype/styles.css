@@ -683,3 +683,9 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 .bring-options .bring-action{font-size:inherit}
 #bring-imports button{margin-inline-start:.4rem;min-height:44px}
 .is-cooking #dialog-bring-options,.is-cooking #dialog-bring-status{display:none}
+
+#house-recipe-editor:focus{outline:none}
+#house-photo-clipboard{min-height:46px;padding:10px 12px;border:1px solid #748575;border-radius:.5rem;background:#23392d}
+#house-photo-clipboard:empty::before{content:"Kopiertes Bild hier einsetzen";color:#d2dacc;pointer-events:none}
+.is-cooking #dialog-source{display:none}
+#dialog-source,#house-preview-source{color:var(--lime);display:inline-flex;align-items:center;min-height:44px}
