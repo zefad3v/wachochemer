@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {extractRecipe,fetchPage,readLimited} from '../supabase/functions/recipe-import/extract.mjs';
-import {parseIngredient,canonicalSource,householdRecipe,validateDraft} from '../prototype/household-recipes.mjs';
+import {parseIngredient,parseIngredientLines,canonicalSource,householdRecipe,validateDraft} from '../prototype/household-recipes.mjs';
 
 test('Swissmilk microdata imports ingredients without equipment and preserves uncertain amounts',()=>{
  const properties={name:'Quarkspätzli',recipeYield:'5 Portionen',prepTime:'PT35M',totalTime:'PT35M'};
@@ -124,4 +124,21 @@ test('publisher independent import accepts public HTTPS and rejects local target
  const page=await fetchPage('https://kochkarussell.com/r',async()=>++calls===1?Response.redirect('https://another-publisher.org/r'):new Response('recipe',{headers:{'content-type':'text/html'}}));
  assert.equal(calls,2);assert.equal(page.source,'https://another-publisher.org/r');
  await assert.rejects(fetchPage('https://kochkarussell.com/r',async()=>Response.redirect('https://127.0.0.1/')),/source/);
+});
+
+test('Chefkoch counts onions and cans, retains unmeasured seasonings and marks optional binder',()=>{
+ const ingredients=parseIngredientLines([
+  '1 kleine Zwiebel(n) (geschält und klein gewürfelt)',
+  '1 kl. Dose/n Erbsen und Möhren',
+  'n. B. Salz und Pfeffer',
+  'n. B. Schnittlauch',
+  'evtl. Saucenbinder (bei Bedarf)'
+ ]);
+ assert.deepEqual(ingredients.map(({unit,quantity,optional})=>[unit,quantity,optional]),[
+  ['piece',1,false],['can',1,false],['to_taste',null,false],['to_taste',null,false],
+  ['to_taste',null,false],['to_taste',null,true]
+ ]);
+ assert.equal(ingredients[0].name,'kleine Zwiebel (geschält und klein gewürfelt)');
+ assert.equal(ingredients[1].name,'Erbsen und Möhren (kleine Dose)');
+ assert.deepEqual(ingredients.slice(2).map(row=>row.name),['Salz','Pfeffer','Schnittlauch','Saucenbinder']);
 });

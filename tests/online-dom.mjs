@@ -209,6 +209,8 @@ assert.deepEqual(Array.from(recipeRows[0].draft.ingredients,r=>r.name),['Milch',
 assert.equal(el('archive-status').textContent,'Rezept gespeichert.');
 el('recipe-grid').querySelector('[data-recipe="haushalt-'+recipeRows[0].id+'"]').click();
 assert.equal(el('dialog-title').textContent,'Üse Brei');
+assert.equal(el('dialog-source').href,'https://fooby.ch/test');
+assert.equal(el('dialog-source').hidden,false);
 await click('dialog-bring');
 assert.equal(el('dialog-bring-options').hidden,false);
 assert.equal(new URL(el('dialog-bring-link').href).searchParams.get('url'),'https://fooby.ch/test');

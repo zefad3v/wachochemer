@@ -1,7 +1,8 @@
 import {isRecipePhoto} from './recipe-photo.mjs';
-import {UNITS,validateRecipe} from '../src/domain/model.mjs';
+import {UNITS,validateRecipe} from '../src/domain/model.mjs?v=20261203-can';
 
-export {unitLabels} from '../locales/format-de-CH.mjs';
+export {unitLabels} from '../locales/format-de-CH.mjs?v=20261203-can';
+const unmeasured=/^(?:etwas|nach Geschmack|n\s*\.\s*b\s*\.|nach Bedarf)\s+|(?:[\s,]+(?:nach Geschmack|nach Bedarf)|\s*\(bei Bedarf\))$/gi;
 const fractions={'½':'1/2','¼':'1/4','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8'};
 const numeric = s => s.split(/\s+/).reduce((sum,part)=>{
   const [a,b]=part.replace(',','.').split('/').map(Number);
@@ -20,14 +21,22 @@ export function parseAmount(text) {
 }
 export function parseIngredient(line) {
   const raw=String(line).trim(), unknown={name:raw,unit:'',quantity:null,optional:false};
-  const s=raw.replace(/([½¼¾⅓⅔⅛])/g,(_m,ch)=>' '+fractions[ch]).trim();
-  const taste=s.match(/^(?:etwas|nach Geschmack)\s+(.+)|^(.+?)[, ]+nach Geschmack$/i);
-  if(taste)return {...unknown,name:(taste[1]||taste[2]).trim(),unit:'to_taste'};
+  const optional=/^evtl\.\s+/i.test(raw);
+  unknown.optional=optional;
+  const s=raw.replace(/^evtl\.\s+/i,'').replace(/([½¼¾⅓⅔⅛])/g,(_m,ch)=>' '+fractions[ch]).trim();
+  const unmeasuredName=s.replace(unmeasured,'').trim();
+  if(!/^\d/.test(s) && unmeasuredName!==s && unmeasuredName)return {...unknown,name:unmeasuredName,unit:'to_taste'};
+  if(optional)unknown.name=s;
   const number='(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)';
   const amountMatch=new RegExp('^('+number+'(?:\\s*(?:[-–—]|bis)\\s*'+number+')?)\\s*(.+)$','i').exec(s);
   if(!amountMatch)return /\d/.test(s)?unknown:{...unknown,unit:'unspecified'};
   let amount;try{amount=parseAmount(amountMatch[1]);}catch{return unknown;}
   const remainder=amountMatch[2];
+  const can=remainder.match(/^(?:(kl\.|kleine[nrsm]?|gr\.|gro(?:ss|ß)e[nrsm]?)\s+)?Dose(?:\/n|n|\(n\))?\s+(.+)$/i);
+  if(can){
+    const size=can[1] ? (/^kl/i.test(can[1])?' (kleine Dose)':' (grosse Dose)') : '';
+    return {...unknown,...amount,unit:'can',name:can[2]+size};
+  }
   const measured=remainder.match(/^(?:(gehäufte[nrsm]?|gestrichene[nrsm]?|gro(?:ss|ß)e[nrsm]?)\s+)?([a-zäöü]+)\.?\s+(.+)$/i);
   if(measured && Object.hasOwn(aliases,measured[2].toLowerCase())){
     const key=measured[2].toLowerCase(),factor=key==='dl'?100:key==='cl'?10:1;
@@ -35,20 +44,19 @@ export function parseIngredient(line) {
       quantity:amount.quantity*factor,...(amount.quantityMax!=null?{quantityMax:amount.quantityMax*factor}:{})};
   }
   // Infer Stück only for recognised counted ingredients, never for unknown measures.
-  const counted=/^(?:(?:gro(?:ss|ß)e|kleine|mittlere|mittelgro(?:ss|ß)e|rotschalige|reife|rote|gelbe)\s+)?(?:Frühlingszwiebeln?|Pak[- ]?Choi|Ei|Eier|Äpfel|Apfel|Zitronen?|Limetten?|Knoblauchzehen?|Zwiebeln?|Karotten?|Tomaten?|Bananen?|Kartoffeln?)(?=$|[\s,])/i;
-  if(amount.quantityMax==null && counted.test(remainder))return {...unknown,name:remainder,quantity:amount.quantity,unit:'piece'};
+  const counted=/^(?:(?:gro(?:ss|ß)e|kleine|mittlere|mittelgro(?:ss|ß)e|rotschalige|reife|rote|gelbe)\s+)?(?:Frühlingszwiebeln?|Pak[- ]?Choi|Ei|Eier|Äpfel|Apfel|Zitronen?|Limetten?|Knoblauchzehen?|Zwiebeln?|Karotten?|Tomaten?|Bananen?|Kartoffeln?)(?=$|[\s,(])/i;
+  if(amount.quantityMax==null && counted.test(remainder))return {...unknown,name:remainder.replace(/\b(Zwiebel|Frühlingszwiebel)\(n\)/gi,'$1'),quantity:amount.quantity,unit:'piece'};
   return unknown;
 }
 // Expand only unmeasured, unambiguous spice lists. Parentheses often come from publisher notes.
 export function parseIngredientLines(lines) {
  return lines.flatMap(line=>{
   const raw=String(line).trim();
-  const taste=/^(?:etwas)\s+|[, ]+nach Geschmack$/i;
-  const list=raw.replace(taste,'');
+  const list=raw.replace(unmeasured,'').trim();
   const spices=list.match(/\b(?:Cayennepfeffer|Paprikapulver|Chilipulver|Muskatnuss|Pfeffer|Chili|Salz)\b/gi)||[];
   const remainder=list.replace(/\b(?:Cayennepfeffer|Paprikapulver|Chilipulver|Muskatnuss|Pfeffer|Chili|Salz)\b/gi,'').replace(/\bund\b/gi,'').replace(/[\s,()&]+/g,'');
   if(spices.length<2||remainder)return [parseIngredient(raw)];
-  const seasoned=taste.test(raw);
+  const seasoned=list!==raw;
   return spices.map(name=>parseIngredient(name+(seasoned?' nach Geschmack':'')));
  });
 }
@@ -60,6 +68,12 @@ export function canonicalSource(text) {
   url.hash='';
   for(const key of [...url.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(key))url.searchParams.delete(key);
   return url.href;
+}
+export function setRecipeSourceLink(link,value='') {
+  let href='';
+  try {href=canonicalSource(value);}catch{}
+  link.hidden=!href;
+  if(href)link.href=href;else link.removeAttribute('href');
 }
 const normalizedName = name=>name.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-CH');
 export function householdRecipe(row,catalogNames) {

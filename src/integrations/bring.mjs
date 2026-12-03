@@ -1,7 +1,7 @@
 // Preparation only. No network, authentication or claims about Bring account state.
 import {cookingTotals,portion,validKey} from '../domain/planning.mjs';
 import {datesBetween} from '../../prototype/planner.mjs';
-import {mealKeyLabel,unitLabels} from '../../locales/format-de-CH.mjs';
+import {mealKeyLabel,unitLabels} from '../../locales/format-de-CH.mjs?v=20261203-can';
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const validRecipe=r=>r&&Number.isFinite(r.baseServings)&&r.baseServings>0&&Array.isArray(r.ingredients)&&r.ingredients.length&&r.ingredients.every(x=>x&&typeof x.ingredientId==='string'&&typeof x.unit==='string'&&(x.quantity===null||Number.isFinite(x.quantity)&&x.quantity>0));
 export function prepareRecipeImport(recipe,requestedQuantity,publicUrl){

@@ -34,3 +34,22 @@ export async function compressRecipePhoto(file) {
     URL.revokeObjectURL(url);
   }
 }
+
+export function clipboardPhoto(transfer,imageOnly=false,inserted=null) {
+  const files=Array.from(transfer?.files||[]);
+  for(const item of Array.from(transfer?.items||[])){
+    if(item.kind==='file' && (!item.type || item.type.startsWith('image/'))){
+      const file=item.getAsFile();
+      if(file)files.push(file);
+    }
+  }
+  const file=files.find(file=>file.type.startsWith('image/'));
+  if(file || !imageOnly)return file;
+  const html=transfer?.getData?.('text/html');
+  const fragment=document.createElement('template');
+  if(html)fragment.innerHTML=html;
+  const source=(inserted||fragment.content).querySelector('img')?.getAttribute('src')
+    || (inserted?.textContent||transfer?.getData?.('text/uri-list')||transfer?.getData?.('text/plain')||'').trim();
+  if(/^https:\/\/[^\s]+$/i.test(source) || /^blob:/i.test(source) ||
+    /^data:image\/(?:jpeg|png|gif|webp|avif|bmp);base64,/i.test(source))return source;
+}

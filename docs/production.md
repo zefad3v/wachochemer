@@ -71,3 +71,7 @@ Die Importmeldung steht direkt unter dem Importbereich. Fehler sind orange hervo
 Nach dem Linkimport öffnet sich die Vorschau. Fehlende Angaben können über «Bearbeiten» ergänzt werden. Kopierte Fotos und ausgewählte Bilddateien werden als begrenztes JPEG zusammen mit dem Haushaltsrezept gespeichert. Die Rezeptrevision umfasst das Foto. Beim Update zuerst die additive Migration für Rezeptfotos in Supabase anwenden.
 
 Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezeptseiten erzeugt. Eigene Rezepte erfassen und bearbeiten die angemeldeten Haushaltsmitglieder gemeinsam. Der Bring! Import verwendet die öffentliche Rezeptseite oder die gespeicherte Originalquelle. Die Kopierfunktion übernimmt die in Wachochemer sichtbaren Zutaten und Mengen. Im Wucheplan beginnt die Einkaufsvorschau bei der angezeigten Woche. Sie bietet Einzelimporte und eine zusammengefasste Liste zum Kopieren. Die Übernahme in die Bring! Einkaufsliste erfolgt in Bring!.
+
+## Originalrezept, Bildzwischenablage und Chefkoch Mengen
+
+Die Vorschau und das gespeicherte Rezept verlinken die gespeicherte HTTPS Quelle. Der Rezeptdialog öffnet mit Fokus auf dem Dialog. Das Einfügefeld für kopierte Bilder akzeptiert Bilddateien sowie Bilddarstellungen aus formatierten Zwischenablagen. Eine kopierte Bildadresse bleibt ein Bildlink. Chefkoch Schreibweisen wie «Zwiebel(n)», «kl. Dose/n», «n. B.» und «evtl.» werden beim Import normalisiert. Die Einheit Dose setzt die additive Migration für Rezeptmengen voraus.
