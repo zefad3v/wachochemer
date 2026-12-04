@@ -76,8 +76,29 @@ export function setRecipeSourceLink(link,value='') {
   if(href)link.href=href;else link.removeAttribute('href');
 }
 const normalizedName = name=>name.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-CH');
+// Older imports kept the Swissmilk amount in the name as well as in the quantity fields.
+export function repairImportedDraft(draft) {
+  if(draft.baseServings!==5)return draft;
+  const knownSource=/^https:\/\/(?:www\.)?swissmilk\.ch\/de\/rezepte-kochideen\/rezepte\/SM2018_DIVE_04\//i.test(draft.source||'');
+  const legacyWithoutSource=!draft.source && /^Quarkspätzli$/i.test(draft.title.trim());
+  if(!knownSource && !legacyWithoutSource)return draft;
+  const signatures=[
+    {name:/^2\s*[-–—]\s*2\s*½\s*TL\s+Salz$/i,unit:'tsp',quantity:2},
+    {name:/^2\s+Prisen\s+Muskatnuss$/i,unit:'to_taste',quantity:null},
+    {name:/^2\s*[-–—]\s*3\s*l\s+Salzwasser,\s*zum Garen$/i,unit:'l',quantity:3}
+  ];
+  let repaired=0;
+  const ingredients=draft.ingredients.map(row=>{
+    const legacy=signatures.some(entry=>entry.name.test(row.name.trim()) &&
+      entry.unit===row.unit && entry.quantity===row.quantity && row.quantityMax==null);
+    if(!legacy)return row;
+    repaired++;
+    return {...row,...parseIngredient(row.name),optional:row.optional};
+  });
+  return repaired && (knownSource || repaired===signatures.length) ? {...draft,ingredients} : draft;
+}
 export function householdRecipe(row,catalogNames) {
-  const d=row.draft, id='haushalt-'+row.id;
+  const d=repairImportedDraft(row.draft), id='haushalt-'+row.id;
   const ids=new Map(Object.entries(catalogNames).map(([id,name])=>[normalizedName(name),id]));
   const names={};
   const ingredients=d.ingredients.map(({name,quantity,quantityMax,unit,optional})=>{

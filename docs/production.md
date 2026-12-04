@@ -75,3 +75,7 @@ Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezepts
 ## Originalrezept, Bildzwischenablage und Chefkoch Mengen
 
 Die Vorschau und das gespeicherte Rezept verlinken die gespeicherte HTTPS Quelle. Der Rezeptdialog öffnet mit Fokus auf dem Dialog. Das Einfügefeld für kopierte Bilder akzeptiert Bilddateien sowie Bilddarstellungen aus formatierten Zwischenablagen. Eine kopierte Bildadresse bleibt ein Bildlink. Chefkoch Schreibweisen wie «Zwiebel(n)», «kl. Dose/n», «n. B.» und «evtl.» werden beim Import normalisiert. Die Einheit Dose setzt die additive Migration für Rezeptmengen voraus.
+
+## Mengen im Swissmilk Rezept für Quarkspätzli
+
+Bei älteren Kopien können Mengenangaben zusätzlich im Zutatennamen stehen. Die App erkennt die betroffenen Einträge für Salz, Muskatnuss und Salzwasser anhand von Quelle und gespeichertem Format. Die bereinigten Angaben gelten für die Anzeige, den Editor und die Einkaufsberechnung. Sie werden beim regulären Speichern des Rezepts übernommen.
