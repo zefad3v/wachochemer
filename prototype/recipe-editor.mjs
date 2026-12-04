@@ -1,5 +1,5 @@
 import {compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261203-recipe-editor';
-import {canonicalSource,parseAmount,parseIngredientLines,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261203-recipe-editor';
+import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261204-quark';
 
 const el=id=>document.getElementById(id);
 const blankIngredient=()=>({name:'',quantity:null,unit:'',optional:false});
@@ -75,7 +75,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   }
   function open(row=null) {
     generation++;busy=false;dirty=false;target=household();id=row?.id??crypto.randomUUID();revision=row?.revision??0;
-    preview=null;edit(row?.draft??blank());el('house-import').hidden=!!row;el('house-import').open=false;
+    preview=null;edit(row?repairImportedDraft(row.draft):blank());el('house-import').hidden=!!row;el('house-import').open=false;
     el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);pasteTarget.hidden=true;pasteField.replaceChildren();
     el('house-reload-recipe').hidden=true;el('house-delete').hidden=!row;
     el('house-editor-title').textContent=row?'Rezept bearbeiten':'Rezept erfassen';

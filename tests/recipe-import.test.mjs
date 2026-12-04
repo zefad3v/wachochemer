@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {extractRecipe,fetchPage,readLimited} from '../supabase/functions/recipe-import/extract.mjs';
-import {parseIngredient,parseIngredientLines,canonicalSource,householdRecipe,validateDraft} from '../prototype/household-recipes.mjs';
+import {parseIngredient,parseIngredientLines,repairImportedDraft,canonicalSource,householdRecipe,validateDraft} from '../prototype/household-recipes.mjs';
 
 test('Swissmilk microdata imports ingredients without equipment and preserves uncertain amounts',()=>{
  const properties={name:'Quarkspätzli',recipeYield:'5 Portionen',prepTime:'PT35M',totalTime:'PT35M'};
@@ -141,4 +141,29 @@ test('Chefkoch counts onions and cans, retains unmeasured seasonings and marks o
  assert.equal(ingredients[0].name,'kleine Zwiebel (geschält und klein gewürfelt)');
  assert.equal(ingredients[1].name,'Erbsen und Möhren (kleine Dose)');
  assert.deepEqual(ingredients.slice(2).map(row=>row.name),['Salz','Pfeffer','Schnittlauch','Saucenbinder']);
+});
+
+test('legacy Quarkspätzli recipe restores quantities in the editor draft and scaled shopping totals',async()=>{
+ const {ingredientTotals}=await import('../prototype/planner.mjs');
+ const draft={title:'Quarkspätzli',description:'',source:'https://www.swissmilk.ch/de/rezepte-kochideen/rezepte/SM2018_DIVE_04/quarkspaetzli/',
+  baseServings:5,prepMinutes:35,cookMinutes:null,steps:['Mischen.'],ingredients:[
+   {name:'2 - 2½ TL Salz',unit:'tsp',quantity:2,optional:false},
+   {name:'2 Prisen Muskatnuss',unit:'to_taste',quantity:null,optional:false},
+   {name:'2 - 3 l Salzwasser, zum Garen',unit:'l',quantity:3,optional:false},
+   {name:'Mehl',unit:'g',quantity:500,optional:false}
+ ]};
+ const fixed=validateDraft(repairImportedDraft(draft));
+ assert.deepEqual(fixed.ingredients.slice(0,3),parseIngredientLines(draft.ingredients.slice(0,3).map(row=>row.name)));
+ assert.equal(fixed.ingredients[3],draft.ingredients[3]);
+ assert.equal(repairImportedDraft(fixed),fixed);
+ assert.equal(repairImportedDraft({...draft,source:''}).ingredients[0].name,'Salz');
+ const unrelated={...draft,source:'https://example.org/another-recipe'};
+ assert.equal(repairImportedDraft(unrelated),unrelated);
+ const differentQuantity={...draft,ingredients:[{...draft.ingredients[0],quantity:3}]};
+ assert.equal(repairImportedDraft(differentQuantity),differentQuantity);
+ const {recipe,names}=householdRecipe({id:'spaetzli',draft},{});
+ const date='2026-12-04';
+ const {items}=ingredientTotals({[date+'|lunch']:{type:'recipe',recipeId:recipe.id,servings:2.5}},{[recipe.id]:recipe},date,date);
+ const amounts=Object.fromEntries(items.map(row=>[names[row.ingredientId],[row.quantity,row.quantityMax??null]]));
+ assert.deepEqual(amounts,{Salz:[1,1.25],Muskatnuss:[1,null],'Salzwasser, zum Garen':[1,1.5],Mehl:[250,null]});
 });

@@ -7,8 +7,8 @@ import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
-import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261203-recipe-editor';
-import {recipeEditor} from './recipe-editor.mjs?v=20261203-recipe-editor';
+import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
+import {recipeEditor} from './recipe-editor.mjs?v=20261204-quark';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;
