@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261203-recipe-editor">
-  <script src="./app.js?v=20261204-quark" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261208-weekly">
+  <script src="./app.js?v=20261208-weekly" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -20,7 +20,7 @@
     <div class="loading-pot" aria-hidden="true"><img src="./assets/icons/icon-192.png" width="72" height="72" alt=""><i></i><i></i><i></i></div>
     <h1 id="account-startup-title">Wa chochemer</h1>
     <p id="account-startup-status" role="status">App wird geladen …</p>
-    <button type="button" id="account-startup-retry" hidden>Neu laden</button>
+    <button type="button" id="account-startup-retry" hidden>Erneut versuchen</button>
     <noscript>Bitte aktiviere JavaScript, um die App zu verwenden.</noscript>
   </div>
 </section>
@@ -69,6 +69,10 @@
         </div>
       </div>
 
+      <div class="planner-secondary-actions">
+        <button type="button" id="prepare-bring">Einkauf</button>
+        <button type="button" id="print-week">Woche drucken</button>
+      </div>
       <div class="planner-layout">
         <div id="week-overview" class="week-overview" aria-label="Sieben Tage im Überblick"></div>
         <section class="day-detail" aria-label="Ausgewählter Tag">
@@ -82,10 +86,6 @@
           </div>
           <div id="day-meals" class="day-meals" aria-live="polite"></div>
         </section>
-      </div>
-      <div class="planner-secondary-actions">
-        <button type="button" id="open-week-overview">Wochenübersicht öffnen</button>
-        <button type="button" id="prepare-bring">Einkauf für Bring!</button>
       </div>
     </section>
     <section class="screen" id="screen-archive" aria-labelledby="archive-title">
@@ -203,9 +203,16 @@
           <option value="none">Nichts geplant</option>
         </select></label>
         <div id="meal-recipe-line" class="meal-picker">
-          <output id="meal-recipe-selected" class="meal-recipe-selected" aria-live="polite">Bitte ein Rezept wählen</output>
-          <input id="meal-recipe-search" type="search" autocomplete="off" placeholder="Rezept suchen oder wechseln …" aria-label="Rezept suchen oder wechseln">
-          <div id="meal-recipe-options" class="meal-recipe-options" role="listbox" aria-label="Passende Rezepte"></div><p id="meal-recipe-count" role="status"></p><button type="button" id="meal-recipes-more" hidden>Weitere Rezepte anzeigen</button>
+          <div id="meal-recipe-summary" class="meal-recipe-summary" hidden>
+            <output id="meal-recipe-selected" aria-live="polite"></output>
+            <button type="button" id="meal-recipe-change" aria-controls="meal-recipe-search-panel" aria-expanded="false">Wechseln</button>
+          </div>
+          <div id="meal-recipe-search-panel" class="meal-picker">
+            <input id="meal-recipe-search" type="search" autocomplete="off" placeholder="Rezept suchen …" aria-label="Rezept suchen">
+            <div id="meal-recipe-options" class="meal-recipe-options" role="group" aria-label="Passende Rezepte"></div>
+            <p id="meal-recipe-count" role="status"></p>
+            <button type="button" id="meal-recipes-more" hidden>Weitere Rezepte anzeigen</button>
+          </div>
           <input id="meal-recipe" type="hidden">
         </div>
         <div id="meal-simple-portions"><p id="meal-portion-note" role="status"></p>
@@ -242,47 +249,55 @@
         </details>
         <p id="house-import-status" class="recipe-editor-status" role="status" aria-live="polite"></p>
         <form id="house-recipe-form" class="editor-fields">
-          <label>Titel<input name="title" required maxlength="160"></label>
-          <label>Beschreibung<textarea name="description" rows="2" maxlength="2000"></textarea></label>
-          <div class="recipe-numbers">
-            <label>Portionen<input name="servings" type="number" min="1" max="999" required></label>
-            <label>Zubereiten (Min., optional)<input name="prep" type="number" min="0" max="9999"></label>
-            <label>Kochen (Min., optional)<input name="cook" type="number" min="0" max="9999"></label>
-          <label>Aktiv (Min., optional)<input name="active" type="number" min="0" max="9999"></label><label>Gesamt (Min., optional)<input name="total" type="number" min="0" max="9999"></label></div>
-          <fieldset class="editor-fields" id="house-photo">
-            <legend>Rezeptbild (optional)</legend>
-            <img id="house-photo-thumb" alt="Aktuelles Rezeptbild" referrerpolicy="no-referrer" hidden>
-            <div class="photo-actions">
-              <button id="house-paste-photo" type="button">Bild einfügen</button>
-              <button id="house-choose-photo" type="button">Foto auswählen</button>
-              <button id="house-remove-photo" type="button" hidden>Bild entfernen</button>
+          <div class="recipe-editor-columns">
+            <div class="recipe-editor-basics editor-fields">
+              <label>Titel<input name="title" required maxlength="160"></label>
+              <label>Beschreibung<textarea name="description" rows="2" maxlength="2000"></textarea></label>
+              <div class="recipe-numbers">
+                <label>Portionen<input name="servings" type="number" min="1" max="999" required></label>
+                <label>Zubereiten (Min., optional)<input name="prep" type="number" min="0" max="9999"></label>
+                <label>Kochen (Min., optional)<input name="cook" type="number" min="0" max="9999"></label>
+              <label>Aktiv (Min., optional)<input name="active" type="number" min="0" max="9999"></label><label>Gesamt (Min., optional)<input name="total" type="number" min="0" max="9999"></label></div>
+              <fieldset class="editor-fields" id="house-photo">
+                <legend>Rezeptbild (optional)</legend>
+                <img id="house-photo-thumb" alt="Aktuelles Rezeptbild" hidden>
+                <div class="photo-actions">
+                  <button id="house-paste-photo" type="button">Bild einfügen</button>
+                  <button id="house-choose-photo" type="button">Foto auswählen</button>
+                  <button id="house-remove-photo" type="button" hidden>Bild entfernen</button>
+                </div>
+                <div id="house-paste-target" hidden>
+                  <div id="house-photo-clipboard" contenteditable="true" role="textbox" aria-label="Kopiertes Bild hier einsetzen" inputmode="none" spellcheck="false"></div>
+                </div>
+                <input id="house-photo-file" type="file" accept="image/*" hidden>
+                <label>Bildlink<input name="image" type="url" maxlength="2000" placeholder="https://…"></label>
+                <button id="house-source-image" type="button">Bild aus der Rezeptquelle übernehmen</button>
+                <p id="house-photo-status" class="recipe-editor-status" role="status"></p>
+              </fieldset>
+              <label>Quelle (optional)<input name="source" type="url" maxlength="2000"></label>
             </div>
-            <div id="house-paste-target" hidden>
-              <div id="house-photo-clipboard" contenteditable="true" role="textbox" aria-label="Kopiertes Bild hier einsetzen" inputmode="none" spellcheck="false"></div>
+            <div class="editor-fields">
+              <fieldset><legend>Zutaten</legend><div id="house-ingredients"></div>
+                <button type="button" id="house-add-ingredient">Zutat hinzufügen</button>
+              </fieldset>
+              <label>Zubereitung · ein Schritt pro Zeile<textarea name="steps" rows="5" required></textarea></label>
             </div>
-            <input id="house-photo-file" type="file" accept="image/*" hidden>
-            <label>Bildlink<input name="image" type="url" maxlength="2000" placeholder="https://…"></label>
-            <button id="house-source-image" type="button">Bild aus der Rezeptquelle übernehmen</button>
-            <p id="house-photo-status" class="recipe-editor-status" role="status"></p>
-          </fieldset>
-          <fieldset><legend>Zutaten</legend><div id="house-ingredients"></div>
-            <button type="button" id="house-add-ingredient">Zutat hinzufügen</button>
-          </fieldset>
-          <label>Zubereitung · ein Schritt pro Zeile<textarea name="steps" rows="5" required></textarea></label>
-          <label>Quelle (optional)<input name="source" type="url" maxlength="2000"></label>
-          <button type="submit" class="main-action">Vorschau öffnen</button>
+          </div>
         </form>
       </div>
       <section id="house-preview" hidden>
         <p id="house-preview-correction" class="recipe-editor-status" data-error role="status"></p>
-        <img id="house-preview-image" alt="Rezeptbild" hidden style="width:100%;max-height:260px;object-fit:contain" referrerpolicy="no-referrer">
+        <img id="house-preview-image" alt="Rezeptbild" hidden style="width:100%;max-height:260px;object-fit:contain">
         <h3 id="house-preview-name"></h3><p id="house-preview-description"></p><p id="house-preview-meta"></p>
         <h4>Zutaten</h4><ul id="house-preview-ingredients"></ul><h4>Zubereitung</h4><ol id="house-preview-steps"></ol>
-        <p><a id="house-preview-source" target="_blank" rel="noopener noreferrer" hidden>Originalrezept öffnen</a></p><div class="meal-editor-actions">
-          <button type="button" id="house-revise">Bearbeiten</button><button type="button" class="main-action" id="house-save">Im Haushalt speichern</button>
-        </div>
+        <p><a id="house-preview-source" target="_blank" rel="noopener noreferrer" hidden>Originalrezept öffnen</a></p>
       </section>
       <p id="house-editor-status" class="recipe-editor-status" role="status" aria-live="polite"></p>
+      <footer class="recipe-editor-footer">
+        <button type="submit" class="main-action" id="house-open-preview" form="house-recipe-form">Vorschau öffnen</button>
+        <button type="button" id="house-revise" hidden>Bearbeiten</button>
+        <button type="button" class="main-action" id="house-save" hidden>Im Haushalt speichern</button>
+      </footer>
       <button id="house-delete" class="danger-action" type="button" hidden>Rezept endgültig löschen</button>
       <button id="house-reload-recipe" type="button" hidden>Aktuelle Version laden</button>
     </div>
@@ -321,5 +336,13 @@
   <div id="help-content"></div>
   <div class="help-actions"><button type="button" id="help-close">Schliessen</button><button type="button" id="help-next" class="main-action">Weiter</button></div>
 </dialog>
+  <section id="weekly-print" aria-labelledby="weekly-print-title">
+    <h1 id="weekly-print-title">Wucheplan</h1>
+    <p id="weekly-print-range"></p>
+    <table>
+      <thead><tr><th scope="col">Tag</th><th scope="col">Zmittag</th><th scope="col">Znacht</th></tr></thead>
+      <tbody id="weekly-print-rows"></tbody>
+    </table>
+  </section>
 </body>
 </html>

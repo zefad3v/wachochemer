@@ -24,8 +24,8 @@ test('decimal values reject invalid, empty and ambiguous input',()=>{
  assert.equal(decimalText(NaN),'');
 });
 test('editor uses a single searchable recipe field and canonical decimal inputs',()=>{
- assert(!html.includes('id="meal-recipe-change"'));
- assert(!app.includes('byId("meal-recipe-change")'));
+ assert.equal(html.match(/id="meal-recipe-search"/g).length,1);
+ assert.match(html,/id="meal-recipe-change" aria-controls="meal-recipe-search-panel"/);
  for(const id of ['meal-need','meal-extra','meal-servings','meal-consumed','meal-leftover-portions','recipe-child-share']){
   assert.match(html,new RegExp('id="'+id+'" type="text"[^>]*inputmode="decimal"'));
  }

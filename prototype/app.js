@@ -1,5 +1,5 @@
 "use strict";
-import {cloudEnabled,startAccount} from "./account.mjs?v=20261122-import";
+import {cloudEnabled,startAccount} from "./account.mjs?v=20261208-weekly";
 import {fetchArchiveData,archiveEntries,filterArchive} from "./catalog.mjs";
 import {displayClass,viewForClass,moveDay,swipeDirection} from "./responsive-planner.mjs";
 import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./planner.mjs";
@@ -8,10 +8,11 @@ import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
 import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
-import {recipeEditor} from './recipe-editor.mjs?v=20261204-quark';
+import {recipeEditor} from './recipe-editor.mjs?v=20261208-weekly';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;
+let choosingMealRecipe=false;
 const weekdays=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 const weekdayShort=["SO","MO","DI","MI","DO","FR","SA"];
 import {recipeImages,imageFor} from "./recipe-images.mjs?v=20261119-photos";
@@ -167,9 +168,23 @@ function mealSummary(date){
 }
 function localISO(date){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-")}
 function picture(item,label=false){return item.image?'<img src="'+escapeHtml(item.image)+'" alt="" decoding="async" draggable="false">':'<span class="planner-placeholder" aria-hidden="true"></span>'}
+function renderWeekPrint(){
+ const days=weekDays();
+ const dateFormat=new Intl.DateTimeFormat("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"});
+ byId("weekly-print-range").textContent=dateFormat.format(days[0].date)+" bis "+dateFormat.format(days[6].date);
+ byId("weekly-print-rows").innerHTML=days.map(({date})=>{
+  const cells=["lunch","dinner"].map(meal=>{
+   const item=itemForDay(date,meal);
+   return "<td>"+(item.planned?escapeHtml(item.title):"")+"</td>";
+  }).join("");
+  return '<tr><th scope="row">'+weekdays[date.getDay()]+'<small>'+escapeHtml(niceDate(date))+'</small></th>'+cells+'</tr>';
+ }).join("");
+}
 function renderPlanner(){
  const days=weekDays(),selected=days[state.current],meal=displayedMeal(),item=itemForDay(selected.date,meal);
  byId("week-range").textContent=weekLabel();
+ byId("print-week").disabled=state.planBlocked;
+ if(state.planBlocked)byId("weekly-print-rows").replaceChildren();
  const atmosphere=byId("app");
  if(item.image)atmosphere.style.setProperty("--meal-atmosphere",'url("'+item.image+'")');else atmosphere.style.removeProperty("--meal-atmosphere");
  byId("screen-week").dataset.view=plannerView;
@@ -267,6 +282,7 @@ function openMealEditor(date,meal="dinner",recipeId=null){
 }
 function loadMealEditor(){
  const entry=mealFor(state.plan.entries,state.editingDate,byId("meal-type").value);
+ choosingMealRecipe=false;
  byId("meal-recipe-search").value="";
  byId("meal-kind").value=entry?.type||"recipe";
  byId("meal-recipe").value=entry?.recipeId||"";
@@ -291,16 +307,23 @@ function renderMealRecipeOptions(){
  const query=byId("meal-recipe-search").value.trim().toLocaleLowerCase("de-CH");
  const selected=byId("meal-recipe").value;
  const current=state.archiveEntries.find(item=>item.id===selected);
- byId("meal-recipe-selected").textContent=current?current.title:"Bitte ein Rezept wählen";
- byId("meal-recipe-options").hidden=false;
+ const showSearch=!current||choosingMealRecipe;
+ byId("meal-recipe-summary").hidden=!current;
+ byId("meal-recipe-selected").textContent=current?.title||"";
+ byId("meal-recipe-change").textContent=showSearch?"Abbrechen":"Wechseln";
+ byId("meal-recipe-change").setAttribute("aria-expanded",String(showSearch));
+ byId("meal-recipe-search-panel").hidden=!showSearch;
+ if(!showSearch)return;
  if(query!==recipeChoiceQuery){recipeChoiceLimit=8;recipeChoiceQuery=query;}
  const matching=state.archiveEntries.filter(item=>item.title.toLocaleLowerCase("de-CH").includes(query));
  const visible=matching.slice(0,recipeChoiceLimit);
  byId("meal-recipes-more").hidden=visible.length>=matching.length;
  byId("meal-recipe-count").textContent=matching.length?visible.length+" von "+matching.length+" Rezepten":"";
  byId("meal-recipe-options").innerHTML=matching.length?visible.map(item=>
-  '<button type="button" role="option" aria-selected="'+(item.id===selected)+'" data-pick-recipe="'+escapeHtml(item.id)+'">'+
-  searchThumbnail(item)+'<span>'+escapeHtml(item.title)+'<small>'+item.minutes+' Min.</small></span></button>').join(""):'<p>Keine Rezepte gefunden</p>';
+  '<button type="button" aria-pressed="'+(item.id===selected)+'" data-pick-recipe="'+escapeHtml(item.id)+'">'+
+  searchThumbnail(item)+'<span class="recipe-choice-label"><strong>'+escapeHtml(item.title)+'</strong>'+
+  (item.minutes?'<small>'+item.minutes+' Min.</small>':'')+'</span>'+
+  '<span class="recipe-choice-check" aria-hidden="true">✓</span></button>').join(""):'<p>Keine Rezepte gefunden</p>';
 }
 // Presentation adapters only: all writes still pass through updateMeal.
 function portionNote(){
@@ -548,8 +571,9 @@ function openRecipe(item){
  const dialog=byId("recipe-dialog");
  previouslyFocused=document.activeElement;
  const image=byId("dialog-image");
- byId("dialog-hero").hidden=!item.image;
- if(item.image)image.src=item.image;
+ const imageUrl=recipe?.image||item.image;
+ byId("dialog-hero").hidden=!imageUrl;
+ if(imageUrl)image.src=imageUrl;
  else image.removeAttribute("src");
  byId("dialog-category").textContent=recipe?(recipe.householdRecipe?"EIGENES REZEPT":(item.imageGenerated?"MITGELIEFERT · KI-BILD":"MITGELIEFERT")):"REZEPT NICHT VERFÜGBAR";
  byId("dialog-title").textContent=recipe?.title||item.title;
@@ -766,6 +790,18 @@ function bindHouseholdForm(){
  showTotal();
 }
 function init(){
+ document.addEventListener("error",event=>{
+  const image=event.target;
+  if(image.id==="dialog-image"){
+   byId("dialog-hero").hidden=true;
+  }else if(image.matches?.("img.suggestion-thumb, .archive-card img, .day-card img, .day-select img")){
+   const placeholder=document.createElement("span");
+   placeholder.className=image.classList.contains("suggestion-thumb")?"suggestion-thumb suggestion-placeholder":
+    image.closest(".archive-card")?"archive-image-placeholder":"planner-placeholder";
+   placeholder.setAttribute("aria-hidden","true");
+   image.replaceWith(placeholder);
+  }
+ },true);
  editor=recipeEditor({account:()=>account,household:()=>state.householdId,
   findRow:id=>state.recipeRows?.find(r=>r.id===id),
   findSource:source=>state.recipeRows?.find(r=>r.draft.source===source),
@@ -860,22 +896,33 @@ function init(){
  document.querySelectorAll("[data-meal-page]").forEach(btn=>btn.addEventListener("click",()=>{
   state.selectedMeal=btn.dataset.mealPage;renderPlanner();
  }));
- byId("open-week-overview").addEventListener("click",()=>{
-  plannerView="week";renderPlanner();
+ byId("print-week").addEventListener("click",()=>{
+  renderWeekPrint();
+  window.print();
+ });
+ window.addEventListener("beforeprint",()=>{
+  if(!state.planBlocked && state.tab==="week")renderWeekPrint();
  });
  byId("prepare-bring").addEventListener("click",openBringWeek);
  byId("shopping-back").addEventListener("click",()=>showTab("week"));
  byId("settings-back").addEventListener("click",()=>showTab(state.returnTab||"week"));
  byId("meal-recipes-more").addEventListener("click",()=>{recipeChoiceLimit+=8;renderMealRecipeOptions()});
  byId("meal-recipe-search").addEventListener("input",renderMealRecipeOptions);
+ byId("meal-recipe-change").addEventListener("click",()=>{
+  choosingMealRecipe=!choosingMealRecipe;
+  byId("meal-recipe-search").value="";
+  renderMealRecipeOptions();
+  if(choosingMealRecipe)byId("meal-recipe-search").focus();
+ });
  byId("meal-recipe-options").addEventListener("click",event=>{
   const btn=event.target.closest("[data-pick-recipe]");
   if(!btn)return;
   byId("meal-recipe").value=btn.dataset.pickRecipe;
   suggestMealPortions();
-
+  choosingMealRecipe=false;
   byId("meal-recipe-search").value="";
   renderMealRecipeOptions();
+  byId("meal-recipe-change").focus({preventScroll:true});
  });
  byId("meal-date").addEventListener("change",event=>{
   try{parseDay(event.target.value);state.editingDate=event.target.value}

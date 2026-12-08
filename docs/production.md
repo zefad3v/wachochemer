@@ -79,3 +79,7 @@ Die Vorschau und das gespeicherte Rezept verlinken die gespeicherte HTTPS Quelle
 ## Mengen im Swissmilk Rezept für Quarkspätzli
 
 Bei älteren Kopien können Mengenangaben zusätzlich im Zutatennamen stehen. Die App erkennt die betroffenen Einträge für Salz, Muskatnuss und Salzwasser anhand von Quelle und gespeichertem Format. Die bereinigten Angaben gelten für die Anzeige, den Editor und die Einkaufsberechnung. Sie werden beim regulären Speichern des Rezepts übernommen.
+
+## Wucheplan drucken und Rezepte wählen
+
+«Woche drucken» öffnet die Druckvorschau für den sichtbaren Zeitraum. Das A4-Blatt zeigt Zmittag und Znacht für alle sieben Tage und lässt freie Mahlzeiten zum Ergänzen leer. «Einkauf» öffnet in beiden Ansichten weiterhin die Bring!-Vorbereitung für denselben Zeitraum. Die Rezeptwahl zeigt eine kompakte Auswahl und öffnet die Suche über «Wechseln». Das Verhalten und die responsive Gestaltung sind in [Gemeinsame UI-Regeln](ui-standards.md) beschrieben.

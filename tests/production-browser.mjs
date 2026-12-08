@@ -48,6 +48,8 @@ await page.waitForFunction(()=>!document.querySelector('#screen-archive').classL
 await page.locator('#archive-sort').selectOption('title-desc');
 assert.equal(await page.locator('.archive-caption strong').first().textContent(),'Gericht 24');
 await page.locator('.bottom-nav [data-tab=week]').click();
+assert.equal(await page.locator('#prepare-bring').isVisible(),true);
+assert.equal(await page.locator('#print-week').isVisible(),true);
 const before=await page.locator('#week-strip').textContent();
 async function swipe(dx,dy=0){await page.locator('#week-strip').evaluate((el,{dx,dy})=>{
  const fire=(name,touches,changedTouches=[])=>{const event=new Event(name,{bubbles:true});Object.defineProperties(event,{touches:{value:touches},changedTouches:{value:changedTouches}});el.dispatchEvent(event)};
@@ -58,11 +60,17 @@ await swipe(80);assert.equal(await page.locator('#week-strip').textContent(),bef
 await swipe(5,90);assert.equal(await page.locator('#week-strip').textContent(),before);
 await page.locator('#day-edit').click();
 assert.equal(await page.locator('#meal-recipe-options [data-pick-recipe]').count(),8);
+const rowHeights=await page.locator('#meal-recipe-options button').evaluateAll(rows=>rows.map(row=>row.getBoundingClientRect().height));
+assert(rowHeights.every(height=>height===72),JSON.stringify(rowHeights));
 await page.locator('#meal-recipes-more').click();assert.equal(await page.locator('#meal-recipe-options [data-pick-recipe]').count(),16);
 await page.locator('#meal-recipe-search').fill('Gericht 24');
 assert.equal(await page.locator('#meal-recipe-options [data-pick-recipe]').count(),1);
 await page.locator('#meal-recipe-options [data-pick-recipe]').click();
 assert.equal(await page.locator('#meal-recipe').inputValue(),'test-24');
+assert.equal(await page.locator('#meal-recipe-search-panel').isVisible(),false);
+await page.locator('#meal-recipe-change').click();
+assert.equal(await page.locator('#meal-recipe-search').isVisible(),true);
+await page.locator('#meal-recipe-change').click();
 const layout=await page.locator('.meal-date-row').evaluate(el=>{
  const inputs=[...el.querySelectorAll('input,select')].map(e=>e.getBoundingClientRect());
  const box=el.getBoundingClientRect();
@@ -87,6 +95,7 @@ assert.equal(await page.locator('.archive-card').count(),25);
 await page.evaluate(()=>document.getElementById('new-house-recipe').click());
 assert.equal(await page.evaluate(()=>document.activeElement.id),'house-recipe-editor');
 assert.equal(await page.evaluate(()=>document.getElementById('house-recipe-editor').scrollTop),0);
+assert.equal((await page.locator('#house-recipe-editor').boundingBox()).width,900);
 await page.locator('#house-add-ingredient').click();
 for(const width of [393,340,768]){
  await page.setViewportSize({width,height:900});
@@ -130,6 +139,15 @@ const href=await page.locator('#dialog-bring-link').getAttribute('href');
 assert.equal(new URL(href).searchParams.get('requestedQuantity'),String(recipe.baseServings+.5));
 await page.locator('#dialog-close').click();
 await page.locator('.bottom-nav [data-tab=week]').click();
+await page.emulateMedia({media:'print'});
+const pdf=await page.pdf({preferCSSPageSize:true});
+assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g)||[]).length,1);
+assert.equal(await page.locator('#weekly-print tbody tr').count(),7);
+assert.equal(await page.locator('#weekly-print').isVisible(),true);
+assert.equal(await page.locator('#app').isVisible(),false);
+await page.emulateMedia({media:'screen'});
+assert.equal(await page.locator('#weekly-print').isVisible(),false);
+console.log('PASS one-page weekly print in Chromium');
 await page.locator('#prepare-bring').click();
 assert.equal(await page.locator('#screen-shopping').isVisible(),true);
 assert.notEqual(await page.locator('#shopping-from').inputValue(),'');

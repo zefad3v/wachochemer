@@ -32,6 +32,11 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     el('house-remove-photo').hidden=!value && !fields.image.value;
     if(value)thumb.src=value;else thumb.removeAttribute('src');
   }
+  el('house-photo-thumb').addEventListener('error',()=>{
+    feedback(photoStatus,'Das gespeicherte Bild konnte nicht geladen werden. Du kannst ein neues Bild auswählen oder den Bildlink prüfen.',true);
+    el('house-photo-thumb').hidden=true;
+  });
+  el('house-preview-image').addEventListener('error',event=>{event.currentTarget.hidden=true;});
   function setPhoto(value='') {
     photo=isRecipePhoto(value)?value:'';
     fields.image.value=photo?'':value;
@@ -60,7 +65,14 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     fields.servings.value=d.baseServings??''; fields.prep.value=d.prepMinutes??'';
     fields.cook.value=d.cookMinutes??''; fields.total.value=d.totalMinutes??''; fields.active.value=d.activeMinutes??''; setPhoto(d.image??''); fields.steps.value=d.steps.join('\n');
     fields.source.value=d.source;container.replaceChildren();d.ingredients.forEach(ingredient);
-    el('house-preview').hidden=true;el('house-editor-input').hidden=false;
+    showEditorStage(false);
+  }
+  function showEditorStage(showPreview) {
+    el('house-preview').hidden=!showPreview;
+    el('house-editor-input').hidden=showPreview;
+    el('house-open-preview').hidden=showPreview;
+    el('house-revise').hidden=!showPreview;
+    el('house-save').hidden=!showPreview;
   }
   function read() {
     return validateDraft({title:fields.title.value.trim(),description:fields.description.value.trim(),
@@ -85,7 +97,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function setBusy(value){
     busy=value;
     for(const key of ['house-read-link','house-read-ai','house-reload-recipe','house-delete','house-source-image','house-paste-photo','house-choose-photo','house-remove-photo'])el(key).disabled=value;
-    el('house-save').disabled=value||!preview;el('house-editor-input').inert=value;el('house-revise').disabled=value;
+    el('house-save').disabled=value||!preview;el('house-editor-input').inert=value;el('house-open-preview').disabled=value;el('house-revise').disabled=value;
   }
   function close(){
     if(!busy && (!dirty||confirm('Entwurf verwerfen?')))dialog.close();
@@ -218,7 +230,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     setRecipeSourceLink(el('house-preview-source'),draft.source);
     list('house-preview-ingredients',draft.ingredients.map(r=>[r.quantityMax!=null?r.quantity+'–'+r.quantityMax:r.quantity,unitLabels[r.unit],r.name,r.optional?'(optional)':''].filter(x=>x!=null&&x!=='').join(' ')));
     list('house-preview-steps',draft.steps);
-    el('house-editor-title').textContent='Rezept prüfen';el('house-editor-input').hidden=true;el('house-preview').hidden=false;
+    el('house-editor-title').textContent='Rezept prüfen';showEditorStage(true);
     el('house-save').disabled=busy||!preview;
     dialog.focus({preventScroll:true});dialog.scrollTop=0;
   }
@@ -228,8 +240,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     catch(e){feedback(status,e.message,true);status.scrollIntoView({block:'nearest'});}
   };
   el('house-revise').onclick=()=>{
-    el('house-editor-title').textContent='Rezept bearbeiten';el('house-preview').hidden=true;
-    el('house-editor-input').hidden=false;preview=null;feedback(status);fields.title.focus();
+    el('house-editor-title').textContent='Rezept bearbeiten';showEditorStage(false);preview=null;feedback(status);fields.title.focus();
   };
   el('house-reload-recipe').onclick=()=>{
     if(!confirm('Deine Änderungen verwerfen und die gespeicherte Version laden?'))return;
