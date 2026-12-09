@@ -727,3 +727,16 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
  #weekly-print th:first-child{width:25%}
  #weekly-print small{display:block;font-size:10pt;font-weight:normal}
 }
+
+.meal-components,.meal-component{
+ min-width:0;margin:0;padding:12px;border:1px solid var(--stroke);border-radius:12px;
+}
+.meal-components{display:grid;gap:12px}
+.meal-components button,#meal-overview-list button{
+ min-height:44px;padding:8px 12px;border:1px solid var(--stroke);border-radius:10px;
+ background:#304233;color:var(--cream);text-align:left;
+}
+.meal-components button:disabled{opacity:.6}
+#meal-overview-list{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+#meal-overview-list li{padding-block:5px;overflow-wrap:anywhere}
+#meal-overview-list button{width:100%}

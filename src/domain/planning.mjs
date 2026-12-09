@@ -1,5 +1,5 @@
 // Pure M4 domain. No DOM, storage or network.
-import {mealKey,parseDay,ingredientTotals as aggregate} from '../../prototype/planner.mjs';
+import {mealKey,parseDay,ingredientTotals as aggregate,MAX_MEAL_COMPONENTS} from '../../prototype/planner.mjs?v=20261209-components';
 import {mealKeyLabel} from '../../locales/format-de-CH.mjs';
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 export function portion(value,allowZero=false){
@@ -44,12 +44,33 @@ export function migratePlan(raw){
  }
  return plan;
 }
+const mealText=value=>typeof value==='string'&&value.length<=140&&!!value.trim();
+function validateShopping(entry){
+ if(Object.hasOwn(entry,'shopping')&&!mealText(entry.shopping))
+  throw Error('Bitte gib einen gültigen Einkaufsartikel ein (maximal 140 Zeichen).');
+}
+function validateMealComponents(entry,recipes){
+ if(!Object.hasOwn(entry,'components'))return;
+ if(!Array.isArray(entry.components)||entry.components.length>MAX_MEAL_COMPONENTS)
+  throw Error('Pro Mahlzeit sind höchstens '+MAX_MEAL_COMPONENTS+' zusätzliche Bestandteile möglich.');
+ for(const component of entry.components){
+  if(component?.type==='recipe'){
+   if(typeof component.recipeId!=='string'||!Object.hasOwn(recipes,component.recipeId))
+    throw Error('Ein Rezeptbestandteil ist nicht verfügbar.');
+   portion(component.cookedServings);
+  }else if(component?.type==='manual'){
+   if(!mealText(component.title))throw Error('Bitte gib dem Bestandteil einen Namen (maximal 140 Zeichen).');
+   validateShopping(component);
+  }else throw Error('Ungültiger Bestandteil der Mahlzeit.');
+ }
+}
 export function assessPlan(plan,recipes){
  const balances={},issues=[];
  const warn=(key,message)=>issues.push({key,message});
  for(const [key,e] of Object.entries(plan.entries)){
   try{
    validKey(key);
+   validateMealComponents(e,recipes);
    if(e.needsReview)warn(key,'Prüfe den Verzehr und die Resten in diesem älteren Eintrag.');
    if(e.type==='recipe'){
     if(!recipes[e.recipeId])throw Error('Rezept nicht verfügbar.');
@@ -59,7 +80,8 @@ export function assessPlan(plan,recipes){
     balances[key]={cooked,consumed,reserved:0,available:Math.max(0,cooked-consumed)};
     if(consumed>cooked)throw Error('Der Verzehr übersteigt die Kochmenge.');
    }else if(e.type==='manual'){
-    if(typeof e.title!=='string'||!e.title.trim()||e.title.length>140)throw Error('Menütext fehlt.');
+    if(!mealText(e.title))throw Error('Menütext fehlt.');
+    validateShopping(e);
    }else if(e.type!=='leftover')throw Error('Ungültige Menüart.');
   }catch(err){warn(key,err.message)}
  }
