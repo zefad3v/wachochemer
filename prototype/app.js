@@ -1,12 +1,12 @@
 "use strict";
-import {cloudEnabled,startAccount} from "./account.mjs?v=20261208-weekly";
+import {cloudEnabled,startAccount} from "./account.mjs?v=20261209-components";
 import {fetchArchiveData,archiveEntries,filterArchive} from "./catalog.mjs";
 import {displayClass,viewForClass,moveDay,swipeDirection} from "./responsive-planner.mjs";
-import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./planner.mjs";
-import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/domain/planning.mjs";
+import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow,mealComponents,MAX_MEAL_COMPONENTS} from "./planner.mjs?v=20261209-components";
+import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/domain/planning.mjs?v=20261209-components";
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
-import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
+import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261209-components";
 import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
 import {recipeEditor} from './recipe-editor.mjs?v=20261208-weekly';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
@@ -76,6 +76,17 @@ function baseWeek(){
  anchor.setDate(anchor.getDate()-(anchor.getDay()-state.startDay+7)%7+state.weekOffset*7);
  return anchor;
 }
+function recipeMealItem(entry){
+ const recipe=state.recipes[entry.recipeId],meta=state.archiveEntries.find(x=>x.id===entry.recipeId);
+ return {id:entry.recipeId,title:recipe?.title||"Rezept nicht verfügbar",description:recipe?.description||"",minutes:meta?.minutes??0,image:meta?.image||null,imageDemo:meta?.imageDemo||false,imageGenerated:meta?.imageGenerated||false,real:!!recipe,planned:true,servings:entry.cookedServings??entry.servings};
+}
+function mealPartItems(entry){
+ return [entry,...mealComponents(entry)].filter(Boolean).map(part=>{
+  if(part.type==="recipe")return recipeMealItem(part);
+  if(part.type==="leftover")return {...leftoverDisplay(part),minutes:0};
+  return {title:part.title,description:"Eigenes Menü",minutes:0,image:null};
+ });
+}
 function itemForDay(date,requestedMeal=null){
  const iso=localISO(date);
  const dinner=mealFor(state.plan.entries,iso,"dinner");
@@ -85,12 +96,29 @@ function itemForDay(date,requestedMeal=null){
  if(!entry){
   return {id:"empty-"+iso,title:"Noch nichts geplant",description:"Wähle ein Rezept, ein eigenes Menü oder Resten.",minutes:0,image:null,real:false,planned:false,mealLabel:""};
  }
- if(entry.type==="recipe"){
-  const recipe=state.recipes[entry.recipeId],meta=state.archiveEntries.find(x=>x.id===entry.recipeId);
-  return {id:entry.recipeId,title:recipe?.title||"Rezept nicht verfügbar",description:recipe?.description||"",minutes:recipe?.totalMinutes??((recipe?.prepMinutes||0)+(recipe?.cookMinutes||0)),image:meta?.image||null,imageDemo:meta?.imageDemo||false,imageGenerated:meta?.imageGenerated||false,real:!!recipe,planned:true,mealLabel,servings:entry.cookedServings??entry.servings};
- }
- if(entry.type==="manual")return {id:"manual-"+iso,title:entry.title,description:"Eigenes Menü",minutes:0,image:null,real:false,planned:true,mealLabel};
- return {id:"leftover-"+iso,...leftoverDisplay(entry),minutes:0,real:false,planned:true,mealLabel};
+ const parts=mealPartItems(entry),[primary]=parts;
+ if(parts.length===1)return {...primary,planned:true,mealLabel};
+ return {...(parts.find(part=>part.image)||primary),title:parts.map(part=>part.title).join(" · "),
+  description:parts.length+" Bestandteile",planned:true,real:false,servings:null,mealLabel,parts};
+}
+function openMealOverview(date,meal,parts){
+ const dialog=byId("meal-overview");
+ byId("meal-overview-date").textContent=mealLabels[meal]+" · "+niceDate(date);
+ const rows=parts.map(part=>{
+  const row=document.createElement("li");
+  if(part.real){
+   const button=document.createElement("button");
+   button.type="button";
+   button.textContent=part.title;
+   button.onclick=()=>openRecipe(part);
+   row.append(button);
+  }else row.textContent=part.title;
+  return row;
+ });
+ byId("meal-overview-list").replaceChildren(...rows);
+ byId("meal-overview-edit").onclick=()=>{dialog.close();openMealEditor(date,meal)};
+ dialog.showModal();
+ byId("meal-overview-title").focus({preventScroll:true});
 }
 function weekDays(){
  const start=baseWeek();
@@ -297,6 +325,10 @@ function loadMealEditor(){
  byId("meal-leftover-source-meal").value=entry?.sourceKey?.split("|")[1]||"";
 
  byId("meal-manual").value=entry?.type==="manual"?entry.title:"";
+ byId("meal-manual-shopping").value=entry?.type==="manual"?entry.shopping??"":"";
+ byId("meal-component-list").replaceChildren();
+ for(const component of mealComponents(entry))addMealComponent(component);
+ refreshMealComponentControls();
  byId("meal-leftover-source").value=entry?.type==="leftover"?(entry.sourceKey?.split("|")[0]||entry.sourceDate||""):addDays(state.editingDate,-1);
  byId("meal-remove").disabled=!entry;
  byId("meal-editor-error").hidden=true;
@@ -386,6 +418,55 @@ function renderMealBalance(){
  const balance=assessPlan(state.plan,state.recipes).balances[key];
  byId("meal-balance").textContent=balance?"Gekocht: "+balance.cooked+" · Verzehrt: "+(balance.consumed??"bitte klären")+" · Reserviert: "+balance.reserved+" · Verfügbar: "+(balance.available??"bitte klären"):"Für diese Mahlzeit ist keine Kochmenge erfasst.";
 }
+function refreshMealComponentControls(){
+ const rows=byId("meal-component-list").children;
+ byId("meal-add-component").disabled=rows.length>=MAX_MEAL_COMPONENTS;
+ [...rows].forEach((row,index)=>{row.querySelector("legend").textContent="Bestandteil "+(index+1)});
+}
+function addMealComponent(component={type:"manual"}){
+ const list=byId("meal-component-list");
+ const row=byId("meal-component-template").content.firstElementChild.cloneNode(true);
+ const field=name=>row.querySelector('[data-field="'+name+'"]');
+ const type=field("type"),recipe=field("recipe"),servings=field("servings");
+ type.value=component.type;
+ field("title").value=component.title??"";
+ field("shopping").value=component.shopping??"";
+ for(const item of state.archiveEntries)recipe.add(new Option(item.title,item.id));
+ if(component.recipeId && !state.recipes[component.recipeId])
+  recipe.add(new Option("Rezept nicht verfügbar",component.recipeId));
+ recipe.value=component.recipeId??"";
+ servings.value=decimalText(component.cookedServings);
+ const updateFields=()=>{
+  for(const label of row.querySelectorAll("[data-show]"))label.hidden=label.dataset.show!==type.value;
+ };
+ type.onchange=updateFields;
+ recipe.onchange=()=>{
+  const selected=state.recipes[recipe.value];
+  if(!selected){servings.value="";return}
+  let portions;
+  try{portions=householdNeed(state.household,state.recipeShares[selected.id]||{})}
+  catch{portions=selected.baseServings}
+  servings.value=decimalText(portions);
+ };
+ row.querySelector("[data-remove-component]").onclick=()=>{
+  const next=row.nextElementSibling||row.previousElementSibling;
+  row.remove();
+  refreshMealComponentControls();
+  (next?.querySelector("[data-field=type]")||byId("meal-add-component")).focus();
+ };
+ updateFields();
+ list.append(row);
+ return type;
+}
+function readMealComponents(){
+ return Array.from(byId("meal-component-list").children,row=>{
+  const value=name=>row.querySelector('[data-field="'+name+'"]').value.trim();
+  if(value("type")==="recipe")
+   return {type:"recipe",recipeId:value("recipe"),cookedServings:parseDecimal(value("servings"))};
+  const shopping=value("shopping");
+  return {type:"manual",title:value("title"),...(shopping?{shopping}:{})};
+ });
+}
 function updateMealEditorFields(){
  const kind=byId("meal-kind").value;
  byId("meal-recipe-line").hidden=kind!=="recipe";
@@ -400,6 +481,8 @@ function updateMealEditorFields(){
  byId("meal-servings").disabled=kind!=="recipe";
  byId("meal-leftover-details").hidden=kind!=="leftover";
  byId("meal-manual-line").hidden=kind!=="manual";
+ byId("meal-manual-shopping-line").hidden=kind!=="manual";
+ byId("meal-components").hidden=kind==="none";
  byId("meal-leftover-line").hidden=kind!=="leftover";
  byId("meal-leftover-tip").hidden=kind!=="leftover";
  renderMealBalance();
@@ -422,11 +505,17 @@ async function saveMealEditor(event){
    if(kind==="recipe"&&!state.recipes[byId("meal-recipe").value])throw Error("Bitte wähle ein gültiges Rezept.");
    if(kind==="recipe"&&(!Number.isFinite(parseDecimal(byId("meal-servings").value))||!Number.isFinite(parseDecimal(byId("meal-consumed").value))))throw Error("Bitte gib eine gültige Portionszahl ein. Punkt und Komma sind möglich.");
    if(kind==="recipe")entry={type:"recipe",recipeId:byId("meal-recipe").value,cookedServings:parseDecimal(byId("meal-servings").value),consumedServings:parseDecimal(byId("meal-consumed").value)};
-   if(kind==="manual")entry={type:"manual",title:byId("meal-manual").value.trim()};
+   if(kind==="manual"){
+    const shopping=byId("meal-manual-shopping").value.trim();
+    entry={type:"manual",title:byId("meal-manual").value.trim(),...(shopping?{shopping}:{})};
+   }
    if(kind==="leftover"){
     const sourceDate=byId("meal-leftover-source").value;
     entry={type:"leftover",sourceKey:mealKey(sourceDate,byId("meal-leftover-source-meal").value),portions:parseDecimal(byId("meal-leftover-portions").value)};
    }
+   const components=readMealComponents();
+   const previous=state.plan.entries[key];
+   if(components.length||previous?.components?.length||previous?.shopping)entry.components=components;
    state.plan=updateMeal(state.plan,key,entry,state.recipes);
   }
   await persistPlan(key);
@@ -487,9 +576,9 @@ function renderShopping(){
  }
  const {items}=totals;
  const skipped=totals.warnings;
- byId("bring-imports").innerHTML=totals.cooking.map(row=>'<p>'+escapeHtml(mealKeyLabel(row.mealKey)+" · "+row.title+" · "+row.cookedServings+" Portionen")+ (row.officialImport?' <a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(row.officialImport.importUrl)+'">'+(state.recipes[row.recipeId]?.householdRecipe?'Originalquelle in Bring! öffnen':'Einzelrezept in Bring! öffnen')+'</a>':'')+' <button type="button" data-bring-meal="'+escapeHtml(row.mealKey)+'">Zutaten kopieren</button></p>').join("");
+ byId("bring-imports").innerHTML=totals.cooking.map((row,index)=>'<p>'+escapeHtml(mealKeyLabel(row.mealKey)+" · "+row.title+" · "+row.cookedServings+" Portionen")+ (row.officialImport?' <a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(row.officialImport.importUrl)+'">'+(state.recipes[row.recipeId]?.householdRecipe?'Originalquelle in Bring! öffnen':'Einzelrezept in Bring! öffnen')+'</a>':'')+' <button type="button" data-bring-meal="'+index+'">Zutaten kopieren</button></p>').join("");
  byId("bring-imports").querySelectorAll("[data-bring-meal]").forEach(button=>button.onclick=()=>{
-  const row=totals.cooking.find(item=>item.mealKey===button.dataset.bringMeal);
+  const row=totals.cooking[Number(button.dataset.bringMeal)];
   const recipe=state.recipes[row.recipeId],factor=row.cookedServings/recipe.baseServings;
   const lines=recipe.ingredients.filter(item=>totals.includeOptional||!item.optional).map(item=>formatIngredient(item,factor));
   copyForBring(lines.join("\n"),byId("shopping-copy-status"));
@@ -497,7 +586,7 @@ function renderShopping(){
  byId("bring-warnings").textContent=totals.warnings.map(x=>(mealKeyLabel(x.key)||state.names[x.key]||x.key)+": "+x.message).join("\n");
  const days=new Set(datesBetween(from,to));
  const extras=state.extras.filter(x=>days.has(x.date));
- byId("shopping-progress").textContent=items.length+" Rezeptzutaten · "+extras.length+" Zusatzartikel";
+ byId("shopping-progress").textContent=items.length+" Rezeptzutaten · "+totals.extras.length+" Zusatzartikel";
  const rows=items.length?items.map(row=>{
   const label=state.names[row.ingredientId]||row.ingredientId;
   const unit=unitLabels[row.unit];
@@ -505,7 +594,9 @@ function renderShopping(){
   return '<div class="shopping-row"><span class="shopping-name">'+escapeHtml(label)+'</span>'+
    '<span class="shopping-amount">'+escapeHtml(quantity)+'</span></div>';
  }).join(""):'<p class="empty-message">Keine Rezeptzutaten in diesem Zeitraum.</p>';
- const extraRows=extras.map(row=>'<div class="shopping-row"><span class="shopping-name">'+escapeHtml(row.title)+'</span>'+
+ const mealExtraRows=totals.extras.filter(row=>row.mealKey).map(row=>
+  '<div class="shopping-row"><span class="shopping-name">'+escapeHtml(row.title)+'</span></div>').join("");
+ const extraRows=mealExtraRows+extras.map(row=>'<div class="shopping-row"><span class="shopping-name">'+escapeHtml(row.title)+'</span>'+
   '<button type="button" class="remove-extra" data-remove-extra="'+escapeHtml(row.id)+'" aria-label="'+escapeHtml(row.title)+' entfernen">✕</button></div>').join("");
  byId("shopping-items").innerHTML='<section class="shopping-group"><h3>Für Bring! vorbereiten</h3>'+rows+'</section>'+
   (extraRows?'<section class="shopping-group"><h3>Zusätzliche Artikel</h3>'+extraRows+'</section>':'')+
@@ -891,7 +982,7 @@ function init(){
   if(edit){setDay(Number(edit.dataset.editDay));openMealEditor(weekDays()[state.current].date,displayedMeal())}
   if(view){plannerView=view.dataset.view;viewPreferences[currentClass]=plannerView;save("wachochemer:plannerViews",viewPreferences);renderPlanner()}
  });
- byId("day-card").addEventListener("click",()=>{if(Date.now()-lastSwipeAt<420)return;const date=weekDays()[state.current].date,item=itemForDay(date,displayedMeal());if(item.real)openRecipe(item);else openMealEditor(date,displayedMeal())});
+ byId("day-card").addEventListener("click",()=>{if(Date.now()-lastSwipeAt<420)return;const date=weekDays()[state.current].date,item=itemForDay(date,displayedMeal());if(item.parts)openMealOverview(date,displayedMeal(),item.parts);else if(item.real)openRecipe(item);else openMealEditor(date,displayedMeal())});
  byId("day-edit").addEventListener("click",()=>openMealEditor(weekDays()[state.current].date,displayedMeal()));
  document.querySelectorAll("[data-meal-page]").forEach(btn=>btn.addEventListener("click",()=>{
   state.selectedMeal=btn.dataset.mealPage;renderPlanner();
@@ -906,6 +997,13 @@ function init(){
  byId("prepare-bring").addEventListener("click",openBringWeek);
  byId("shopping-back").addEventListener("click",()=>showTab("week"));
  byId("settings-back").addEventListener("click",()=>showTab(state.returnTab||"week"));
+ byId("meal-overview-close").onclick=()=>byId("meal-overview").close();
+ byId("meal-add-component").onclick=()=>{
+  if(byId("meal-component-list").children.length>=MAX_MEAL_COMPONENTS)return;
+  const control=addMealComponent();
+  refreshMealComponentControls();
+  control.focus();
+ };
  byId("meal-recipes-more").addEventListener("click",()=>{recipeChoiceLimit+=8;renderMealRecipeOptions()});
  byId("meal-recipe-search").addEventListener("input",renderMealRecipeOptions);
  byId("meal-recipe-change").addEventListener("click",()=>{
@@ -1127,7 +1225,7 @@ document.addEventListener("touchend",event=>{
  if(!start || !event.changedTouches.length)return;
  const touch=event.changedTouches[0],dx=touch.clientX-start.x,dy=touch.clientY-start.y;
  if(dx<70 || dx<Math.abs(dy)*1.5)return;
- const modal=document.querySelector("dialog[open]");
+ const modal=document.querySelector("#recipe-dialog[open]")||document.querySelector("dialog[open]");
  if(modal){
   if(modal.id==="recipe-dialog")closeRecipe();
   else if(modal.id==="house-recipe-editor")byId("house-editor-close").click();

@@ -50,29 +50,35 @@ export function normalizePlan(raw,recipes){
  }
  return {version:1,entries};
 }
+export const MAX_MEAL_COMPONENTS=8;
+export const mealComponents=entry=>Array.isArray(entry?.components)?entry.components:[];
+export function mealRecipes(entry){
+ const primary=entry?.type==='recipe'?[entry]:[];
+ return [...primary,...mealComponents(entry).filter(component=>component?.type==='recipe')];
+}
 export function ingredientTotals(entries,recipes,from,to,{includeOptional=false}={}){
  const days=new Set(datesBetween(from,to)),out=new Map(),skipped=[];
  for(const [key,entry] of Object.entries(entries)){
   const [date,meal]=key.split('|');
   if(!days.has(date)||!['lunch','dinner'].includes(meal))continue;
-  if(entry.type!=='recipe'){
-   if(entry.type==='manual')skipped.push({date,meal,title:entry.title});
-   continue; // leftovers already cooked; do not buy a second time
-  }
-  const recipe=recipes[entry.recipeId];
-  if(!recipe){skipped.push({date,meal,title:'Unbekanntes Rezept'});continue}
-  if(!Number.isFinite(entry.servings)||entry.servings<=0||entry.servings>1000)continue;
-  for(const row of recipe.ingredients){
-   if(row.optional&&!includeOptional)continue;
-   const id=row.ingredientId+'|'+row.unit;
-   const quantity=row.quantity===null?null:row.quantity*entry.servings/recipe.baseServings;
-   const quantityMax=row.quantityMax!=null?row.quantityMax*entry.servings/recipe.baseServings:quantity;
-   if(!out.has(id))out.set(id,{ingredientId:row.ingredientId,unit:row.unit,quantity,...(row.quantityMax!=null?{quantityMax}:{}),optional:!!row.optional});
-   else{
-    const existing=out.get(id);
-    if(existing.quantity!==null&&quantity!==null){
-     if(existing.quantityMax!=null||row.quantityMax!=null)existing.quantityMax=(existing.quantityMax??existing.quantity)+quantityMax;
-     existing.quantity+=quantity;
+  if(entry.type==='manual'&&!entry.shopping)skipped.push({date,meal,title:entry.title});
+  for(const component of mealRecipes(entry)){
+   const recipe=recipes[component.recipeId];
+   if(!recipe){skipped.push({date,meal,title:'Unbekanntes Rezept'});continue}
+   const servings=component.cookedServings??component.servings;
+   if(!Number.isFinite(servings)||servings<=0||servings>1000)continue;
+   for(const row of recipe.ingredients){
+    if(row.optional&&!includeOptional)continue;
+    const id=row.ingredientId+'|'+row.unit;
+    const quantity=row.quantity===null?null:row.quantity*servings/recipe.baseServings;
+    const quantityMax=row.quantityMax!=null?row.quantityMax*servings/recipe.baseServings:quantity;
+    if(!out.has(id))out.set(id,{ingredientId:row.ingredientId,unit:row.unit,quantity,...(row.quantityMax!=null?{quantityMax}:{}),optional:!!row.optional});
+    else{
+     const existing=out.get(id);
+     if(existing.quantity!==null&&quantity!==null){
+      if(existing.quantityMax!=null||row.quantityMax!=null)existing.quantityMax=(existing.quantityMax??existing.quantity)+quantityMax;
+      existing.quantity+=quantity;
+     }
     }
    }
   }

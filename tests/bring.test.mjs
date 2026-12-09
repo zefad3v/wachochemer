@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildTransferManifest,serializeManifest,manifestText,prepareRecipeImport} from '../src/integrations/bring.mjs';
+import {buildTransferManifest,serializeManifest,manifestText,prepareRecipeImport,shoppingListText} from '../src/integrations/bring.mjs';
 const r={id:'r',slug:'rice',title:'Reis',baseServings:2,ingredients:[{ingredientId:'rice',unit:'g',quantity:200},{ingredientId:'salt',unit:'g',quantity:2,optional:true}]};
 const recipes={r};
 const source='2026-12-31|dinner',second='2027-01-02|dinner';
@@ -52,4 +52,18 @@ test('manifest preparation has no network effects or browser requirements',()=>{
  const saved=globalThis.fetch;globalThis.fetch=()=>{throw Error('NETWORK SIDE EFFECT')};
  try{assert.doesNotThrow(()=>serializeManifest(buildTransferManifest(plan,recipes,'2026-12-31','2027-01-03',options)))}
  finally{globalThis.fetch=saved}
+});
+
+test('a meal combines separately scaled recipes and explicit shopping text',()=>{
+ const combined={...plan,entries:{[source]:{...plan.entries[source],components:[
+  {type:'recipe',recipeId:'r',cookedServings:1.5},
+  {type:'manual',title:'Rüebli',shopping:'500 g Rüebli'},
+  {type:'manual',title:'Schnitzel aus dem Vorrat'}
+ ]}}};
+ const m=buildTransferManifest(combined,recipes,'2026-12-31','2026-12-31',options);
+ assert.equal(m.items.find(item=>item.ingredientId==='rice').quantity,650);
+ assert.deepEqual(m.cooking.map(item=>item.officialImport.requestedQuantity),[5,1.5]);
+ assert.deepEqual(m.extras,[{date:'2026-12-31',title:'500 g Rüebli',mealKey:source}]);
+ assert.match(shoppingListText(m),/500 g Rüebli/);
+ assert.doesNotMatch(shoppingListText(m),/Schnitzel/);
 });

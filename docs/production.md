@@ -83,3 +83,9 @@ Bei älteren Kopien können Mengenangaben zusätzlich im Zutatennamen stehen. Di
 ## Wucheplan drucken und Rezepte wählen
 
 «Woche drucken» öffnet die Druckvorschau für den sichtbaren Zeitraum. Das A4-Blatt zeigt Zmittag und Znacht für alle sieben Tage und lässt freie Mahlzeiten zum Ergänzen leer. «Einkauf» öffnet in beiden Ansichten weiterhin die Bring!-Vorbereitung für denselben Zeitraum. Die Rezeptwahl zeigt eine kompakte Auswahl und öffnet die Suche über «Wechseln». Das Verhalten und die responsive Gestaltung sind in [Gemeinsame UI-Regeln](ui-standards.md) beschrieben.
+
+## Mahlzeiten mit mehreren Bestandteilen
+
+Über «Bestandteil hinzufügen» lassen sich im Menüeditor weitere Kochbuchrezepte oder eigene Einträge ergänzen. Jedes verknüpfte Rezept hat seine Kochmenge. Bei eigenen Einträgen kann ein Einkaufsartikel wie «500 g Rüebli» erfasst werden. Der Wucheplan und der Druck zeigen alle Bestandteile. Die Tagesansicht öffnet die Mahlzeit mit ihren einzelnen Rezepten. Bring! berücksichtigt die Mengen der verknüpften Rezepte und übernimmt eingetragene Einkaufsartikel. Wer eine Beilage bereits zu Hause hat, lässt das Einkaufsfeld frei. Resten lassen sich für das Hauptrezept reservieren, wenn als erster Eintrag ein Kochbuchrezept gewählt wurde.
+
+Vor der Frontendfreigabe muss `20261209100000_meal_components.sql` im zugeordneten Supabase-Projekt angewendet sein. Die Migration prüft die Bestandteile beim Speichern, schützt verknüpfte Haushaltsrezepte vor dem Löschen und verhindert, dass ältere Appversionen die Details beim Bearbeiten entfernen.

@@ -1,6 +1,6 @@
 import {sessionStorageChoice} from './auth-session.mjs';
 import {backendConfig} from './backend-config.js';
-import {SharedHousehold, unwrap} from '../src/storage/shared-household.mjs?v=20261122-alpha';
+import {SharedHousehold, unwrap} from '../src/storage/shared-household.mjs?v=20261209-components';
 
 export const cloudEnabled = Boolean(backendConfig.url || backendConfig.publishableKey);
 const html = `

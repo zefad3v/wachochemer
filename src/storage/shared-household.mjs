@@ -24,6 +24,7 @@ export function unwrap(result) {
       'The household must keep one member': 'Mindestens eine Person muss im Haushalt bleiben.',
       'Import needs an empty household plan': 'Der gemeinsame Plan enthält bereits Menüs. Der Import ist nur in einen leeren Plan möglich.',
       'Not enough leftover portions': 'Es sind zu wenige Resten verfügbar. Lade den aktuellen Plan.',
+      'Reload the app before editing a meal with components': 'Lade die App neu, um diese Mahlzeit mit ihren Bestandteilen zu bearbeiten.',
       'Meal has reserved leftover portions': 'Für dieses Menü sind bereits Resten reserviert.',
       'Invalid household count': 'Prüfe die Personenzahl im Haushalt.',
       'Invalid household portions': 'Prüfe die Portionsgrössen deines Haushalts.',

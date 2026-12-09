@@ -1,6 +1,6 @@
 // Preparation only. No network, authentication or claims about Bring account state.
-import {cookingTotals,portion,validKey} from '../domain/planning.mjs';
-import {datesBetween} from '../../prototype/planner.mjs';
+import {cookingTotals,portion,validKey} from '../domain/planning.mjs?v=20261209-components';
+import {datesBetween,mealRecipes,mealComponents} from '../../prototype/planner.mjs?v=20261209-components';
 import {mealKeyLabel,unitLabels} from '../../locales/format-de-CH.mjs?v=20261203-can';
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const validRecipe=r=>r&&Number.isFinite(r.baseServings)&&r.baseServings>0&&Array.isArray(r.ingredients)&&r.ingredients.length&&r.ingredients.every(x=>x&&typeof x.ingredientId==='string'&&typeof x.unit==='string'&&(x.quantity===null||Number.isFinite(x.quantity)&&x.quantity>0));
@@ -29,26 +29,34 @@ export function buildTransferManifest(plan,recipes,from,to,{includeOptional=fals
  const orderedPlan={...plan,entries:Object.fromEntries(Object.entries(plan.entries).sort(([a],[b])=>compare(a,b)))};
  const totals=cookingTotals(orderedPlan,usable,from,to,{includeOptional});
  const warnings=totals.warnings.map(x=>({...x}));
- const cooking=[],contributions=new Map();
+ const cooking=[],mealExtras=[],contributions=new Map();
  for(const [key,e] of Object.entries(plan.entries).sort(([a],[b])=>compare(a,b))){
-  if(!days.has(key.slice(0,10))||e?.type!=='recipe')continue;
-  try{
-   validKey(key);portion(e.cookedServings);
-   const recipe=usable[e.recipeId];
-   if(!recipe)throw Error('Rezeptdaten fehlen oder sind unvollständig.');
-   let officialImport=null;
-   const url=publicRecipeUrl(recipe);
-   if(url){try{officialImport=prepareRecipeImport(recipe,e.cookedServings,url)}catch(err){warnings.push({key,message:err.message})}}
-   else warnings.push({key,message:'Für den Einzelimport fehlt eine öffentliche Rezeptadresse.'});
-   cooking.push({mealKey:key,recipeId:e.recipeId,title:recipe.title||e.recipeId,
-    cookedServings:e.cookedServings,officialImport});
-   for(const row of recipe.ingredients){
-    if(row.optional&&!includeOptional)continue;
-    const id=row.ingredientId+'|'+row.unit;
-    if(!contributions.has(id))contributions.set(id,[]);
-    contributions.get(id).push({mealKey:key,optional:!!row.optional});
-   }
-  }catch(err){warnings.push({key,message:err.message})}
+  const date=key.slice(0,10);
+  if(!days.has(date))continue;
+  try{validKey(key)}catch(err){warnings.push({key,message:err.message});continue}
+  for(const component of [e,...mealComponents(e)]){
+   if(component?.type==='manual' && typeof component.shopping==='string' && component.shopping.trim())
+    mealExtras.push({date,title:component.shopping,mealKey:key});
+  }
+  for(const component of mealRecipes(e)){
+   try{
+    portion(component.cookedServings);
+    const recipe=usable[component.recipeId];
+    if(!recipe)throw Error('Rezeptdaten fehlen oder sind unvollständig.');
+    let officialImport=null;
+    const url=publicRecipeUrl(recipe);
+    if(url){try{officialImport=prepareRecipeImport(recipe,component.cookedServings,url)}catch(err){warnings.push({key,message:err.message})}}
+    else warnings.push({key,message:'Für den Einzelimport fehlt eine öffentliche Rezeptadresse.'});
+    cooking.push({mealKey:key,recipeId:component.recipeId,title:recipe.title||component.recipeId,
+     cookedServings:component.cookedServings,officialImport});
+    for(const row of recipe.ingredients){
+     if(row.optional&&!includeOptional)continue;
+     const id=row.ingredientId+'|'+row.unit;
+     if(!contributions.has(id))contributions.set(id,[]);
+     contributions.get(id).push({mealKey:key,optional:!!row.optional});
+    }
+   }catch(err){warnings.push({key,message:err.message})}
+  }
  }
  const items=totals.items.sort((a,b)=>compare(a.key,b.key)).map(row=>{
   const sources=contributions.get(row.key)||[];
@@ -60,7 +68,7 @@ export function buildTransferManifest(plan,recipes,from,to,{includeOptional=fals
  for(const [id,set] of units)if(set.size>1)warnings.push({key:id,message:'Diese Zutat hat unterschiedliche Einheiten. Bitte prüfe die Mengen einzeln.'});
  for(const row of totals.skipped)warnings.push({key:row.date+'|'+row.meal,message:'Menü ohne berechenbare Zutaten: '+row.title});
  return {version:1,range:{from,to},includeOptional,cooking,items,
-  extras:extras.filter(x=>x&&days.has(x.date)).map(x=>({date:x.date,title:x.title})).sort((a,b)=>compare(a.date+'|'+a.title,b.date+'|'+b.title)),
+  extras:[...extras.filter(x=>x&&days.has(x.date)).map(x=>({date:x.date,title:x.title})),...mealExtras].sort((a,b)=>compare(a.date+'|'+a.title,b.date+'|'+b.title)),
   duplicateCandidates,warnings:warnings.sort((a,b)=>compare(a.key+'|'+a.message,b.key+'|'+b.message)),
   bringState:{recipeSavedInBring:'unknown',ingredientsOnBringList:'unknown',transferVerified:false}};
 }
