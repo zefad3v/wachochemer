@@ -39,3 +39,5 @@ Die App ist eine produktiv genutzte Alpha. Aktuell gelten docs/production.md, do
 Änderungen müssen bestehende Konten, Haushaltsdaten, Links und Sitzungen erhalten. Keine produktiven Daten zu Testzwecken löschen oder zurücksetzen. Kein Hostingwechsel oder neue kostenpflichtige Dienste ohne Nutzerauftrag. Bestehende Autorisierung für Umsetzung und Veröffentlichung gilt im jeweiligen Auftragsumfang.
 
 Vor Änderungen relevante Quellen lesen. Referenzen und IDs stabil halten, bestehende Fachlogik wiederverwenden. Tests mit realer Aussagekraft ausführen. Automatisierte Tests und tatsächliche iPhone-Abnahme klar unterscheiden. Die Dokumentation im selben Paket nachführen.
+
+Für neue oder geänderte Oberflächen gelten die [gemeinsamen UI-Regeln](docs/ui-standards.md).

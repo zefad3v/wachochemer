@@ -84,9 +84,29 @@ await page.locator('.bottom-nav [data-tab=archive]').click();
 assert.deepEqual(errors,[]);
 console.log('PASS Chromium portrait: floating dock, scroll search, 25 recipes, query, incremental choices, week swipes, compact date and root redirect');
 console.log(JSON.stringify({geometry,layout}));
-await page.setViewportSize({width:340,height:740});
-await page.locator('.bottom-nav [data-tab=week]').click();await page.locator('#day-edit').click();
-assert(await page.locator('#meal-date').evaluate(el=>el.getBoundingClientRect().right<=document.querySelector('.meal-date-row').getBoundingClientRect().right+.5));
+await page.locator('.bottom-nav [data-tab=week]').click();
+await page.locator('#day-edit').click();
+for(const width of [340,390,1280]){
+ await page.setViewportSize({width,height:740});
+ for(const [id,start,key] of [['meal-date','meal-editor-close','Tab'],['meal-type','meal-kind','Shift+Tab']]){
+  await page.locator('#'+start).focus();
+  await page.keyboard.press(key);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+  const focus=await page.locator('#'+id).evaluate(field=>{
+   const style=getComputedStyle(field);
+   const bounds=field.getBoundingClientRect();
+   const parent=field.closest('.meal-date-row').getBoundingClientRect();
+   return {
+    visible:field.matches(':focus-visible'),
+    width:style.outlineWidth,offset:style.outlineOffset,style:style.outlineStyle,
+    unclipped:getComputedStyle(field.parentElement).overflow==='visible',
+    fits:bounds.left>=parent.left && bounds.right<=parent.right+.5
+   };
+  });
+  assert.deepEqual(focus,{visible:true,width:'2px',offset:'2px',style:'solid',unclipped:true,fits:true});
+ }
+}
+console.log('PASS unclipped keyboard focus on meal date and type at 340, 390 and 1280px');
 await page.locator('#meal-editor-close').click();
 await page.setViewportSize({width:1280,height:900});
 await page.locator('.bottom-nav [data-tab=archive]').click();
