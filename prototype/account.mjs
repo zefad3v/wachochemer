@@ -154,7 +154,7 @@ export async function startAccount({onSnapshot, onLock, onImport}) {
   const inviteStatus = text => { el('account-invite-status').textContent = text; };
   const startup = el('account-startup');
   const startupTimer = setTimeout(() => {
-    el('account-startup-status').textContent = 'Das Laden dauert länger. Bitte prüfe deine Internetverbindung.';
+    el('account-startup-status').textContent = 'Die App braucht länger beim Start. Prüfe deine Internetverbindung oder versuche es erneut.';
     el('account-startup-retry').hidden = false;
   }, 15000);
   el('account-startup-retry').addEventListener('click', () => location.reload());
