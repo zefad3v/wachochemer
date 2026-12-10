@@ -310,7 +310,9 @@ function renderMealRecipeOptions(){
  const showSearch=!current||choosingMealRecipe;
  byId("meal-recipe-summary").hidden=!current;
  byId("meal-recipe-selected").textContent=current?.title||"";
- byId("meal-recipe-change").textContent=showSearch?"Abbrechen":"Wechseln";
+ const changeLabel=showSearch?"Rezeptwechsel abbrechen":"Rezept wechseln";
+ byId("meal-recipe-change").setAttribute("aria-label",changeLabel);
+ byId("meal-recipe-change").title=changeLabel;
  byId("meal-recipe-change").setAttribute("aria-expanded",String(showSearch));
  byId("meal-recipe-search-panel").hidden=!showSearch;
  if(!showSearch)return;
@@ -374,17 +376,27 @@ function setCookingMode(active){
  byId("cooking-exit").hidden=!active;
  byId("dialog-close").hidden=active;
  byId("dialog-favourite").hidden=active;
+ byId("print-recipe").hidden=active||!state.recipes[state.activeRecipeId];
  byId("dialog-ingredients-section").open=!active;
  focusRecipeStart();
 }
 function renderMealBalance(){
- let key=mealKey(state.editingDate,byId("meal-type").value);
- if(byId("meal-kind").value==="leftover"){
-  try{key=mealKey(byId("meal-leftover-source").value,byId("meal-leftover-source-meal").value)}
-  catch{byId("meal-balance").textContent="Wähle das Datum und die Mahlzeit, von der die Resten stammen.";return}
+ const kind=byId("meal-kind").value;
+ const leftover=kind==="leftover";
+ const output=byId(leftover?"meal-balance":"recipe-balance");
+ byId("meal-balance").hidden=!leftover;
+ if(kind!=="recipe"&&!leftover)return;
+ let key;
+ try{
+  key=leftover?mealKey(byId("meal-leftover-source").value,byId("meal-leftover-source-meal").value):
+   mealKey(state.editingDate,byId("meal-type").value);
+ }catch{
+  output.textContent=leftover?"Wähle das Datum und die Mahlzeit, von der die Resten stammen.":"";
+  return;
  }
  const balance=assessPlan(state.plan,state.recipes).balances[key];
- byId("meal-balance").textContent=balance?"Gekocht: "+balance.cooked+" · Verzehrt: "+(balance.consumed??"bitte klären")+" · Reserviert: "+balance.reserved+" · Verfügbar: "+(balance.available??"bitte klären"):"Für diese Mahlzeit ist keine Kochmenge erfasst.";
+ output.textContent=balance?"Gekocht: "+balance.cooked+" · Verzehrt: "+(balance.consumed??"bitte klären")+" · Reserviert: "+balance.reserved+" · Verfügbar: "+(balance.available??"bitte klären"):
+  leftover?"Für diese Restenquelle ist keine Kochmenge erfasst.":"";
 }
 function updateMealEditorFields(){
  const kind=byId("meal-kind").value;
@@ -527,6 +539,20 @@ function currentServings(recipe){
  const value=Number(state.servings[recipe.id]);
  return Number.isFinite(value)&&value>0&&value<=1000?value:recipe.baseServings;
 }
+function renderRecipePrint(){
+ const recipe=state.recipes[state.activeRecipeId];
+ if(!byId("recipe-dialog").open||!recipe){
+  byId("recipe-print").hidden=true;
+  return false;
+ }
+ const count=currentServings(recipe);
+ byId("recipe-print-title").textContent=recipe.title;
+ byId("recipe-print-portions").textContent=decimalText(count)+" "+(count===1?"Portion":"Portionen");
+ byId("recipe-print-ingredients").innerHTML=recipe.ingredients.map(row=>"<li>"+escapeHtml(formatIngredient(row,count/recipe.baseServings))+"</li>").join("");
+ byId("recipe-print-instructions").innerHTML=(recipe.instructions?.["de-CH"]||[]).map(step=>"<li>"+escapeHtml(step)+"</li>").join("");
+ byId("recipe-print").hidden=false;
+ return true;
+}
 function renderPortions(recipe){
  const count=currentServings(recipe),factor=count/recipe.baseServings;
  byId("portion-count").textContent=count+" "+(count===1?"Portion":"Portionen");
@@ -566,6 +592,7 @@ function openRecipe(item){
  byId("cooking-exit").hidden=true;
  byId("dialog-close").hidden=false;
  byId("dialog-favourite").hidden=false;
+ byId("print-recipe").hidden=!recipe;
  byId("dialog-ingredients-section").open=true;
  byId("recipe-dialog").classList.remove("is-cooking");
  const dialog=byId("recipe-dialog");
@@ -640,6 +667,7 @@ function openRecipe(item){
 }
 function closeRecipe(){byId("recipe-dialog").close();resetRecipeSession();previouslyFocused?.focus({preventScroll:true})}
 function resetRecipeSession(){
+ byId("recipe-print").hidden=true;
  state.recipeViewServings=null;
  state.plannedServings=null;
 }
@@ -900,14 +928,23 @@ function init(){
   renderWeekPrint();
   window.print();
  });
+ byId("print-recipe").addEventListener("click",()=>{if(renderRecipePrint())window.print()});
  window.addEventListener("beforeprint",()=>{
-  if(!state.planBlocked && state.tab==="week")renderWeekPrint();
+  if(!renderRecipePrint()&&!state.planBlocked&&state.tab==="week")renderWeekPrint();
  });
  byId("prepare-bring").addEventListener("click",openBringWeek);
  byId("shopping-back").addEventListener("click",()=>showTab("week"));
  byId("settings-back").addEventListener("click",()=>showTab(state.returnTab||"week"));
  byId("meal-recipes-more").addEventListener("click",()=>{recipeChoiceLimit+=8;renderMealRecipeOptions()});
  byId("meal-recipe-search").addEventListener("input",renderMealRecipeOptions);
+ byId("meal-recipe-clear").addEventListener("click",()=>{
+  byId("meal-recipe").value="";
+  byId("meal-recipe-search").value="";
+  choosingMealRecipe=false;
+  suggestMealPortions();
+  renderMealRecipeOptions();
+  byId("meal-recipe-search").focus();
+ });
  byId("meal-recipe-change").addEventListener("click",()=>{
   choosingMealRecipe=!choosingMealRecipe;
   byId("meal-recipe-search").value="";
@@ -1027,7 +1064,17 @@ function init(){
  },30000);
  updateDisplay();
  for(const [id,key] of [["archive-sort","sort"],["archive-duration","duration"]])byId(id).addEventListener("change",event=>{state[key]=event.target.value;renderArchive()});
- byId("recipe-search").addEventListener("input",e=>{state.query=e.target.value;renderArchive()});
+ const clearSearch=byId("recipe-search-clear");
+ search.addEventListener("input",()=>{
+  state.query=search.value;
+  clearSearch.hidden=!search.value;
+  renderArchive();
+ });
+ clearSearch.addEventListener("click",()=>{
+  search.value="";
+  search.focus();
+  search.dispatchEvent(new Event("input",{bubbles:true}));
+ });
  const filters=[["all","Alle"],["favorites","Favoriten"],["household","Eigene"],["starter","Mitgeliefert"]];
  byId("recipe-filters").innerHTML=filters.map(([id,label])=>'<button type="button" class="filter-chip'+(id===state.filter?' active':'')+'" data-filter="'+id+'">'+label+'</button>').join("");
  byId("recipe-filters").addEventListener("click",e=>{const target=e.target.closest("[data-filter]");if(!target)return;state.filter=target.dataset.filter;renderArchive()});

@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261209-focus">
-  <script src="./app.js?v=20261208-weekly" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261210-feedback">
+  <script src="./app.js?v=20261210-feedback" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -49,11 +49,6 @@
           <span class="eyebrow muted">WOCHE FÜR WOCHE. EINFACH.</span>
           <h1 id="week-title">Wucheplan</h1>
         </div>
-        <div class="week-controls" aria-label="Wochenwechsel">
-          <button type="button" class="icon-btn" id="week-prev" aria-label="Vorherige Woche">‹</button>
-          <span id="week-range" tabindex="-1" aria-live="polite"></span>
-          <button type="button" class="icon-btn" id="week-next" aria-label="Nächste Woche">›</button>
-        </div>
       </div>
       <div class="day-navigation">
         <details id="plan-review" class="plan-review" hidden>
@@ -61,7 +56,12 @@
           <div id="plan-status" class="plan-review-list"></div>
           <button id="plan-restore" type="button" hidden>Sicherung wiederherstellen</button>
         </details>
-        <nav id="week-strip" class="week-strip" aria-label="Tagesauswahl"></nav>
+        <div class="week-navigation" role="group" aria-label="Wochenwechsel">
+          <button type="button" class="round-action" id="week-prev" aria-label="Vorherige Woche"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+          <nav id="week-strip" class="week-strip" aria-label="Tagesauswahl"></nav>
+          <span id="week-range" tabindex="-1" aria-live="polite"></span>
+          <button type="button" class="round-action" id="week-next" aria-label="Nächste Woche"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
         <div class="view-switch" role="group" aria-label="Planansicht und Wochenplanung">
           <button type="button" data-view="day" aria-pressed="true"><span aria-hidden="true">‹ </span>Tag</button>
           <button type="button" data-view="week" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="14" rx="2"/><path d="M6 2v4m8-4v4M3 8h14M7 8v9m6-9v9"/></svg>Woche</button>
@@ -71,7 +71,7 @@
 
       <div class="planner-secondary-actions">
         <button type="button" id="prepare-bring">Einkauf</button>
-        <button type="button" id="print-week">Woche drucken</button>
+        <button type="button" id="print-week">Drucken</button>
       </div>
       <div class="planner-layout">
         <div id="week-overview" class="week-overview" aria-label="Sieben Tage im Überblick"></div>
@@ -89,8 +89,8 @@
       </div>
     </section>
     <section class="screen" id="screen-archive" aria-labelledby="archive-title">
-      <div class="section-title"><span class="eyebrow">FÜR JEDEN TAG</span><h1 id="archive-title">Kochbuch</h1><p>Alle Rezepte an einem Ort.</p></div>
-      <div class="archive-search-row"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" id="recipe-search" placeholder="Rezepte suchen …" autocomplete="off" aria-label="Rezepte suchen"></label><button id="new-house-recipe" class="archive-add" type="button" aria-label="Rezept erfassen" title="Rezept erfassen" hidden>+</button></div><p id="archive-status" role="status" aria-live="polite"></p>
+      <div class="section-title"><h1 id="archive-title">Kochbuch</h1></div>
+      <div class="archive-search-row"><div class="search-field"><span aria-hidden="true">⌕</span><input type="search" id="recipe-search" placeholder="Rezepte suchen …" autocomplete="off" aria-label="Rezepte suchen"><button type="button" id="recipe-search-clear" aria-label="Suche leeren" title="Suche leeren" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button id="new-house-recipe" class="archive-add" type="button" aria-label="Rezept erfassen" title="Rezept erfassen" hidden>+</button></div><p id="archive-status" role="status" aria-live="polite"></p>
       <div class="filter-row" id="recipe-filters" aria-label="Rezeptfilter"></div>
       <div class="archive-options"><label>Dauer<select id="archive-duration"><option value="all">Alle Rezepte</option><option value="quick">Bis 30 Minuten</option></select></label>
       <label>Sortierung<select id="archive-sort"><option value="title">Name A bis Z</option><option value="title-desc">Name Z bis A</option><option value="time">Kürzeste Dauer</option></select></label></div>
@@ -205,7 +205,8 @@
         <div id="meal-recipe-line" class="meal-picker">
           <div id="meal-recipe-summary" class="meal-recipe-summary" hidden>
             <output id="meal-recipe-selected" aria-live="polite"></output>
-            <button type="button" id="meal-recipe-change" aria-controls="meal-recipe-search-panel" aria-expanded="false">Wechseln</button>
+            <button type="button" class="round-action" id="meal-recipe-clear" aria-label="Rezeptauswahl leeren" title="Rezeptauswahl leeren"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <button type="button" class="round-action" id="meal-recipe-change" aria-controls="meal-recipe-search-panel" aria-label="Rezept wechseln" title="Rezept wechseln" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 11.6-3L20 9M4 15l2.9 3A7 7 0 0 0 18.5 15"/></svg></button>
           </div>
           <div id="meal-recipe-search-panel" class="meal-picker">
             <input id="meal-recipe-search" type="search" autocomplete="off" placeholder="Rezept suchen …" aria-label="Rezept suchen">
@@ -215,12 +216,31 @@
           </div>
           <input id="meal-recipe" type="hidden">
         </div>
-        <div id="meal-simple-portions"><p id="meal-portion-note" role="status"></p>
-<label for="meal-need">Portionen für diese Mahlzeit</label><div class="portion-stepper"><button type="button" id="meal-minus" aria-label="Eine halbe Portion weniger">−</button><input id="meal-need" type="text" inputmode="decimal" autocomplete="off" aria-label="Portionen für die Mahlzeit" placeholder="z. B. 2.5"><button type="button" id="meal-plus" aria-label="Eine halbe Portion mehr">+</button></div>
-<label><input id="meal-extra-enabled" type="checkbox" role="switch"> Zusätzlich für später kochen</label><label id="meal-extra-line" hidden>Zusätzliche Portionen<input id="meal-extra" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="Zusätzliche Portionen"></label><output id="meal-total" aria-live="polite"></output></div>
-<details id="meal-advanced"><summary>Erweiterte Portionsplanung</summary><label id="meal-servings-line">Kochmenge (Portionen)<input id="meal-servings" type="text" required inputmode="decimal" autocomplete="off" value="1"></label>
-        <label id="meal-consumed-line">Verzehr bei dieser Mahlzeit<input id="meal-consumed" type="text" required inputmode="decimal" autocomplete="off"></label>
-        </details><details><summary>Kinderportion für dieses Rezept</summary><label>Portionsanteil pro Kind<input id="recipe-child-share" type="text" inputmode="decimal" autocomplete="off"></label><button type="button" id="recipe-share-save">Für dieses Rezept speichern und anwenden</button></details>
+        <div id="meal-simple-portions">
+          <p id="meal-portion-note" role="status"></p>
+          <label for="meal-need">Portionen für diese Mahlzeit</label>
+          <div class="portion-stepper">
+            <button type="button" id="meal-minus" aria-label="Eine halbe Portion weniger">−</button>
+            <input id="meal-need" type="text" inputmode="decimal" autocomplete="off" aria-label="Portionen für die Mahlzeit" placeholder="z. B. 2.5">
+            <button type="button" id="meal-plus" aria-label="Eine halbe Portion mehr">+</button>
+          </div>
+          <label class="meal-extra-switch"><input id="meal-extra-enabled" type="checkbox" role="switch"> Zusätzlich für später kochen</label>
+          <label id="meal-extra-line" hidden>Zusätzliche Portionen<input id="meal-extra" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="Zusätzliche Portionen"></label>
+          <output id="meal-total" aria-live="polite"></output>
+        </div>
+        <details id="meal-advanced">
+          <summary aria-label="Portionsoptionen" title="Portionsoptionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9.9 3h4.2l.7 2.2 1.4.8 2.3-.5 2.1 3.6-1.6 1.7v1.6l1.6 1.7-2.1 3.6-2.3-.5-1.4.8-.7 2.2H9.9l-.7-2.2-1.4-.8-2.3.5-2.1-3.6L5 12.4v-1.6L3.4 9.1l2.1-3.6 2.3.5 1.4-.8z"/></svg></summary>
+          <div class="portion-options editor-fields">
+            <label id="meal-servings-line">Kochmenge (Portionen)<input id="meal-servings" type="text" required inputmode="decimal" autocomplete="off" value="1"></label>
+            <label id="meal-consumed-line">Verzehr bei dieser Mahlzeit<input id="meal-consumed" type="text" required inputmode="decimal" autocomplete="off"></label>
+            <fieldset class="editor-fields">
+              <legend>Kinderportion für dieses Rezept</legend>
+              <label>Portionsanteil pro Kind<input id="recipe-child-share" type="text" inputmode="decimal" autocomplete="off"></label>
+              <button type="button" id="recipe-share-save">Für dieses Rezept speichern und anwenden</button>
+            </fieldset>
+            <output id="recipe-balance" aria-live="polite"></output>
+          </div>
+        </details>
         <output id="meal-balance" aria-live="polite"></output>
         <label id="meal-manual-line" hidden>Menü<input id="meal-manual" maxlength="140" placeholder="z. B. Abendessen bei den Grosseltern"></label>
         <label id="meal-source-choice-line" hidden>Verfügbare Resten<select id="meal-source-choice"></select></label><details id="meal-source-advanced"><summary>Herkunft prüfen</summary><label id="meal-leftover-line" hidden>Resten vom<input id="meal-leftover-source" type="date"></label>
@@ -306,8 +326,11 @@
     <div class="dialog-scroll">
       <header class="dialog-toolbar">
         <button type="button" id="cooking-exit" hidden>← Zurück zum Rezept</button>
-        <button type="button" id="dialog-close" class="back-btn" aria-label="Rezept schliessen">←</button>
-        <button type="button" id="dialog-favourite" class="fav-btn" aria-label="Favorit umschalten">♡</button>
+        <button type="button" id="dialog-close" class="back-btn" aria-label="Rezept schliessen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <div class="recipe-toolbar-actions">
+          <button type="button" id="print-recipe" class="round-action" title="Rezept drucken" aria-label="Rezept drucken" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM7 11h1"/></svg></button>
+          <button type="button" id="dialog-favourite" class="fav-btn" aria-label="Favorit umschalten">♡</button>
+        </div>
       </header>
       <div class="dialog-hero" id="dialog-hero" hidden><img id="dialog-image" alt="" decoding="async"></div>
       <div class="dialog-body">
@@ -343,6 +366,14 @@
       <thead><tr><th scope="col">Tag</th><th scope="col">Zmittag</th><th scope="col">Znacht</th></tr></thead>
       <tbody id="weekly-print-rows"></tbody>
     </table>
+  </section>
+  <section id="recipe-print" aria-labelledby="recipe-print-title" hidden>
+    <h1 id="recipe-print-title"></h1>
+    <p id="recipe-print-portions"></p>
+    <h2>Zutaten</h2>
+    <ul id="recipe-print-ingredients"></ul>
+    <h2>Zubereitung</h2>
+    <ol id="recipe-print-instructions"></ol>
   </section>
 </body>
 </html>

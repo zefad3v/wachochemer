@@ -82,4 +82,6 @@ Bei älteren Kopien können Mengenangaben zusätzlich im Zutatennamen stehen. Di
 
 ## Wucheplan drucken und Rezepte wählen
 
-«Woche drucken» öffnet die Druckvorschau für den sichtbaren Zeitraum. Das A4-Blatt zeigt Zmittag und Znacht für alle sieben Tage und lässt freie Mahlzeiten zum Ergänzen leer. «Einkauf» öffnet in beiden Ansichten weiterhin die Bring!-Vorbereitung für denselben Zeitraum. Die Rezeptwahl zeigt eine kompakte Auswahl und öffnet die Suche über «Wechseln». Das Verhalten und die responsive Gestaltung sind in [Gemeinsame UI-Regeln](ui-standards.md) beschrieben.
+«Drucken» öffnet die Druckvorschau für den sichtbaren Zeitraum. Das A4-Blatt zeigt Zmittag und Znacht für alle sieben Tage und lässt freie Mahlzeiten zum Ergänzen leer. «Einkauf» öffnet in beiden Ansichten weiterhin die Bring!-Vorbereitung für denselben Zeitraum. Die Rezeptwahl zeigt eine kompakte Auswahl und öffnet die Suche über «Wechseln». Das Verhalten und die responsive Gestaltung sind in [Gemeinsame UI-Regeln](ui-standards.md) beschrieben.
+
+Das Drucksymbol im Rezeptdetail druckt Zutaten und Zubereitung für die momentan gewählte Portionszahl. Im Menüeditor sind die erweiterte Portionsplanung und die rezeptbezogene Kinderportion über das Zahnrad erreichbar.
