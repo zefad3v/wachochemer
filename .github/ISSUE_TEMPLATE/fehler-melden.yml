@@ -1,0 +1,36 @@
+name: Fehler melden
+description: Einen Fehler in Wachochemer beschreiben.
+body:
+  - type: markdown
+    attributes:
+      value: Bitte entferne private Haushaltsdaten aus Screenshots. Dieses Repository ist öffentlich.
+  - type: input
+    id: umgebung
+    attributes:
+      label: Wo tritt es auf?
+      description: Ansicht, Gerät und Browser oder installierte App, falls bekannt.
+      placeholder: "Kochbuch, iPhone, Safari"
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie komme ich dorthin?
+      placeholder: |
+        1. Kochbuch öffnen
+        2. Auf die Suchleiste tippen
+  - type: textarea
+    id: beobachtung
+    attributes:
+      label: Was passiert aktuell?
+    validations:
+      required: true
+  - type: textarea
+    id: erwartung
+    attributes:
+      label: Was soll stattdessen passieren?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshot oder weitere Hinweise
+      description: Optional. Bereinigte Screenshots lassen sich direkt hier hineinziehen.
