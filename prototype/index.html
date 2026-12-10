@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261210-feedback">
-  <script src="./app.js?v=20261210-feedback" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261210-einkauf">
+  <script src="./app.js?v=20261210-einkauf" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -97,7 +97,7 @@
       <div class="recipe-grid" id="recipe-grid"></div>
     </section>
     <section class="screen" id="screen-shopping" aria-labelledby="shopping-title">
-      <div class="section-title"><button type="button" id="shopping-back" class="settings-back">‹ Zurück zum Wochenplan</button><span class="eyebrow">EINKAUF VORBEREITEN</span><h1 id="shopping-title">Für Bring!</h1><p>Öffne einzelne Rezepte in Bring! oder kopiere die Zutaten des gewählten Zeitraums.</p></div>
+      <div class="section-title"><button type="button" id="shopping-back" class="settings-back">‹ Zurück zum Wochenplan</button><span class="eyebrow">EINKAUF VORBEREITEN</span><h1 id="shopping-title">Für Bring!</h1><p>Öffne einzelne Rezepte in Bring! oder nutze die Zutatenübersicht zum Abgleichen.</p></div>
       <div class="shopping-date-panel" role="group" aria-label="Einkaufszeitraum">
         <label>Von <input id="shopping-from" type="date" aria-label="Einkaufen ab Datum"></label>
         <label>Bis <input id="shopping-to" type="date" aria-label="Einkaufen bis Datum"></label>
@@ -117,10 +117,8 @@
       <p id="bring-warnings" role="status"></p>
       <div id="bring-imports" aria-label="Offizielle Einzelrezeptimporte"></div>
       <div class="shopping-transfer">
-        <button type="button" id="shopping-manifest">Exportdatei herunterladen</button>
-        <button type="button" id="shopping-copy" class="main-action">Zutaten für Bring! kopieren</button>
         <a class="bring-action" href="https://web.getbring.com/" target="_blank" rel="noopener noreferrer">Bring! öffnen</a>
-        <p id="shopping-copy-status" role="status"></p>
+        <p id="shopping-status" role="status"></p>
       </div>
       <div id="shopping-progress" class="shopping-progress"></div>
       <div id="shopping-items" class="shopping-items"></div>
@@ -342,10 +340,8 @@
         <div class="detail-actions" id="dialog-actions"></div>
         <div id="dialog-bring-options" class="bring-options" hidden>
           <a class="bring-action" id="dialog-bring-link" target="_blank" rel="noopener noreferrer">Rezept in Bring! öffnen</a>
-          <button class="bring-action" id="dialog-bring-copy" type="button">Zutaten kopieren</button>
           <a class="bring-action" id="dialog-bring-web" href="https://web.getbring.com/" target="_blank" rel="noopener noreferrer">Bring! öffnen</a>
         </div>
-        <p id="dialog-bring-status" class="recipe-editor-status" role="status"></p>
         <div id="dialog-portion-picker" class="portion-picker" role="group" aria-label="Portionenzahl"><button type="button" id="portion-minus" aria-label="Eine halbe Portion weniger">−</button><output id="portion-count" aria-live="polite">3 Portionen</output><button type="button" id="portion-plus" aria-label="Eine halbe Portion mehr">+</button></div>
         <p id="portion-session-note" hidden>Nur für diese Zubereitung</p>
         <details class="detail-section" id="dialog-ingredients-section" open><summary id="ingredients-summary">Zutaten</summary><ul class="detail-ingredients" id="dialog-ingredients"></ul></details>

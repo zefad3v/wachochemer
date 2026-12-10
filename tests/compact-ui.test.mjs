@@ -11,7 +11,7 @@ test('mobile navigation has two main areas and Bring remains secondary',()=>{
  assert.match(bottom,/data-tab="week"/);
  assert.match(bottom,/data-tab="archive"/);
  assert.doesNotMatch(bottom,/data-tab="shopping"/);
- for(const id of ['prepare-bring','shopping-back','shopping-copy'])assert(html.includes('id="'+id+'"'));
+ for(const id of ['prepare-bring','shopping-back','shopping-items'])assert(html.includes('id="'+id+'"'));
  assert.match(js,/byId\("prepare-bring"\)\.addEventListener/);
 });
 test('day view exposes both lunch and dinner and keeps manual override until day changes',()=>{

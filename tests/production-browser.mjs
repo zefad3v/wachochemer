@@ -228,6 +228,8 @@ assert.equal(await page.locator('#weekly-print').isVisible(),false);
 console.log('PASS one-page weekly print in Chromium');
 await page.locator('#prepare-bring').click();
 assert.equal(await page.locator('#screen-shopping').isVisible(),true);
+assert.equal(await page.locator('#shopping-copy, #shopping-manifest').count(),0);
+assert.equal(await page.getByRole('link',{name:'Bring! öffnen',exact:true}).isVisible(),true);
 assert.notEqual(await page.locator('#shopping-from').inputValue(),'');
 assert.notEqual(await page.locator('#shopping-to').inputValue(),'');
 assert.deepEqual(errors,[]);
