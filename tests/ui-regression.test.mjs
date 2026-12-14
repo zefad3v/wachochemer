@@ -38,11 +38,11 @@ test('editing targets an explicit date with searchable nonnative recipe picker',
  assert.match(js,/byId\("meal-recipe-options"\)\.addEventListener/);
  assert.match(js,/const date=byId\("meal-date"\)\.value/);
 });
-test('Bring-first export uses clipboard and no second checkbox shopping workflow',()=>{
- assert.match(html,/id="shopping-copy"/);
- assert.match(html,/id="shopping-copy-status"/);
- assert.match(js,/shoppingListText\(transferManifest\(\),state.names\)/);
- assert.match(js,/navigator\.clipboard\.writeText\(text\)/);
+test('shopping displays an ingredient overview and official recipe links without export buttons',()=>{
+ assert.match(html,/id="shopping-items"/);
+ assert.match(html,/id="shopping-status"/);
+ assert.doesNotMatch(html,/id="(?:shopping-copy|shopping-manifest|dialog-bring-copy)"/);
+ assert.match(js,/escapeHtml\(row.officialImport.importUrl\)/);
  const shopping=js.slice(js.indexOf('function renderShopping(){'),js.indexOf('function currentServings(recipe){'));
  assert.doesNotMatch(shopping,/data-shopping=/);
  assert.match(css,/\.shopping-date-panel\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/s);

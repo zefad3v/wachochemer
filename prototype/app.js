@@ -6,7 +6,7 @@ import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./pl
 import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/domain/planning.mjs";
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
-import {buildTransferManifest,serializeManifest,shoppingListText,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
+import {buildTransferManifest,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
 import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
 import {recipeEditor} from './recipe-editor.mjs?v=20261208-weekly';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
@@ -472,18 +472,10 @@ function transferManifest(){
   publicRecipeUrl:recipeImportUrl
  });
 }
-async function copyForBring(text,status){
- try{
-  if(!text)throw Error("Keine Zutaten zum Kopieren vorhanden.");
-  if(!navigator.clipboard?.writeText)throw Error("Die Zwischenablage ist in diesem Browser nicht verfügbar.");
-  await navigator.clipboard.writeText(text);
-  status.textContent="Zutaten kopiert. Übernimm sie in deine Bring! Liste.";
- }catch(error){status.textContent=error.message;}
-}
 function openBringWeek(){
  const days=weekDays();
  changeShoppingRange(localISO(days[0].date),localISO(days[6].date));
- byId("shopping-copy-status").textContent="";
+ byId("shopping-status").textContent="";
  showTab("shopping");
 }
 function renderShopping(){
@@ -499,13 +491,7 @@ function renderShopping(){
  }
  const {items}=totals;
  const skipped=totals.warnings;
- byId("bring-imports").innerHTML=totals.cooking.map(row=>'<p>'+escapeHtml(mealKeyLabel(row.mealKey)+" · "+row.title+" · "+row.cookedServings+" Portionen")+ (row.officialImport?' <a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(row.officialImport.importUrl)+'">'+(state.recipes[row.recipeId]?.householdRecipe?'Originalquelle in Bring! öffnen':'Einzelrezept in Bring! öffnen')+'</a>':'')+' <button type="button" data-bring-meal="'+escapeHtml(row.mealKey)+'">Zutaten kopieren</button></p>').join("");
- byId("bring-imports").querySelectorAll("[data-bring-meal]").forEach(button=>button.onclick=()=>{
-  const row=totals.cooking.find(item=>item.mealKey===button.dataset.bringMeal);
-  const recipe=state.recipes[row.recipeId],factor=row.cookedServings/recipe.baseServings;
-  const lines=recipe.ingredients.filter(item=>totals.includeOptional||!item.optional).map(item=>formatIngredient(item,factor));
-  copyForBring(lines.join("\n"),byId("shopping-copy-status"));
- });
+ byId("bring-imports").innerHTML=totals.cooking.map(row=>'<p>'+escapeHtml(mealKeyLabel(row.mealKey)+" · "+row.title+" · "+row.cookedServings+" Portionen")+ (row.officialImport?' <a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(row.officialImport.importUrl)+'">'+(state.recipes[row.recipeId]?.householdRecipe?'Originalquelle in Bring! öffnen':'Einzelrezept in Bring! öffnen')+'</a>':'')+'</p>').join("");
  byId("bring-warnings").textContent=totals.warnings.map(x=>(mealKeyLabel(x.key)||state.names[x.key]||x.key)+": "+x.message).join("\n");
  const days=new Set(datesBetween(from,to));
  const extras=state.extras.filter(x=>days.has(x.date));
@@ -519,7 +505,7 @@ function renderShopping(){
  }).join(""):'<p class="empty-message">Keine Rezeptzutaten in diesem Zeitraum.</p>';
  const extraRows=extras.map(row=>'<div class="shopping-row"><span class="shopping-name">'+escapeHtml(row.title)+'</span>'+
   '<button type="button" class="remove-extra" data-remove-extra="'+escapeHtml(row.id)+'" aria-label="'+escapeHtml(row.title)+' entfernen">✕</button></div>').join("");
- byId("shopping-items").innerHTML='<section class="shopping-group"><h3>Für Bring! vorbereiten</h3>'+rows+'</section>'+
+ byId("shopping-items").innerHTML='<section class="shopping-group"><h3>Zutatenübersicht</h3>'+rows+'</section>'+
   (extraRows?'<section class="shopping-group"><h3>Zusätzliche Artikel</h3>'+extraRows+'</section>':'')+
   (skipped.length?'<p class="shopping-disclaimer">Bitte prüfe die Hinweise oben.</p>':'');
  byId("shopping-items").querySelectorAll("[data-remove-extra]").forEach(btn=>btn.addEventListener("click",async()=>{
@@ -530,7 +516,7 @@ function renderShopping(){
    else{state.extras=extras;save("wachochemer:shoppingExtras",state.extras)}
    if(epoch!==sessionEpoch)return;
    renderShopping();
-  }catch(err){if(epoch===sessionEpoch)byId("shopping-copy-status").textContent=err.message}
+  }catch(err){if(epoch===sessionEpoch)byId("shopping-status").textContent=err.message}
  }));
 }
 function currentServings(recipe){
@@ -610,8 +596,7 @@ function openRecipe(item){
  byId("dialog-favourite").textContent=state.favorites.has(item.id)?"♥":"♡";
  byId("dialog-favourite").classList.toggle("liked",state.favorites.has(item.id));
  byId("dialog-favourite").dataset.id=item.id;
- const actions=byId("dialog-actions"),bringStatus=byId("dialog-bring-status");
- bringStatus.textContent="";
+ const actions=byId("dialog-actions");
  byId("dialog-bring-options").hidden=true;
  if(recipe){
   actions.innerHTML='<button class="main-action" type="button" id="jump-to-ingredients">Kochmodus starten</button>'+
@@ -625,11 +610,6 @@ function openRecipe(item){
   bringButton.onclick=()=>{
    bringOptions.hidden=!bringOptions.hidden;
    bringButton.setAttribute("aria-expanded",String(!bringOptions.hidden));
-   if(bringOptions.hidden)bringStatus.textContent="";
-  };
-  byId("dialog-bring-copy").onclick=()=>{
-   const factor=currentServings(recipe)/recipe.baseServings;
-   copyForBring(recipe.ingredients.map(row=>formatIngredient(row,factor)).join("\n"),bringStatus);
   };
   if(recipe.householdRecipe){
    const row=state.recipeRows.find(r=>'haushalt-'+r.id===item.id);
@@ -855,17 +835,6 @@ function init(){
  byId("cooking-exit").addEventListener("click",()=>setCookingMode(false));
  for(const id of ["meal-leftover-source","meal-leftover-source-meal"])byId(id).addEventListener("change",renderMealBalance);
  byId("shopping-optional").addEventListener("change",renderShopping);
- byId("shopping-manifest").addEventListener("click",()=>{
-  try{
-   if(state.planBlocked)throw Error("Bitte stelle zuerst den Plan wieder her.");
-   const blob=new Blob([serializeManifest(transferManifest())],{type:"application/json"});
-   const url=URL.createObjectURL(blob),link=document.createElement("a");
-   link.href=url;link.download="wachochemer-bring-"+state.shopping.from+"-"+state.shopping.to+".json";link.click();
-   setTimeout(()=>URL.revokeObjectURL(url),1000);
-   byId("shopping-copy-status").textContent="Exportdatei vorbereitet. Du kannst sie jetzt für den Einkauf verwenden.";
-  }catch(err){byId("shopping-copy-status").textContent=err.message}
- });
-
  byId("plan-restore").addEventListener("click",async()=>{
   if(cloudEnabled)return;
   try{state.plan=restorePlan(localStorage);state.planBlocked=false;await persistPlan();byId("plan-restore").hidden=true}
@@ -989,11 +958,6 @@ function init(){
  for(const id of ["shopping-from","shopping-to"]){
   byId(id).addEventListener("change",()=>changeShoppingRange(byId("shopping-from").value,byId("shopping-to").value));
  }
- byId("shopping-copy").addEventListener("click",()=>{
-  const status=byId("shopping-copy-status");
-  try{copyForBring(shoppingListText(transferManifest(),state.names),status);}
-  catch(error){status.textContent=error.message;}
- });
  byId("shopping-seven").addEventListener("click",()=>{const w=shoppingWindow(localToday());changeShoppingRange(w.from,w.to)});
  byId("shopping-following").addEventListener("click",()=>{const from=addDays(state.shopping.to,1);changeShoppingRange(from,addDays(from,6))});
  byId("shopping-plan-week").addEventListener("click",()=>{
@@ -1011,7 +975,7 @@ function init(){
    else{state.extras=extras;save("wachochemer:shoppingExtras",extras)}
    if(epoch!==sessionEpoch)return;
    input.value="";renderShopping();
-  }catch(err){if(epoch===sessionEpoch)byId("shopping-copy-status").textContent=err.message}
+  }catch(err){if(epoch===sessionEpoch)byId("shopping-status").textContent=err.message}
  });
  const strip=byId("week-strip");
  let weekTouch=null;
