@@ -8,7 +8,7 @@ import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
 import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
-import {recipeEditor} from './recipe-editor.mjs?v=20261208-weekly';
+import {recipeEditor} from './recipe-editor.mjs?v=20261214-foto';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;
@@ -120,6 +120,8 @@ function showTab(tab){
  byId("screen-archive").classList.remove("search-hidden");
  state.tab=tab;
  byId("app").dataset.tab=tab;
+ byId("week-actions").hidden=tab!=="week";
+ byId("week-more").setAttribute("aria-expanded","false");
  byId("mobile-page-title").textContent=({week:"Wucheplan",archive:"Kochbuch",shopping:"Für Bring!",settings:"Einstellungen"})[tab];
  document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+tab));
  document.querySelectorAll("[data-tab]").forEach(el=>{
@@ -893,6 +895,13 @@ function init(){
  document.querySelectorAll("[data-meal-page]").forEach(btn=>btn.addEventListener("click",()=>{
   state.selectedMeal=btn.dataset.mealPage;renderPlanner();
  }));
+ const more=byId("week-more");
+ const closeActions=()=>more.setAttribute("aria-expanded","false");
+ more.onclick=()=>more.setAttribute("aria-expanded",String(more.getAttribute("aria-expanded")!=="true"));
+ byId("week-actions").addEventListener("keydown",event=>{
+  if(event.key==="Escape"){closeActions();more.focus();}
+ });
+ document.addEventListener("click",event=>{if(event.target!==more)closeActions();});
  byId("print-week").addEventListener("click",()=>{
   renderWeekPrint();
   window.print();
@@ -1098,7 +1107,7 @@ const helpPages=[
  ["Woche planen","Tippe am Mittwoch auf «Nächste Woche planen». Wähle einen Tag und bearbeite das Menü über das Stiftsymbol. Alle im Haushalt sehen den gemeinsamen Plan."],
  ["Mittagessen und Abendessen","Wische auf der Tageskarte nach links zum Abendessen oder nach rechts zum Mittagessen. Du kannst die Mahlzeit auch unten antippen. Den Tag wählst du oben. In der installierten App kommst du aus Untermenüs zurück, indem du vom linken Rand nach rechts wischst."],
  ["Rezept und Kochmodus","Öffne ein Rezept im Kochbuch und tippe auf «Kochmodus starten». Dort kannst du Portionen anpassen, Zutaten abhaken und die Zubereitung Schritt für Schritt lesen."],
- ["Rezept erfassen","Tippe im Kochbuch auf das Plus neben der Suche. Erfasse dein Rezept von Hand oder importiere einen Link. Für kopierten Rezepttext kannst du die KI verwenden. Prüfe Zutaten, Portionen und Schritte in der Vorschau. Tippe auf «Im Haushalt speichern», um das Rezept mit deinem Haushalt zu teilen."],
+ ["Rezept erfassen","Tippe im Kochbuch auf das Plus neben der Suche. Erfasse dein Rezept von Hand oder importiere einen Link. Für Rezepttext oder Fotos kannst du die KI verwenden. Wähle die Rezeptseiten in Lesereihenfolge aus. Prüfe Zutaten, Portionen und Schritte in der Vorschau. Tippe auf «Im Haushalt speichern», um das Rezept mit deinem Haushalt zu teilen."],
  ["Gemeinsam planen","Unter «Einstellungen» findest du «Mitglieder und Einladungen». Sende eine Einladung oder teile den Link. Die eingeladene Person kann mit ihrem Konto dem Haushalt beitreten. Diese Hilfe findest du jederzeit in den Einstellungen."]
 ];
 let helpPage=0;
