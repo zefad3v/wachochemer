@@ -2,7 +2,7 @@ import {isRecipePhoto} from './recipe-photo.mjs';
 import {UNITS,validateRecipe} from '../src/domain/model.mjs?v=20261203-can';
 
 export {unitLabels} from '../locales/format-de-CH.mjs?v=20261203-can';
-const unmeasured=/^(?:etwas|nach Geschmack|n\s*\.\s*b\s*\.|nach Bedarf)\s+|(?:[\s,]+(?:nach Geschmack|nach Bedarf)|\s*\(bei Bedarf\))$/gi;
+const unmeasured=/^(?:etwas|wenig|nach Geschmack|n\s*\.\s*b\s*\.|nach Bedarf)\s+|(?:[\s,]+(?:nach Geschmack|nach Bedarf)|\s*\(bei Bedarf\))$/gi;
 const fractions={'½':'1/2','¼':'1/4','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8'};
 const numeric = s => s.split(/\s+/).reduce((sum,part)=>{
   const [a,b]=part.replace(',','.').split('/').map(Number);

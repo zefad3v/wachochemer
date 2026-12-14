@@ -169,3 +169,7 @@ Der Linkimport unterstützt HTTPS auf den angegebenen Portalen und prüft jeden 
 ## Transportkorrektur für die Edge-Laufzeit
 
 Der HTTPS-Import verbindet sich mit der geprüften öffentlichen IP über Deno.connect und startet TLS mit dem ursprünglichen Hostnamen. Zertifikatsprüfung und SNI bleiben aktiv. Der Supabase-Edge-Runtime fehlen die Node-HTTPS-Option lookup und die neuere TCP-Proxy-Option von Deno.createHttpClient. Deshalb genügt ein Test mit aktuellem Deno allein nicht. Der Curry-Abruf samt zwölf Zutaten, drei Schritten, Zeit und Bild wurde am 22. November direkt in der bereitgestellten Supabase-Funktion verifiziert. Temporäre Diagnoserouten sind anschliessend entfernt worden.
+
+### Fotoimport
+
+Für Rezeptseiten muss das konfigurierte Responses-Modell Bildeingaben mit `detail: high` und Structured Outputs gemeinsam unterstützen. Pro Import gilt das vorhandene KI-Haushaltslimit. Der Bildinhalt kann zusätzliche Eingabetokens kosten. Die Funktion übermittelt bis zu vier JPEG-Seiten in einem Aufruf mit `store: false`. Die App hält die Seiten nur im geöffneten Entwurf. Ein ausdrücklich gewählter Bildausschnitt wird wie andere private Rezeptfotos mit dem geprüften Rezept gespeichert. Gedruckte Quellenangaben, Ernährungsmerkmale und lesbare Nährwerte stehen im editierbaren Beschreibungsfeld.

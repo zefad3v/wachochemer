@@ -1,13 +1,15 @@
+import {maxPages,preparePage} from './import-pages.mjs';
 import {compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261203-recipe-editor';
-import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261204-quark';
+import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261214-foto';
 
 const el=id=>document.getElementById(id);
 const blankIngredient=()=>({name:'',quantity:null,unit:'',optional:false});
 const blank=()=>({title:'',description:'',baseServings:null,prepMinutes:null,cookMinutes:null,
   source:'',image:'',totalMinutes:null,activeMinutes:null,ingredients:[blankIngredient()],steps:[]});
 const messages={
+  photos:'Wähle bis zu vier lesbare Rezeptseiten.',
   source:'Bitte verwende einen öffentlichen HTTPS-Rezeptlink ohne Anmeldung.',
-  no_recipe:'Kein vollständiges Rezept gefunden. Prüfe den Link oder füge den Rezepttext ein.',
+  no_recipe:'Kein vollständiges Rezept erkannt. Prüfe die Lesbarkeit der Quelle oder füge den Rezepttext ein.',
   page:'Die Rezeptseite konnte nicht gelesen werden. Füge den Rezepttext ein.',
   size:'Die Seite ist zu gross. Füge den Rezepttext ein.',
   ai_setup:'Der KI-Import ist noch nicht eingerichtet. Du kannst das Rezept von Hand erfassen oder einen Rezeptlink importieren.',
@@ -26,6 +28,65 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     node.textContent=text;
   }
   let id,revision,target,preview,photo='',dirty=false,busy=false,generation=0;
+  let pages=[];
+  let cropImage=null;
+  function drawCrop(){
+    if(!cropImage)return;
+    const {naturalWidth:w,naturalHeight:h}=cropImage;
+    const side=Math.min(w,h)*el('crop-size').valueAsNumber/100;
+    const x=(w-side)*el('crop-x').valueAsNumber/100;
+    const y=(h-side)*el('crop-y').valueAsNumber/100;
+    const canvas=el('crop-preview');
+    canvas.getContext('2d').drawImage(cropImage,x,y,side,side,0,0,canvas.width,canvas.height);
+  }
+  function loadCrop(){
+    const page=pages[el('crop-page').selectedIndex];
+    cropImage=null;el('crop-use').disabled=true;
+    if(!page || !el('page-crop').open)return;
+    const img=new Image();
+    img.onload=()=>{
+      if(pages[el('crop-page').selectedIndex]!==page || !el('page-crop').open)return;
+      cropImage=img;drawCrop();el('crop-use').disabled=false;
+    };
+    img.src=page.data;
+  }
+  el('page-crop').ontoggle=loadCrop;
+  el('crop-page').onchange=loadCrop;
+  for(const id of ['crop-x','crop-y','crop-size'])el(id).oninput=drawCrop;
+  el('crop-use').onclick=()=>usePhoto(async()=>{
+    const blob=await new Promise(resolve=>el('crop-preview').toBlob(resolve,'image/jpeg',.92));
+    if(!blob)throw Error('Der Ausschnitt konnte nicht erstellt werden.');
+    return blob;
+  });
+  function renderPages(){
+    el('page-crop').hidden=!pages.length;
+    if(!pages.length){
+      el('page-crop').open=false;
+      el('crop-preview').width=480;
+    }
+    el('crop-page').replaceChildren(...pages.map(page=>new Option(page.name)));
+    loadCrop();
+    el('import-page-list').replaceChildren(...pages.map((page,index)=>{
+      const li=document.createElement('li'),remove=document.createElement('button');
+      li.append(page.name);
+      remove.type='button';remove.textContent='Entfernen';
+      remove.onclick=()=>{pages.splice(index,1);renderPages();};
+      li.append(remove);return li;
+    }));
+  }
+  function clearPages(){pages=[];renderPages();}
+  for(const id of ['import-camera','import-files']){
+    el(id).onchange=()=>{
+      const files=Array.from(el(id).files);
+      el(id).value='';
+      job(async active=>{
+        if(files.length+pages.length>maxPages)throw Error('Wähle höchstens vier Seiten.');
+        const added=[];
+        for(const file of files)added.push({name:file.name,data:await preparePage(file)});
+        if(active()){pages.push(...added);renderPages();feedback(importStatus);}
+      },importStatus);
+    };
+  }
   function showPhoto(value) {
     const thumb=el('house-photo-thumb');
     thumb.hidden=!value;
@@ -86,7 +147,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       })});
   }
   function open(row=null) {
-    generation++;busy=false;dirty=false;target=household();id=row?.id??crypto.randomUUID();revision=row?.revision??0;
+    clearPages();generation++;busy=false;dirty=false;target=household();id=row?.id??crypto.randomUUID();revision=row?.revision??0;
     preview=null;edit(row?repairImportedDraft(row.draft):blank());el('house-import').hidden=!!row;el('house-import').open=false;
     el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);pasteTarget.hidden=true;pasteField.replaceChildren();
     el('house-reload-recipe').hidden=true;el('house-delete').hidden=!row;
@@ -103,7 +164,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     if(!busy && (!dirty||confirm('Entwurf verwerfen?')))dialog.close();
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-  dialog.addEventListener('close',()=>{generation++;preview=null;edit(blank());el('house-ai-text').value='';el('house-import-url').value='';});
+  dialog.addEventListener('close',()=>{clearPages();generation++;preview=null;edit(blank());el('house-ai-text').value='';el('house-import-url').value='';});
   el('house-editor-close').onclick=close;
   form.addEventListener('input',()=>{dirty=true;});
   el('house-add-ingredient').onclick=()=>{dirty=true;ingredient(blankIngredient()).focus();};
@@ -193,10 +254,11 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function fromSource(mode) {
     if(dirty && !confirm('Den Entwurf durch den Import ersetzen?'))return;
     job(async active=>{
-      const url=canonicalSource(el('house-import-url').value), text=el('house-ai-text').value.trim();
-      if(!url && !(mode==='ai'&&text))throw Error('Füge einen Rezeptlink oder für den KI-Import einen Rezepttext ein.');
+      const url=mode==='photo'?'':canonicalSource(el('house-import-url').value), text=el('house-ai-text').value.trim();
+      if(mode==='photo' && !pages.length)throw Error('Wähle zuerst die Rezeptseiten.');
+      if(mode!=='photo' && !url && !(mode==='ai'&&text))throw Error('Füge einen Rezeptlink oder für den KI-Import einen Rezepttext ein.');
       feedback(importStatus,'Rezept wird eingelesen …');
-      const result=await account().importRecipe(target,{url,text:mode==='ai'?text:'',mode});
+      const result=await account().importRecipe(target,{url,text:mode==='ai'?text:'',mode,...(mode==='photo'?{pages:pages.map(page=>page.data)}:{})});
       if(!active())return;
       const d=result.draft;
       const imported={...d,source:canonicalSource(result.source),ingredients:parseIngredientLines(d.lines)};
@@ -204,9 +266,21 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       dirty=true;el('house-import').open=false;feedback(importStatus);
       let correction='';
       try {preview=read();}catch(error){preview=null;correction=error.message;}
+      if(mode==='photo'){
+        const warnings=[...(d.review||[])];
+        if(!d.baseServings)warnings.push('Portionen fehlen.');
+        if([d.prepMinutes,d.cookMinutes,d.activeMinutes,d.totalMinutes].every(n=>n==null))warnings.push('Zeitangaben fehlen.');
+        correction=[correction,...warnings].filter(Boolean).join(' ');
+      }
       showPreview(imported,correction);
+      if(mode==='photo'){
+        imported.ingredients.forEach((row,i)=>{
+          if(row.quantity==null)el('house-preview-ingredients').children[i].classList.add('import-uncertain');
+        });
+      }
     },importStatus);
   }
+  el('house-read-photo').onclick=()=>fromSource('photo');
   el('house-read-link').onclick=()=>fromSource('link');
   el('house-read-ai').onclick=()=>fromSource('ai');
   function list(id,values){

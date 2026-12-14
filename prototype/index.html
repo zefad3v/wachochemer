@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261210-einkauf">
-  <script src="./app.js?v=20261210-einkauf" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261214-foto">
+  <script src="./app.js?v=20261214-foto" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -38,6 +38,13 @@
       <button type="button" data-tab="archive" class="nav-btn">Kochbuch</button>
       <button type="button" data-tab="shopping" class="nav-btn">Einkaufsliste</button>
     </nav>
+    <div id="week-actions">
+      <button type="button" id="week-more" aria-label="Wochenaktionen" aria-expanded="false" aria-controls="week-action-buttons">⋯</button>
+      <div id="week-action-buttons">
+        <button type="button" id="prepare-bring" aria-label="Einkauf" title="Einkauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 12h11l3-9H6 M9 20h1m7 0h1"/></svg></button>
+        <button type="button" id="print-week" aria-label="Drucken" title="Drucken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5 M7 17H3V9h18v8h-4 M7 14h10v7H7z"/></svg></button>
+      </div>
+    </div>
     <button type="button" data-tab="settings" class="header-settings" aria-label="Einstellungen" title="Einstellungen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9.9 3h4.2l.7 2.2 1.4.8 2.3-.5 2.1 3.6-1.6 1.7v1.6l1.6 1.7-2.1 3.6-2.3-.5-1.4.8-.7 2.2H9.9l-.7-2.2-1.4-.8-2.3.5-2.1-3.6L5 12.4v-1.6L3.4 9.1l2.1-3.6 2.3.5 1.4-.8z"/></svg>
     </button>
@@ -69,10 +76,6 @@
         </div>
       </div>
 
-      <div class="planner-secondary-actions">
-        <button type="button" id="prepare-bring">Einkauf</button>
-        <button type="button" id="print-week">Drucken</button>
-      </div>
       <div class="planner-layout">
         <div id="week-overview" class="week-overview" aria-label="Sieben Tage im Überblick"></div>
         <section class="day-detail" aria-label="Ausgewählter Tag">
@@ -263,6 +266,11 @@
             <label>Rezepttext für den KI-Import<textarea id="house-ai-text" maxlength="20000" rows="4"></textarea></label>
             <small>Der eingefügte Text wird an OpenAI gesendet. Bei einem Link geschieht dies nur, wenn die Seite keine vollständigen strukturierten Rezeptdaten liefert.</small>
             <button type="button" id="house-read-ai">Mit KI importieren</button>
+            <label>Rezeptseiten auswählen<input id="import-files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple></label>
+            <label>Seite fotografieren<input id="import-camera" type="file" accept="image/*" capture="environment"></label>
+            <small>Bis zu vier Seiten in Lesereihenfolge, je 20 MB. Beim Import werden die Seiten an OpenAI gesendet. Im Haushalt wird nur das geprüfte Rezept gespeichert.</small>
+            <ol id="import-page-list"></ol>
+            <button type="button" id="house-read-photo">Fotos mit KI importieren</button>
           </div>
         </details>
         <p id="house-import-status" class="recipe-editor-status" role="status" aria-live="polite"></p>
@@ -278,6 +286,14 @@
               <label>Aktiv (Min., optional)<input name="active" type="number" min="0" max="9999"></label><label>Gesamt (Min., optional)<input name="total" type="number" min="0" max="9999"></label></div>
               <fieldset class="editor-fields" id="house-photo">
                 <legend>Rezeptbild (optional)</legend>
+                <details id="page-crop" hidden><summary>Gerichtfoto ausschneiden</summary>
+                  <label>Rezeptseite<select id="crop-page"></select></label>
+                  <label>Horizontal<input type="range" id="crop-x" value="50"></label>
+                  <label>Vertikal<input type="range" id="crop-y" value="50"></label>
+                  <label>Ausschnittgrösse<input type="range" id="crop-size" min="5" max="95" value="45"></label>
+                  <canvas id="crop-preview" width="480" height="480" aria-label="Vorschau des quadratischen Bildausschnitts"></canvas>
+                  <button type="button" id="crop-use">Ausschnitt als Rezeptbild übernehmen</button>
+                </details>
                 <img id="house-photo-thumb" alt="Aktuelles Rezeptbild" hidden>
                 <div class="photo-actions">
                   <button id="house-paste-photo" type="button">Bild einfügen</button>

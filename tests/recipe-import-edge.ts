@@ -50,3 +50,47 @@ Deno.test('Import checks access first, bounds AI cost, keeps the API key server 
     for(const [key,value] of Object.entries(previous))if(value===undefined)Deno.env.delete(key);else Deno.env.set(key,value);
   }
 });
+
+Deno.test('Photographs use the household AI quota and return only a reviewable draft',async()=>{
+  const fetchSaved=globalThis.fetch, key=Deno.env.get('OPENAI_API_KEY');
+  Deno.env.set('OPENAI_API_KEY','fixture');
+  // Structurally invalid or oversized uploads must fail before reserving an import.
+  const post=(pages:unknown[])=>handleRecipeImport(new Request('https://edge.example',{
+    method:'POST',headers:{Authorization:'Bearer fixture'},body:JSON.stringify({
+      householdId:'30000000-0000-4000-8000-000000000001',mode:'photo',pages,text:'',url:''
+    })
+  }));
+  let calls=0,allowed=false,readable=false,busy=false;
+  const page='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AD//Z';
+  try{
+    globalThis.fetch=async(url,opts)=>{
+      calls++;
+      const body=JSON.parse(String(opts?.body));
+      if(String(url).endsWith('reserve_recipe_import')){
+        assert.equal(body.use_ai,true);
+        return Response.json(true,{status:allowed?200:403});
+      }
+      assert.equal(String(url),'https://api.openai.com/v1/responses');
+      assert.equal(body.store,false);
+      assert.deepEqual(body.input[0].content,[page,page].map(image_url=>({type:'input_image',image_url,detail:'high'})));
+      if(busy)return new Response(null,{status:429});
+      const draft={title:readable?'Pasta':'',lines:['1,5 EL Öl'],steps:['Mischen.'],review:[]};
+      return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(draft)}]}]});
+    };
+    for(const pages of [[],Array(5).fill(page),['https://example.org/photo'],[page.slice(0,-4)],['x'.repeat(1400001)]]){
+      assert.equal((await post(pages)).status,400);
+    }
+    assert.equal(calls,0);
+    assert.equal((await post([page,page])).status,403);
+    assert.equal(calls,1);
+    allowed=true;
+    assert.equal((await (await post([page,page])).json()).code,'no_recipe');
+    busy=true;
+    assert.equal((await (await post([page,page])).json()).code,'ai_busy');
+    busy=false;readable=true;
+    assert.equal((await (await post([page,page])).json()).draft.title,'Pasta');
+  }finally{
+    globalThis.fetch=fetchSaved;
+    if(key===undefined)Deno.env.delete('OPENAI_API_KEY');else Deno.env.set('OPENAI_API_KEY',key);
+  }
+});
