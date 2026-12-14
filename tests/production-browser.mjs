@@ -158,6 +158,7 @@ assert.equal(await page.locator('.archive-card').count(),25);
 await page.evaluate(()=>document.getElementById('new-house-recipe').click());
 assert.equal(await page.evaluate(()=>document.activeElement.id),'house-recipe-editor');
 assert.equal(await page.evaluate(()=>document.getElementById('house-recipe-editor').scrollTop),0);
+await page.locator('[data-import-mode=manual]').click();
 assert.equal((await page.locator('#house-recipe-editor').boundingBox()).width,900);
 await page.locator('#house-add-ingredient').click();
 for(const width of [393,340,768]){

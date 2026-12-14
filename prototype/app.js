@@ -8,7 +8,7 @@ import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
 import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
-import {recipeEditor} from './recipe-editor.mjs?v=20261214-foto';
+import {recipeEditor} from './recipe-editor.mjs?v=20261214-import61';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;

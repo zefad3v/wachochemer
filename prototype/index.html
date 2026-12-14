@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261214-foto">
-  <script src="./app.js?v=20261214-foto" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261214-import61">
+  <script src="./app.js?v=20261214-import61" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -258,21 +258,32 @@
     <div class="meal-form">
       <header class="editor-head"><h2 id="house-editor-title">Rezept erfassen</h2><button type="button" id="house-editor-close" aria-label="Schliessen">×</button></header>
       <div id="house-editor-input" class="editor-fields">
-        <details id="house-import"><summary>Rezept importieren</summary>
-          <div class="editor-fields">
-            <label>Rezeptlink<input type="url" id="house-import-url" placeholder="https://" maxlength="2000"></label>
-            <button type="button" id="house-read-link">Link importieren</button>
-            <small>Für öffentliche HTTPS-Rezeptseiten mit strukturierten Rezeptdaten. Falls die Seite nicht eingelesen werden kann, füge den Rezepttext ein.</small>
-            <label>Rezepttext für den KI-Import<textarea id="house-ai-text" maxlength="20000" rows="4"></textarea></label>
-            <small>Der eingefügte Text wird an OpenAI gesendet. Bei einem Link geschieht dies nur, wenn die Seite keine vollständigen strukturierten Rezeptdaten liefert.</small>
-            <button type="button" id="house-read-ai">Mit KI importieren</button>
-            <label>Rezeptseiten auswählen<input id="import-files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple></label>
-            <label>Seite fotografieren<input id="import-camera" type="file" accept="image/*" capture="environment"></label>
-            <small>Bis zu vier Seiten in Lesereihenfolge, je 20 MB. Beim Import werden die Seiten an OpenAI gesendet. Im Haushalt wird nur das geprüfte Rezept gespeichert.</small>
-            <ol id="import-page-list"></ol>
-            <button type="button" id="house-read-photo">Fotos mit KI importieren</button>
+        <div id="house-import">
+          <div class="import-modes" role="group" aria-label="Erfassungsart">
+            <button type="button" data-import-mode="link">Link</button>
+            <button type="button" data-import-mode="text">Text</button>
+            <button type="button" data-import-mode="photo">Foto</button>
+            <button type="button" data-import-mode="manual">Manuell</button>
           </div>
-        </details>
+          <div class="editor-fields" id="import-source">
+            <label>Rezeptlink<input type="url" id="house-import-url" placeholder="https://" maxlength="2000"></label>
+            <button type="button" id="house-read-link" class="main-action">Link importieren</button>
+            <label id="import-text-label">Rezepttext<textarea id="house-ai-text" maxlength="20000" rows="4"></textarea></label>
+            <small>Beim KI-Import wird der Rezepttext an OpenAI gesendet.</small>
+            <button type="button" id="house-read-ai">Mit KI importieren</button>
+          </div>
+          <div class="editor-fields" id="import-photo-panel">
+            <input id="import-camera" type="file" accept="image/*" capture="environment" hidden>
+            <input id="import-files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
+            <div class="import-pickers">
+              <button type="button" id="pick-camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg>Fotografieren</button>
+              <button type="button" id="pick-files"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="15" height="14" rx="2"/><path d="m7 5 12-2 2 13M4 17l4-4 3 3 2-2 5 5"/><circle cx="13" cy="11" r="1"/></svg>Mediathek</button>
+            </div>
+            <ol id="import-page-list" aria-label="Ausgewählte Rezeptseiten"></ol>
+            <small><span id="import-count"></span> Fotos werden automatisch optimiert und beim Import an OpenAI gesendet.</small>
+            <button type="button" id="house-read-photo" class="main-action">Rezept importieren</button>
+          </div>
+        </div>
         <p id="house-import-status" class="recipe-editor-status" role="status" aria-live="polite"></p>
         <form id="house-recipe-form" class="editor-fields">
           <div class="recipe-editor-columns">
