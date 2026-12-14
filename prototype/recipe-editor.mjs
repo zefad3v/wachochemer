@@ -1,4 +1,4 @@
-import {maxPages,preparePage} from './import-pages.mjs';
+import {maxPages,preparePage} from './import-pages.mjs?v=20261214-import61';
 import {compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261203-recipe-editor';
 import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261214-foto';
 
@@ -29,6 +29,30 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   }
   let id,revision,target,preview,photo='',dirty=false,busy=false,generation=0;
   let pages=[];
+  let mode='photo';
+  function updatePreviewButton(){
+    const button=el('house-open-preview');
+    button.hidden=mode!=='manual' || !el('house-preview').hidden;
+    button.disabled=true;
+    if(button.hidden || busy || !form.checkValidity())return;
+    try{read();button.disabled=false;}catch{/* Incomplete draft. */}
+  }
+  function setMode(next){
+    mode=next;
+    for(const button of dialog.querySelectorAll('[data-import-mode]'))
+      button.setAttribute('aria-pressed',String(button.dataset.importMode===mode));
+    form.hidden=mode!=='manual';
+    el('import-source').hidden=mode!=='link' && mode!=='text';
+    el('house-read-link').hidden=mode!=='link';
+    el('import-text-label').hidden=mode!=='text';
+    el('import-photo-panel').hidden=mode!=='photo';
+    updatePreviewButton();
+  }
+  for(const button of dialog.querySelectorAll('[data-import-mode]')){
+    button.onclick=()=>{feedback(importStatus);setMode(button.dataset.importMode);};
+  }
+  el('pick-files').onclick=()=>el('import-files').click();
+  el('pick-camera').onclick=()=>el('import-camera').click();
   let cropImage=null;
   function drawCrop(){
     if(!cropImage)return;
@@ -40,12 +64,12 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     canvas.getContext('2d').drawImage(cropImage,x,y,side,side,0,0,canvas.width,canvas.height);
   }
   function loadCrop(){
-    const page=pages[el('crop-page').selectedIndex];
+    const page=pages.filter(page=>page.data)[el('crop-page').selectedIndex];
     cropImage=null;el('crop-use').disabled=true;
     if(!page || !el('page-crop').open)return;
     const img=new Image();
     img.onload=()=>{
-      if(pages[el('crop-page').selectedIndex]!==page || !el('page-crop').open)return;
+      if(pages.filter(page=>page.data)[el('crop-page').selectedIndex]!==page || !el('page-crop').open)return;
       cropImage=img;drawCrop();el('crop-use').disabled=false;
     };
     img.src=page.data;
@@ -59,20 +83,56 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     return blob;
   });
   function renderPages(){
-    el('page-crop').hidden=!pages.length;
-    if(!pages.length){
+    const ready=pages.filter(page=>page.data);
+    el('page-crop').hidden=!ready.length;
+    if(!ready.length){
       el('page-crop').open=false;
       el('crop-preview').width=480;
     }
-    el('crop-page').replaceChildren(...pages.map(page=>new Option(page.name)));
+    el('crop-page').replaceChildren(...ready.map(page=>new Option(page.name)));
     loadCrop();
+    el('import-count').textContent=pages.length+' von '+maxPages+' Seiten ausgewählt.';
+    el('house-read-photo').disabled=busy || !ready.length || ready.length!==pages.length;
     el('import-page-list').replaceChildren(...pages.map((page,index)=>{
-      const li=document.createElement('li'),remove=document.createElement('button');
-      li.append(page.name);
-      remove.type='button';remove.textContent='Entfernen';
-      remove.onclick=()=>{pages.splice(index,1);renderPages();};
+      const li=document.createElement('li'),label=document.createElement('div');
+      const name='Rezeptseite '+(index+1);
+      if(page.data){
+        const thumb=document.createElement('img');thumb.src=page.data;thumb.alt='';
+        li.append(thumb);
+      }
+      const detail=document.createElement('small');
+      detail.textContent=page.error || (page.data?'Bereit zum Import':'Wird optimiert …');
+      label.append(name,detail);li.append(label);
+      if(page.error){
+        li.className='import-uncertain';
+        const retry=document.createElement('button');
+        retry.type='button';retry.textContent='Erneut versuchen';
+        retry.onclick=()=>job(active=>optimizePages([page],active),importStatus);
+        li.append(retry);
+      }
+      const remove=document.createElement('button');
+      remove.type='button';remove.setAttribute('aria-label',name+' entfernen');
+      remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
+      remove.onclick=()=>{pages.splice(index,1);renderPages();feedback(importStatus);};
       li.append(remove);return li;
     }));
+  }
+  async function optimizePages(selection,active){
+    for(const page of selection){
+      if(!active())return;
+      page.error='';
+      const number=pages.indexOf(page)+1;
+      feedback(importStatus,'Rezeptseite '+number+' wird optimiert …');
+      renderPages();
+      try{
+        page.data=await preparePage(page.file);
+        page.file=null;
+      }catch(error){page.error=error.message;}
+    }
+    if(!active())return;
+    renderPages();
+    const failed=pages.some(page=>page.error);
+    feedback(importStatus,failed?'Prüfe die markierten Seiten. Du kannst sie erneut versuchen oder entfernen.':'',failed);
   }
   function clearPages(){pages=[];renderPages();}
   for(const id of ['import-camera','import-files']){
@@ -80,10 +140,10 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       const files=Array.from(el(id).files);
       el(id).value='';
       job(async active=>{
-        if(files.length+pages.length>maxPages)throw Error('Wähle höchstens vier Seiten.');
-        const added=[];
-        for(const file of files)added.push({name:file.name,data:await preparePage(file)});
-        if(active()){pages.push(...added);renderPages();feedback(importStatus);}
+        if(files.length+pages.length>maxPages)throw Error('Höchstens vier Seiten pro Import. Entferne eine Seite oder wähle weniger Fotos.');
+        const selection=files.map(file=>({name:file.name,file,data:'',error:''}));
+        pages.push(...selection);
+        await optimizePages(selection,active);
       },importStatus);
     };
   }
@@ -117,7 +177,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     wrap.querySelector('.optional').checked=!!row.optional;
     const toggle=()=>{qty.disabled=['to_taste','unspecified'].includes(unit.value);qty.required=!qty.disabled;};
     toggle(); unit.addEventListener('change',toggle);
-    wrap.querySelector('button').onclick=()=>{wrap.remove();dirty=true;};
+    wrap.querySelector('button').onclick=()=>{wrap.remove();dirty=true;updatePreviewButton();};
     container.append(wrap);
     return name;
   }
@@ -131,7 +191,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function showEditorStage(showPreview) {
     el('house-preview').hidden=!showPreview;
     el('house-editor-input').hidden=showPreview;
-    el('house-open-preview').hidden=showPreview;
+    updatePreviewButton();
     el('house-revise').hidden=!showPreview;
     el('house-save').hidden=!showPreview;
   }
@@ -148,7 +208,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   }
   function open(row=null) {
     clearPages();generation++;busy=false;dirty=false;target=household();id=row?.id??crypto.randomUUID();revision=row?.revision??0;
-    preview=null;edit(row?repairImportedDraft(row.draft):blank());el('house-import').hidden=!!row;el('house-import').open=false;
+    preview=null;edit(row?repairImportedDraft(row.draft):blank());el('house-import').hidden=!!row;setMode(row?'manual':'photo');
     el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);pasteTarget.hidden=true;pasteField.replaceChildren();
     el('house-reload-recipe').hidden=true;el('house-delete').hidden=!row;
     el('house-editor-title').textContent=row?'Rezept bearbeiten':'Rezept erfassen';
@@ -158,7 +218,11 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function setBusy(value){
     busy=value;
     for(const key of ['house-read-link','house-read-ai','house-reload-recipe','house-delete','house-source-image','house-paste-photo','house-choose-photo','house-remove-photo'])el(key).disabled=value;
-    el('house-save').disabled=value||!preview;el('house-editor-input').inert=value;el('house-open-preview').disabled=value;el('house-revise').disabled=value;
+    el('house-editor-input').inert=value;
+    el('house-read-photo').disabled=value || !pages.length || pages.some(page=>!page.data);
+    el('house-save').disabled=value || !preview;
+    el('house-revise').disabled=value;
+    updatePreviewButton();
   }
   function close(){
     if(!busy && (!dirty||confirm('Entwurf verwerfen?')))dialog.close();
@@ -166,8 +230,9 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   dialog.addEventListener('close',()=>{clearPages();generation++;preview=null;edit(blank());el('house-ai-text').value='';el('house-import-url').value='';});
   el('house-editor-close').onclick=close;
-  form.addEventListener('input',()=>{dirty=true;});
-  el('house-add-ingredient').onclick=()=>{dirty=true;ingredient(blankIngredient()).focus();};
+  form.addEventListener('input',()=>{dirty=true;updatePreviewButton();});
+  form.addEventListener('change',updatePreviewButton);
+  el('house-add-ingredient').onclick=()=>{dirty=true;ingredient(blankIngredient()).focus();updatePreviewButton();};
   async function job(action,notice=status) {
     if(busy || !target || target!==household())return;
     const turn=generation;setBusy(true);
@@ -254,8 +319,8 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function fromSource(mode) {
     if(dirty && !confirm('Den Entwurf durch den Import ersetzen?'))return;
     job(async active=>{
-      const url=mode==='photo'?'':canonicalSource(el('house-import-url').value), text=el('house-ai-text').value.trim();
-      if(mode==='photo' && !pages.length)throw Error('Wähle zuerst die Rezeptseiten.');
+      const url=mode==='photo'?'':canonicalSource(el('house-import-url').value), text=el('import-text-label').hidden?'':el('house-ai-text').value.trim();
+      if(mode==='photo' && (!pages.length || pages.some(page=>!page.data)))throw Error('Wähle zuerst die Rezeptseiten.');
       if(mode!=='photo' && !url && !(mode==='ai'&&text))throw Error('Füge einen Rezeptlink oder für den KI-Import einen Rezepttext ein.');
       feedback(importStatus,'Rezept wird eingelesen …');
       const result=await account().importRecipe(target,{url,text:mode==='ai'?text:'',mode,...(mode==='photo'?{pages:pages.map(page=>page.data)}:{})});
@@ -263,7 +328,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       const d=result.draft;
       const imported={...d,source:canonicalSource(result.source),ingredients:parseIngredientLines(d.lines)};
       edit(imported);
-      dirty=true;el('house-import').open=false;feedback(importStatus);
+      dirty=true;setMode('manual');feedback(importStatus);
       let correction='';
       try {preview=read();}catch(error){preview=null;correction=error.message;}
       if(mode==='photo'){
@@ -314,7 +379,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     catch(e){feedback(status,e.message,true);status.scrollIntoView({block:'nearest'});}
   };
   el('house-revise').onclick=()=>{
-    el('house-editor-title').textContent='Rezept bearbeiten';showEditorStage(false);preview=null;feedback(status);fields.title.focus();
+    el('house-editor-title').textContent='Rezept bearbeiten';showEditorStage(false);preview=null;setMode('manual');feedback(status);fields.title.focus();
   };
   el('house-reload-recipe').onclick=()=>{
     if(!confirm('Deine Änderungen verwerfen und die gespeicherte Version laden?'))return;

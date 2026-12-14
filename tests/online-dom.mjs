@@ -188,7 +188,7 @@ assert.equal(el('account-settings').querySelectorAll(':scope > details').length,
 // Import is a draft. Only the explicit confirmation writes a household recipe.
 w.document.querySelector('[data-tab=archive]').click();
 await click('new-house-recipe');
-fill('house-import-url','https://fooby.ch/test');
+w.document.querySelector('[data-import-mode=link]').click();fill('house-import-url','https://fooby.ch/test');
 await click('house-read-link');
 assert.equal(importMode,'link');
 assert.equal(recipeRows.length,0);
@@ -225,7 +225,7 @@ await submit('house-recipe-form');await click('house-save');
 assert.equal(el('house-reload-recipe').hidden,false);assert.equal(form.elements.title.value,'Mein Entwurf');
 await click('house-reload-recipe');assert.equal(form.elements.title.value,'Zweite Person');
 await click('house-editor-close');
-await click('new-house-recipe');fill('house-ai-text','Zutaten und Schritte');await click('house-read-ai');
+await click('new-house-recipe');w.document.querySelector('[data-import-mode=text]').click();fill('house-ai-text','Zutaten und Schritte');await click('house-read-ai');
 assert.equal(importMode,'ai');assert.equal(recipeRows.length,1);
 assert.deepEqual([...form.querySelectorAll('#house-ingredients .name')].map(e=>e.value),['Milch','Salz','Pfeffer','Chili']);
 await click('house-editor-close');w.document.querySelector('[data-tab=week]').click();
