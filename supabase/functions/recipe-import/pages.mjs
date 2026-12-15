@@ -1,4 +1,15 @@
 const prefix='data:image/jpeg;base64,';
+
+// Coordinates refer to the entire oriented JPEG sent to the model.
+export function normalizeDishPhoto(value,pageCount) {
+  if(!value || typeof value!=='object')return null;
+  const {pageIndex,x,y,width,height}=value;
+  if(!Number.isInteger(pageIndex) || pageIndex<0 || pageIndex>=pageCount ||
+    ![x,y,width,height].every(Number.isFinite) || x<0 || y<0 || width<=0 || height<=0 ||
+    x+width>1 || y+height>1)return null;
+  return {pageIndex,x,y,width,height};
+}
+
 export function validPage(page) {
   if(typeof page!=='string' || page.length>1400000 || !page.startsWith(prefix))return false;
   const encoded=page.slice(prefix.length);

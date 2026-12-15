@@ -61,6 +61,7 @@ Deno.test('Photographs use the household AI quota and return only a reviewable d
     })
   }));
   let calls=0,allowed=false,readable=false,busy=false;
+  let proposed:unknown;
   const page='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AL+AD//Z';
   try{
     globalThis.fetch=async(url,opts)=>{
@@ -73,8 +74,14 @@ Deno.test('Photographs use the household AI quota and return only a reviewable d
       assert.equal(String(url),'https://api.openai.com/v1/responses');
       assert.equal(body.store,false);
       assert.deepEqual(body.input[0].content,[page,page].map(image_url=>({type:'input_image',image_url,detail:'high'})));
+      const schema=body.text.format.schema;
+      assert.equal(body.text.format.strict,true);
+      assert(schema.required.includes('dishPhoto'));
+      assert.deepEqual(schema.properties.dishPhoto.type,['object','null']);
+      assert.deepEqual(schema.properties.dishPhoto.required,['pageIndex','x','y','width','height']);
+      assert.match(body.instructions,/pageIndex zählt ab 0/);
       if(busy)return new Response(null,{status:429});
-      const draft={title:readable?'Pasta':'',lines:['1,5 EL Öl'],steps:['Mischen.'],review:[]};
+      const draft={title:readable?'Pasta':'',lines:['1,5 EL Öl'],steps:['Mischen.'],review:[],dishPhoto:proposed};
       return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(draft)}]}]});
     };
     for(const pages of [[],Array(5).fill(page),['https://example.org/photo'],[page.slice(0,-4)],['x'.repeat(1400001)]]){
@@ -88,7 +95,20 @@ Deno.test('Photographs use the household AI quota and return only a reviewable d
     busy=true;
     assert.equal((await (await post([page,page])).json()).code,'ai_busy');
     busy=false;readable=true;
-    assert.equal((await (await post([page,page])).json()).draft.title,'Pasta');
+    const valid={pageIndex:1,x:.1,y:.1,width:.8,height:.4};
+    for(const value of [valid,null,undefined,{...valid,pageIndex:2},{...valid,pageIndex:.5},
+      {...valid,x:-.1},{...valid,y:.8},{...valid,width:0},{...valid,width:'0.8'},
+      {...valid,height:Infinity},{pageIndex:1}]){
+      proposed=value;
+      const before:number=calls;
+      const response=await post([page,page]);
+      assert.equal(response.status,200);
+      const {draft,source}=await response.json();
+      assert.equal(draft.title,'Pasta');
+      assert.deepEqual(draft.dishPhoto,value===valid?valid:null);
+      assert.equal(source,'');
+      assert.equal(calls-before,2,'one quota reservation and one AI request');
+    }
   }finally{
     globalThis.fetch=fetchSaved;
     if(key===undefined)Deno.env.delete('OPENAI_API_KEY');else Deno.env.set('OPENAI_API_KEY',key);
