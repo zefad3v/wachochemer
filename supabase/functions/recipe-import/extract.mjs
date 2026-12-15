@@ -1,3 +1,4 @@
+import {nutritionProperties,structuredNutrition} from './nutrition.mjs';
 import {publicFetch} from './public-fetch.mjs';
 export function publisherUrl(input) {
   let url;
@@ -64,6 +65,7 @@ function microdataRecipe(doc) {
     const node = root.querySelector(`[itemprop~="${name}"]`);
     return node?.getAttribute('content') ?? node?.getAttribute('datetime') ?? node?.textContent ?? '';
   };
+  const nutrition = root.querySelector('[itemprop~="nutrition"]');
   const recipeIngredient = [...root.querySelectorAll('[itemprop~="recipeIngredient"]')]
     .filter(node => node.tagName !== 'TR' || node.querySelector('.Ingredient--amount'))
     .map(node => [...node.children].map(child => child.textContent.trim()).join(' ').replace(/\s+/g, ' ').trim());
@@ -71,6 +73,10 @@ function microdataRecipe(doc) {
     image: property('image'), name: property('name'), description: property('description'), recipeYield: property('recipeYield'),
     prepTime: property('prepTime'), cookTime: property('cookTime'), totalTime: property('totalTime'),
     recipeIngredient,
+    nutrition: nutrition && Object.fromEntries(nutritionProperties.map(name => {
+        const node = nutrition.querySelector(`[itemprop~="${name}"]`);
+        return [name,node?.getAttribute('content') ?? node?.textContent];
+      })),
     recipeInstructions: [...root.querySelectorAll('[itemprop~="recipeInstructions"]')]
       .map(node => (node.querySelector('[itemprop~="text"]') ?? node).textContent.trim())
   };
@@ -101,7 +107,11 @@ export function extractRecipe(doc, plain) {
   const candidate=typeof imageValue==='string'?imageValue:imageValue?.url||imageValue?.contentUrl;
   let image='';
   try {const url=new URL(candidate);if(url.protocol==='https:'&&!url.username&&!url.password)image=url.href;}catch{}
-  return {image,title:plain(r.name||''),description:plain(r.description||''),baseServings:servings?Number(servings[1]):null,
+  const baseServings=servings?Number(servings[1]):null;
+  const rawNutrition=r.nutrition?.['@id'] && Object.keys(r.nutrition).length===1
+    ? refs.get(r.nutrition['@id']) : r.nutrition;
+  const nutrition=structuredNutrition(rawNutrition,baseServings,plain);
+  return {...(nutrition ? {nutrition} : {}),image,title:plain(r.name||''),description:plain(r.description||''),baseServings,
     prepMinutes,cookMinutes,...(activeMinutes!=null?{activeMinutes}:{}),totalMinutes:minutes(r.totalTime),
     lines:items.map(x=>typeof x==='string'?plain(x):[x?.value,x?.unitText,x?.name].filter(Boolean).join(' ')).filter(Boolean),
     steps:steps(r.recipeInstructions)};

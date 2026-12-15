@@ -13,6 +13,12 @@ Stand 22. November 2026. [Produktiver Alpha-Betrieb](production.md).
 - M10 GitHub Pages als Frontend und zugeordnetes Supabase-Projekt als Backend.
 - M0 fortlaufende Geräteabnahme. Suche, Glasnavigation, Gesten und kompakter Menüeditor sind umgesetzt und brauchen iPhone-Rückmeldung.
 
+## Rezeptnährwerte
+
+Die Übernahme vorhandener Werte und deren manuelle Pflege sind kostenlose Basisfunktionen. Der strukturierte Linkimport nutzt dafür keine KI. Beim Text- und Fotoimport läuft die Extraktion im bestehenden Aufruf. Für die automatische Berechnung aus Zutaten bleiben Datenquellen, Qualität und Kosten separat zu evaluieren. Geschätzte Werte benötigen dann eine eigene Herkunftskennzeichnung.
+
+Nährwerte für kombinierte Mahlzeiten aus PR #53, Nährwertfilter, Wochenübersichten und Ernährungstracking sind spätere Möglichkeiten. Die Nährwerte dieses Pakets bleiben im Rezept und seiner Importvorschau.
+
 ## Als Nächstes prüfen
 
 1. Aktuelles Release auf echtem iPhone in Safari und als installierte App abnehmen. Glas, Suchzeile, Datumsfeld, Tastatur, Gesten und Rotation beachten.

@@ -7,8 +7,9 @@ import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
-import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261204-quark';
-import {recipeEditor} from './recipe-editor.mjs?v=20261215-gerichtfoto';
+import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261215-naehrwerte';
+import {recipeEditor} from './recipe-editor.mjs?v=20261215-naehrwerte';
+import {renderNutrition} from './recipe-nutrition.mjs';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
 let recipeChoiceLimit=8, recipeChoiceQuery="", lastWeekSwipeAt=0;
@@ -543,6 +544,7 @@ function renderRecipePrint(){
 }
 function renderPortions(recipe){
  const count=currentServings(recipe),factor=count/recipe.baseServings;
+ renderNutrition(byId("dialog-nutrition"),recipe.nutrition,count);
  byId("portion-count").textContent=count+" "+(count===1?"Portion":"Portionen");
  byId("portion-minus").disabled=count<=0.5;
  byId("portion-plus").disabled=count>=1000;
@@ -582,6 +584,7 @@ function openRecipe(item){
  byId("dialog-favourite").hidden=false;
  byId("print-recipe").hidden=!recipe;
  byId("dialog-ingredients-section").open=true;
+ byId("dialog-nutrition").open=false;
  byId("recipe-dialog").classList.remove("is-cooking");
  const dialog=byId("recipe-dialog");
  previouslyFocused=document.activeElement;
@@ -641,6 +644,7 @@ function openRecipe(item){
   byId("portion-session-note").hidden=true;
   actions.innerHTML='<div class="notice">'+(item.real?'Dieses Rezept ist zurzeit nicht verfügbar. Bitte lade die Seite neu.':'Das vollständige Rezept fehlt noch im Kochbuch.')+'</div>';
   byId("dialog-ingredients-section").hidden=true;
+  byId("dialog-nutrition").hidden=true;
   byId("dialog-instructions-section").hidden=true;
  }
  dialog.querySelector(".dialog-scroll").scrollTop=0;

@@ -1,6 +1,7 @@
+import {nutritionEditor,renderNutrition} from './recipe-nutrition.mjs';
 import {maxPages,preparePage} from './import-pages.mjs?v=20261214-import61';
 import {compressRecipeImage,compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261215-gerichtfoto';
-import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261214-foto';
+import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261215-naehrwerte';
 
 const el=id=>document.getElementById(id);
 const blankIngredient=()=>({name:'',quantity:null,unit:'',optional:false});
@@ -50,6 +51,9 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   let photoEdited=false;
   let pages=[];
   let mode='photo';
+  const nutrition = nutritionEditor(el('house-nutrition'),()=>{
+    dirty=true;updatePreviewButton();
+  });
   function updatePreviewButton(){
     const button=el('house-open-preview');
     button.hidden=mode!=='manual' || !el('house-preview').hidden;
@@ -223,6 +227,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     return name;
   }
   function edit(d) {
+    nutrition.set(d.nutrition);
     fields.title.value=d.title; fields.description.value=d.description;
     fields.servings.value=d.baseServings??''; fields.prep.value=d.prepMinutes??'';
     fields.cook.value=d.cookMinutes??''; fields.total.value=d.totalMinutes??''; fields.active.value=d.activeMinutes??''; setPhoto(d.image??''); fields.steps.value=d.steps.join('\n');
@@ -237,7 +242,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     el('house-save').hidden=!showPreview;
   }
   function read() {
-    return validateDraft({title:fields.title.value.trim(),description:fields.description.value.trim(),
+    return validateDraft({nutrition:nutrition.read(),title:fields.title.value.trim(),description:fields.description.value.trim(),
       baseServings:fields.servings.valueAsNumber,prepMinutes:fields.prep.value===''?null:fields.prep.valueAsNumber,cookMinutes:fields.cook.value===''?null:fields.cook.valueAsNumber,
       activeMinutes:fields.active.value===''?null:fields.active.valueAsNumber,totalMinutes:fields.total.value===''?null:fields.total.valueAsNumber,image:photo||canonicalSource(fields.image.value),
       source:canonicalSource(fields.source.value),steps:fields.steps.value.split(/\n/).map(x=>x.trim()).filter(Boolean),
@@ -426,6 +431,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     image.hidden=!imageSrc;
     if(imageSrc)image.src=imageSrc;else image.removeAttribute('src');
     setRecipeSourceLink(el('house-preview-source'),draft.source);
+    renderNutrition(el('house-preview-nutrition'),draft.nutrition);
     list('house-preview-ingredients',draft.ingredients.map(r=>[r.quantityMax!=null?r.quantity+'–'+r.quantityMax:r.quantity,unitLabels[r.unit],r.name,r.optional?'(optional)':''].filter(x=>x!=null&&x!=='').join(' ')));
     list('house-preview-steps',draft.steps);
     el('house-editor-title').textContent='Rezept prüfen';showEditorStage(true);

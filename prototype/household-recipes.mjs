@@ -1,5 +1,6 @@
+import {validNutrition} from '../src/domain/nutrition.mjs';
 import {isRecipePhoto} from './recipe-photo.mjs';
-import {UNITS,validateRecipe} from '../src/domain/model.mjs?v=20261203-can';
+import {UNITS,validateRecipe} from '../src/domain/model.mjs?v=20261215-naehrwerte';
 
 export {unitLabels} from '../locales/format-de-CH.mjs?v=20261203-can';
 const unmeasured=/^(?:etwas|wenig|nach Geschmack|n\s*\.\s*b\s*\.|nach Bedarf)\s+|(?:[\s,]+(?:nach Geschmack|nach Bedarf)|\s*\(bei Bedarf\))$/gi;
@@ -109,11 +110,12 @@ export function householdRecipe(row,catalogNames) {
   });
   const recipe={schemaVersion:1,locale:'de-CH',id,slug:id,title:d.title,description:d.description,
     baseServings:d.baseServings,prepMinutes:d.prepMinutes,cookMinutes:d.cookMinutes,activeMinutes:d.activeMinutes??null,totalMinutes:d.totalMinutes??null,image:d.image||null,source:d.source,
-    ingredients,instructions:{'de-CH':d.steps},householdRecipe:true};
+    ...(d.nutrition != null ? {nutrition:d.nutrition} : {}),ingredients,instructions:{'de-CH':d.steps},householdRecipe:true};
   validateRecipe(recipe,new Set(Object.keys(names)));
   return {recipe,names};
 }
 export function validateDraft(d) {
+  if (!validNutrition(d.nutrition))throw Error('Bitte prüfe die Nährwerte und ihre Bezugsgrösse.');
   if (!d.title || d.title.length>160 || d.description.length>2000 || d.source.length>2000)
     throw Error('Bitte prüfe Titel, Beschreibung und Quelle.');
   if(!Number.isInteger(d.baseServings)||d.baseServings<1||d.baseServings>999)throw Error('Bitte gib die Portionszahl des Grundrezepts ein.');
