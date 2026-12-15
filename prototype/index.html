@@ -12,7 +12,7 @@
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
   <link rel="stylesheet" href="./styles.css?v=20261214-import61">
-  <script src="./app.js?v=20261214-import61" type="module"></script>
+  <script src="./app.js?v=20261215-gerichtfoto" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -299,10 +299,10 @@
                 <legend>Rezeptbild (optional)</legend>
                 <details id="page-crop" hidden><summary>Gerichtfoto ausschneiden</summary>
                   <label>Rezeptseite<select id="crop-page"></select></label>
-                  <label>Horizontal<input type="range" id="crop-x" value="50"></label>
-                  <label>Vertikal<input type="range" id="crop-y" value="50"></label>
-                  <label>Ausschnittgrösse<input type="range" id="crop-size" min="5" max="95" value="45"></label>
-                  <canvas id="crop-preview" width="480" height="480" aria-label="Vorschau des quadratischen Bildausschnitts"></canvas>
+                  <label>Horizontal<input type="range" id="crop-x" step="any" value="50"></label>
+                  <label>Vertikal<input type="range" id="crop-y" step="any" value="50"></label>
+                  <label>Ausschnittgrösse<input type="range" id="crop-size" min="1" max="100" step="any" value="45"></label>
+                  <canvas id="crop-preview" width="480" height="480" aria-label="Vorschau des Bildausschnitts"></canvas>
                   <button type="button" id="crop-use">Ausschnitt als Rezeptbild übernehmen</button>
                 </details>
                 <img id="house-photo-thumb" alt="Aktuelles Rezeptbild" hidden>

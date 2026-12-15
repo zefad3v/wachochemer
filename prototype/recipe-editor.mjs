@@ -1,11 +1,30 @@
 import {maxPages,preparePage} from './import-pages.mjs?v=20261214-import61';
-import {compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261203-recipe-editor';
+import {compressRecipeImage,compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261215-gerichtfoto';
 import {canonicalSource,parseAmount,parseIngredientLines,repairImportedDraft,setRecipeSourceLink,unitLabels,validateDraft} from './household-recipes.mjs?v=20261214-foto';
 
 const el=id=>document.getElementById(id);
 const blankIngredient=()=>({name:'',quantity:null,unit:'',optional:false});
 const blank=()=>({title:'',description:'',baseServings:null,prepMinutes:null,cookMinutes:null,
   source:'',image:'',totalMinutes:null,activeMinutes:null,ingredients:[blankIngredient()],steps:[]});
+function dishSelection(value,pages){
+  if(!value || !Number.isInteger(value.pageIndex))return null;
+  const page=pages[value.pageIndex];
+  const {x,y,width,height}=value;
+  if(!page || ![x,y,width,height].every(Number.isFinite) || x<0 || y<0 || width<=0 || height<=0 ||
+    x+width>1 || y+height>1)return null;
+  return {page,x,y,width,height};
+}
+async function cropDish({page,x,y,width,height}){
+  const image=new Image();
+  image.src=page.data;
+  await image.decode();
+  return compressRecipeImage(image,{x:x*image.naturalWidth,y:y*image.naturalHeight,
+    width:width*image.naturalWidth,height:height*image.naturalHeight});
+}
+function recipeImageSource(value=''){
+  if(isRecipePhoto(value))return value;
+  try{return canonicalSource(value);}catch{return '';}
+}
 const messages={
   photos:'Wähle bis zu vier lesbare Rezeptseiten.',
   source:'Bitte verwende einen öffentlichen HTTPS-Rezeptlink ohne Anmeldung.',
@@ -28,6 +47,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     node.textContent=text;
   }
   let id,revision,target,preview,photo='',dirty=false,busy=false,generation=0;
+  let photoEdited=false;
   let pages=[];
   let mode='photo';
   function updatePreviewButton(){
@@ -53,46 +73,67 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   }
   el('pick-files').onclick=()=>el('import-files').click();
   el('pick-camera').onclick=()=>el('import-camera').click();
-  let cropImage=null;
+  const crop=el('page-crop'),cropPage=el('crop-page'),cropUse=el('crop-use'),cropCanvas=el('crop-preview');
+  const cropX=el('crop-x'),cropY=el('crop-y'),cropSize=el('crop-size');
+  let cropImage=null,cropControlPage=null,cropRatio=1,suggestedCrop=null,readyPages=[];
+  const selectedCropPage=()=>readyPages[cropPage.selectedIndex];
+  function initCrop(page,image){
+    cropControlPage=page;
+    const suggestion=suggestedCrop?.page===page?suggestedCrop:null;
+    cropRatio=suggestion?suggestion.width*image.naturalWidth/(suggestion.height*image.naturalHeight):1;
+    cropSize.value=suggestion?100*Math.max(suggestion.width,suggestion.height):45;
+    cropX.value=suggestion && suggestion.width<1?100*suggestion.x/(1-suggestion.width):50;
+    cropY.value=suggestion && suggestion.height<1?100*suggestion.y/(1-suggestion.height):50;
+  }
   function drawCrop(){
-    if(!cropImage)return;
+    const ctx=cropCanvas.getContext('2d');
+    cropUse.disabled=!cropImage || !ctx;
+    if(cropUse.disabled)return;
     const {naturalWidth:w,naturalHeight:h}=cropImage;
-    const side=Math.min(w,h)*el('crop-size').valueAsNumber/100;
-    const x=(w-side)*el('crop-x').valueAsNumber/100;
-    const y=(h-side)*el('crop-y').valueAsNumber/100;
-    const canvas=el('crop-preview');
-    canvas.getContext('2d').drawImage(cropImage,x,y,side,side,0,0,canvas.width,canvas.height);
+    const width=Math.min(w,h*cropRatio)*cropSize.valueAsNumber/100;
+    const height=width/cropRatio;
+    const x=(w-width)*cropX.valueAsNumber/100;
+    const y=(h-height)*cropY.valueAsNumber/100;
+    const scale=Math.min(1,480/Math.max(width,height));
+    cropCanvas.width=Math.max(1,Math.round(width*scale));
+    cropCanvas.height=Math.max(1,Math.round(height*scale));
+    ctx.drawImage(cropImage,x,y,width,height,0,0,cropCanvas.width,cropCanvas.height);
   }
   function loadCrop(){
-    const page=pages.filter(page=>page.data)[el('crop-page').selectedIndex];
-    cropImage=null;el('crop-use').disabled=true;
-    if(!page || !el('page-crop').open)return;
+    const page=selectedCropPage();
+    cropImage=null;cropUse.disabled=true;
+    if(!page || !crop.open)return;
+    cropCanvas.width=480;
+    cropCanvas.height=480;
     const img=new Image();
     img.onload=()=>{
-      if(pages.filter(page=>page.data)[el('crop-page').selectedIndex]!==page || !el('page-crop').open)return;
-      cropImage=img;drawCrop();el('crop-use').disabled=false;
+      if(selectedCropPage()!==page || !crop.open)return;
+      if(cropControlPage!==page)initCrop(page,img);
+      cropImage=img;drawCrop();
+    };
+    img.onerror=()=>{
+      if(selectedCropPage()===page && crop.open)feedback(photoStatus,'Die Rezeptseite konnte nicht geöffnet werden.',true);
     };
     img.src=page.data;
   }
-  el('page-crop').ontoggle=loadCrop;
-  el('crop-page').onchange=loadCrop;
-  for(const id of ['crop-x','crop-y','crop-size'])el(id).oninput=drawCrop;
-  el('crop-use').onclick=()=>usePhoto(async()=>{
-    const blob=await new Promise(resolve=>el('crop-preview').toBlob(resolve,'image/jpeg',.92));
+  crop.ontoggle=loadCrop;
+  cropPage.onchange=loadCrop;
+  for(const input of [cropX,cropY,cropSize])input.oninput=drawCrop;
+  cropUse.onclick=()=>usePhoto(async()=>{
+    const blob=await new Promise(resolve=>cropCanvas.toBlob(resolve,'image/jpeg',.92));
     if(!blob)throw Error('Der Ausschnitt konnte nicht erstellt werden.');
     return blob;
   });
   function renderPages(){
-    const ready=pages.filter(page=>page.data);
-    el('page-crop').hidden=!ready.length;
-    if(!ready.length){
-      el('page-crop').open=false;
-      el('crop-preview').width=480;
-    }
-    el('crop-page').replaceChildren(...ready.map(page=>new Option(page.name)));
+    const selected=selectedCropPage();
+    readyPages=pages.filter(page=>page.data);
+    crop.hidden=!readyPages.length;
+    if(!readyPages.length)crop.open=false;
+    cropPage.replaceChildren(...readyPages.map(page=>new Option('Rezeptseite '+(pages.indexOf(page)+1)+' · '+page.name)));
+    if(readyPages.includes(selected))cropPage.selectedIndex=readyPages.indexOf(selected);
     loadCrop();
     el('import-count').textContent=pages.length+' von '+maxPages+' Seiten ausgewählt.';
-    el('house-read-photo').disabled=busy || !ready.length || ready.length!==pages.length;
+    el('house-read-photo').disabled=busy || !readyPages.length || readyPages.length!==pages.length;
     el('import-page-list').replaceChildren(...pages.map((page,index)=>{
       const li=document.createElement('li'),label=document.createElement('div');
       const name='Rezeptseite '+(index+1);
@@ -134,7 +175,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     const failed=pages.some(page=>page.error);
     feedback(importStatus,failed?'Prüfe die markierten Seiten. Du kannst sie erneut versuchen oder entfernen.':'',failed);
   }
-  function clearPages(){pages=[];renderPages();}
+  function clearPages(){pages=[];suggestedCrop=null;cropControlPage=null;renderPages();cropCanvas.width=480;cropCanvas.height=480;}
   for(const id of ['import-camera','import-files']){
     el(id).onchange=()=>{
       const files=Array.from(el(id).files);
@@ -161,7 +202,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   function setPhoto(value='') {
     photo=isRecipePhoto(value)?value:'';
     fields.image.value=photo?'':value;
-    showPhoto(value);
+    showPhoto(recipeImageSource(value));
   }
   function ingredient(row) {
     const wrap=document.createElement('div');
@@ -208,6 +249,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
   }
   function open(row=null) {
     clearPages();generation++;busy=false;dirty=false;target=household();id=row?.id??crypto.randomUUID();revision=row?.revision??0;
+    photoEdited=false;
     preview=null;edit(row?repairImportedDraft(row.draft):blank());el('house-import').hidden=!!row;setMode(row?'manual':'photo');
     el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);pasteTarget.hidden=true;pasteField.replaceChildren();
     el('house-reload-recipe').hidden=true;el('house-delete').hidden=!row;
@@ -228,7 +270,11 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     if(!busy && (!dirty||confirm('Entwurf verwerfen?')))dialog.close();
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-  dialog.addEventListener('close',()=>{clearPages();generation++;preview=null;edit(blank());el('house-ai-text').value='';el('house-import-url').value='';});
+  dialog.addEventListener('close',()=>{
+    clearPages();generation++;preview=null;edit(blank());
+    el('house-preview-image').removeAttribute('src');
+    el('house-ai-text').value='';el('house-import-url').value='';
+  });
   el('house-editor-close').onclick=close;
   form.addEventListener('input',()=>{dirty=true;updatePreviewButton();});
   form.addEventListener('change',updatePreviewButton);
@@ -265,7 +311,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
         value=await compressRecipePhoto(file);
       }
       if(!active())return;
-      setPhoto(value);dirty=true;pasteTarget.hidden=true;pasteField.replaceChildren();
+      setPhoto(value);photoEdited=true;dirty=true;pasteTarget.hidden=true;pasteField.replaceChildren();
       feedback(photoStatus,'Bild in den Entwurf eingefügt.');
       if(wasInPasteField)dialog.focus({preventScroll:true});
     },photoStatus);
@@ -309,12 +355,10 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     photoFile.value='';
     if(file)usePhoto(()=>file);
   };
-  el('house-remove-photo').onclick=()=>{setPhoto();dirty=true;feedback(photoStatus);};
+  el('house-remove-photo').onclick=()=>{setPhoto();photoEdited=true;dirty=true;feedback(photoStatus);};
   fields.image.addEventListener('input',()=>{
-    photo='';
-    let value='';
-    try {value=canonicalSource(fields.image.value);}catch{}
-    showPhoto(value);feedback(photoStatus);
+    photo='';photoEdited=true;
+    showPhoto(recipeImageSource(fields.image.value));feedback(photoStatus);
   });
   function fromSource(mode) {
     if(dirty && !confirm('Den Entwurf durch den Import ersetzen?'))return;
@@ -323,12 +367,27 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       if(mode==='photo' && (!pages.length || pages.some(page=>!page.data)))throw Error('Wähle zuerst die Rezeptseiten.');
       if(mode!=='photo' && !url && !(mode==='ai'&&text))throw Error('Füge einen Rezeptlink oder für den KI-Import einen Rezepttext ein.');
       feedback(importStatus,'Rezept wird eingelesen …');
-      const result=await account().importRecipe(target,{url,text:mode==='ai'?text:'',mode,...(mode==='photo'?{pages:pages.map(page=>page.data)}:{})});
+      const sentPages=mode==='photo'?[...pages]:null;
+      const result=await account().importRecipe(target,{url,text:mode==='ai'?text:'',mode,...(sentPages?{pages:sentPages.map(page=>page.data)}:{})});
       if(!active())return;
       const d=result.draft;
       const imported={...d,source:canonicalSource(result.source),ingredients:parseIngredientLines(d.lines)};
+      let cropFailed=false;
+      if(sentPages){
+        const selection=dishSelection(d.dishPhoto,sentPages);
+        imported.image=photoEdited?(photo||fields.image.value):'';
+        if(selection && !photoEdited){
+          try {imported.image=await cropDish(selection);}catch{cropFailed=true;}
+        }
+        if(!active())return;
+        suggestedCrop=selection;
+        cropControlPage=null;
+        if(selection)cropPage.selectedIndex=sentPages.indexOf(selection.page);
+        loadCrop();
+      }else photoEdited=false;
       edit(imported);
       dirty=true;setMode('manual');feedback(importStatus);
+      feedback(photoStatus,cropFailed?'Das Gerichtfoto konnte nicht übernommen werden. Wähle bei Bedarf einen Ausschnitt.':'',cropFailed);
       let correction='';
       try {preview=read();}catch(error){preview=null;correction=error.message;}
       if(mode==='photo'){
@@ -363,9 +422,9 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
       draft.cookMinutes!=null?draft.cookMinutes+' Min. Kochzeit':'',
       draft.totalMinutes!=null?draft.totalMinutes+' Min. insgesamt':''
     ].filter(Boolean).join(' · ');
-    const image=el('house-preview-image');
-    image.hidden=!draft.image;
-    if(draft.image)image.src=draft.image;else image.removeAttribute('src');
+    const image=el('house-preview-image'),imageSrc=recipeImageSource(draft.image);
+    image.hidden=!imageSrc;
+    if(imageSrc)image.src=imageSrc;else image.removeAttribute('src');
     setRecipeSourceLink(el('house-preview-source'),draft.source);
     list('house-preview-ingredients',draft.ingredients.map(r=>[r.quantityMax!=null?r.quantity+'–'+r.quantityMax:r.quantity,unitLabels[r.unit],r.name,r.optional?'(optional)':''].filter(x=>x!=null&&x!=='').join(' ')));
     list('house-preview-steps',draft.steps);
@@ -406,7 +465,7 @@ export function recipeEditor({account,household,findRow,findSource,onSaved}) {
     const result=await account().importRecipe(target,{url,text:'',mode:'link'});
     if(active()){
       if(!result.draft.image)throw Error('Die Quelle enthält kein Rezeptbild. Du kannst einen Bildlink eingeben.');
-      setPhoto(result.draft.image);dirty=true;feedback(photoStatus,'Rezeptbild in den Entwurf übernommen.');
+      setPhoto(result.draft.image);photoEdited=true;dirty=true;feedback(photoStatus,'Rezeptbild in den Entwurf übernommen.');
     }
   },photoStatus);
   el('house-delete').onclick=()=>{
