@@ -1,3 +1,5 @@
+import {validNutrition} from './nutrition.mjs';
+
 // Independent business rules. Recipe JSON remains the source of truth.
 export const SCHEMA_VERSION=1;
 export const UNITS=Object.freeze(['g','kg','ml','l','piece','tbsp','tsp','pinch','bunch','can','unspecified','to_taste']);
@@ -33,6 +35,7 @@ export function validateRecipe(recipe,ingredientIds){
  check((integer(recipe.prepMinutes)||(recipe.householdRecipe&&recipe.prepMinutes===null))&&(integer(recipe.cookMinutes)||(recipe.householdRecipe&&recipe.cookMinutes===null)),where,'invalid times');
  check(Array.isArray(recipe.ingredients)&&recipe.ingredients.length>0,where,'missing ingredients');
  check(Array.isArray(recipe.instructions?.['de-CH'])&&recipe.instructions['de-CH'].length>0&&recipe.instructions['de-CH'].every(x=>typeof x==='string'&&x.trim()),where,'invalid instructions');
+ check(validNutrition(recipe.nutrition),where,'invalid nutrition');
  check(ingredientIds instanceof Set,where,'missing ingredient IDs');
  for(const [i,entry] of recipe.ingredients.entries()){
   const ctx=where+' ingredient '+i;

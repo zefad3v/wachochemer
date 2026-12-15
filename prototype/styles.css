@@ -789,3 +789,16 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 
 #house-recipe-editor #import-page-list button[aria-label] {padding:8px;border:0;background:transparent}
 #import-page-list svg {width:20px;vertical-align:middle}
+
+.nutrition-section {margin-block:12px}
+.nutrition-section summary {min-height:44px;padding-block:11px;cursor:pointer}
+.nutrition-fields,.nutrition-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nutrition-fields label {align-content:end}
+.nutrition-values {margin-block:8px}
+.nutrition-values dt,.nutrition-origin {font-size:13px;color:#d5e2d1}
+.nutrition-values dd {margin:0;font-weight:650;overflow-wrap:anywhere}
+#house-nutrition button {justify-self:start;min-height:44px}
+.is-cooking #dialog-nutrition {display:none}
+@media (min-width:420px) {
+  .nutrition-values {grid-template-columns:repeat(4,minmax(0,1fr))}
+}

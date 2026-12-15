@@ -55,3 +55,19 @@ Unbemessene, eindeutige Gewürzlisten wie «Salz (Pfeffer und Chili)» werden be
 ## Rezepteditor: Feldhöhen und Abstände
 
 Einzeilige Eingaben und Auswahlen haben einheitlich 46 Pixel Höhe. Die Zahlenfelder richten sich trotz umgebrochener Beschriftungen am unteren Rand aus. Zutatenblöcke und die Aktion zum Hinzufügen verwenden explizite Abstände. Mehrzeilige Textfelder und umbrechende Schaltflächen behalten ihre benötigte Höhe.
+
+## Strukturierte Rezeptnährwerte
+
+Rezepte können ein optionales Objekt `nutrition` enthalten. Mitgelieferte Rezepte pflegen es im Rezept-JSON, Haushaltsrezepte speichern es im bestehenden JSONB-Entwurf `household_recipes.draft`. Die Rezeptrevision umfasst das gesamte Objekt. Fehlt der Schlüssel in einer Anfrage aus einem älteren Editor, übernimmt der Speicher-RPC beim Aktualisieren den gespeicherten Wert. Ein explizites `null` entfernt ihn. Die Freigaben des RPC, Haushaltssperre und RLS gelten wie für die übrigen Rezeptfelder. Die Migration lässt vorhandene Beschreibungen und Daten unverändert.
+
+| Schlüssel | Bedeutung |
+| --- | --- |
+| `basis` | `serving` für eine Portion, `100g` für 100 g, `recipe` für das gesamte Rezept |
+| `source` | `original` für übernommene Angaben, `manual` für erfasste oder geänderte Angaben |
+| `kcal` | Energie in kcal |
+| `proteinG`, `carbohydrateG`, `fatG`, `fiberG`, `sugarG`, `saturatedFatG`, `saltG` | Eiweiss, Kohlenhydrate, Fett, Ballaststoffe, Zucker, gesättigte Fettsäuren und Salz in g |
+| `referenceServings`, `totalWeightG` | Optionale positive Referenzportionen und Gesamtgewicht des Grundrezepts in g |
+
+Ein Nährwertobjekt braucht mindestens einen nichtnegativen, endlichen Zahlenwert. Ein fehlendes Feld und `null` stehen für unbekannt. Der Wert 0 ist eine Angabe. Für die Anzeige bleiben Werte pro Portion und pro 100 g konstant. Gesamtwerte skalieren proportional zur gewählten Kochmenge, wenn die Referenzportionen bekannt sind. Die gespeicherten Werte bleiben dabei erhalten. Die Berechnung greift weder auf den geplanten Verzehr noch auf Restenmengen zu.
+
+Der Linkimport liest strukturierte Angaben am ausgewählten Rezept aus JSON-LD oder Microdata. Der bestehende KI-Aufruf für Text oder Foto liefert die vorhandenen Nährwerte samt Bezugsgrösse im gleichen Entwurf. Eindeutige kJ-Angaben werden durch 4.184 geteilt. Sind kcal und kJ angegeben, gilt die veröffentlichte kcal-Zahl. Uneindeutige Angaben bleiben leer. Die Vorschau zeigt den Bezug und die vorhandenen Werte zur Kontrolle.
