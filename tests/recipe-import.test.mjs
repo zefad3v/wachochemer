@@ -167,3 +167,38 @@ test('legacy Quarkspätzli recipe restores quantities in the editor draft and sc
  const amounts=Object.fromEntries(items.map(row=>[names[row.ingredientId],[row.quantity,row.quantityMax??null]]));
  assert.deepEqual(amounts,{Salz:[1,1.25],Muskatnuss:[1,null],'Salzwasser, zum Garen':[1,1.5],Mehl:[250,null]});
 });
+
+test('ambiguous nested fractional Stück quantities remain visible for correction before scaling',async()=>{
+ const {ingredientTotals}=await import('../prototype/planner.mjs');
+ for(const name of ['0.5 Koriander','0.5 Stück 0.5 Koriander','½ Stk. 1/2 Koriander']){
+  assert.deepEqual(parseIngredient(name),{name,quantity:null,unit:'',optional:false});
+ }
+ const rows=['½ Bund Koriander','0,5 Bund Koriander','1/2 Stück Limette','0,125 Stück Limette'].map(parseIngredient);
+ assert.deepEqual(rows.map(({name,quantity,unit})=>[name,quantity,unit]),[
+  ['Koriander',0.5,'bunch'],['Koriander',0.5,'bunch'],['Limette',0.5,'piece'],['Limette',0.125,'piece']
+ ]);
+ const draft={title:'Salat',description:'',source:'',baseServings:4,prepMinutes:null,cookMinutes:null,ingredients:rows,steps:['Mischen.']};
+ const {recipe,names}=householdRecipe({id:'salat',draft},{});
+ const {items}=ingredientTotals({'2026-12-16|lunch':{type:'recipe',recipeId:recipe.id,servings:3}},
+   {[recipe.id]:recipe},'2026-12-16','2026-12-16');
+ assert.deepEqual(items.map(item=>[names[item.ingredientId],item.unit,item.quantity]),[
+  ['Koriander','bunch',0.75],['Limette','piece',0.46875]
+ ]);
+});
+
+test('duplicate candidates use normalised source, title and recipe content from the supplied household only',async()=>{
+ const {recipeDuplicateCandidates}=await import('../prototype/household-recipes.mjs');
+ const imported={title:'Gemüse, gebraten',source:'https://example.org/r?a=1',steps:['Braten.'],
+  ingredients:[parseIngredient('½ Bund Koriander'),parseIngredient('1 Stück Limette')]};
+ const row=(id,changes)=>({id,draft:{...imported,title:'Anderer Titel',source:'',ingredients:[],steps:[],...changes}});
+ const household=[
+  row('source',{source:imported.source+'&utm_source=mail#zutaten'}),
+  row('title',{title:'  GEMÜSE,  GEBRATEN '}),
+  row('content',{ingredients:[parseIngredient('2 Stück Limette'),parseIngredient('1 Bund Koriander')],steps:imported.steps}),
+  row('different',{source:'https://example.org/r?a=2',ingredients:imported.ingredients,steps:['Kochen.']})
+ ];
+ assert.deepEqual(recipeDuplicateCandidates(imported,household).map(({id,reasons})=>[id,reasons]),[
+  ['source',['gleiche Quelle']],['title',['gleicher Titel']],['content',['gleiche Zutaten und Schritte']]
+ ]);
+ assert.deepEqual(recipeDuplicateCandidates(imported,[]),[]);
+});

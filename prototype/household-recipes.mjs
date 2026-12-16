@@ -5,6 +5,8 @@ import {UNITS,validateRecipe} from '../src/domain/model.mjs?v=20261215-naehrwert
 export {unitLabels} from '../locales/format-de-CH.mjs?v=20261203-can';
 const unmeasured=/^(?:etwas|wenig|nach Geschmack|n\s*\.\s*b\s*\.|nach Bedarf)\s+|(?:[\s,]+(?:nach Geschmack|nach Bedarf)|\s*\(bei Bedarf\))$/gi;
 const fractions={'½':'1/2','¼':'1/4','¾':'3/4','⅓':'1/3','⅔':'2/3','⅛':'1/8'};
+// A fractional amount at the start of a Stück name is an ambiguous second measure.
+const repeatedPieceAmount = name=>/^(?:(?:\d+[.,]\d+|\d+\/\d+)\s+|[½¼¾⅓⅔⅛]\s*)\p{L}/u.test(name.trim());
 const numeric = s => s.split(/\s+/).reduce((sum,part)=>{
   const [a,b]=part.replace(',','.').split('/').map(Number);
   return sum+a/(b??1);
@@ -41,6 +43,7 @@ export function parseIngredient(line) {
   const measured=remainder.match(/^(?:(gehäufte[nrsm]?|gestrichene[nrsm]?|gro(?:ss|ß)e[nrsm]?)\s+)?([a-zäöü]+)\.?\s+(.+)$/i);
   if(measured && Object.hasOwn(aliases,measured[2].toLowerCase())){
     const key=measured[2].toLowerCase(),factor=key==='dl'?100:key==='cl'?10:1;
+    if(aliases[key]==='piece' && repeatedPieceAmount(measured[3]))return unknown;
     return {...unknown,name:measured[3]+(measured[1]?' ('+measured[1]+' '+measured[2]+')':''),unit:aliases[key],
       quantity:amount.quantity*factor,...(amount.quantityMax!=null?{quantityMax:amount.quantityMax*factor}:{})};
   }
@@ -77,6 +80,27 @@ export function setRecipeSourceLink(link,value='') {
   if(href)link.href=href;else link.removeAttribute('href');
 }
 const normalizedName = name=>name.normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-CH');
+
+// Imported photos and text often have no source, and titles can differ across sources.
+export function recipeDuplicateCandidates(draft,householdRows) {
+  const sourceKey=value=>{
+    try{return canonicalSource(value||'');}catch{return '';}
+  };
+  const ingredients=rows=>[...new Set(rows.filter(row=>row.name && row.unit)
+    .map(row=>JSON.stringify([normalizedName(row.name),row.unit])))].sort();
+  const steps=rows=>JSON.stringify(rows.map(normalizedName));
+  const source=sourceKey(draft.source),title=normalizedName(draft.title);
+  const names=ingredients(draft.ingredients);
+  const instructions=steps(draft.steps);
+  return householdRows.flatMap(({id,draft:other})=>{
+    const sameSource=!!source && source===sourceKey(other.source);
+    const sameTitle=!!title && title===normalizedName(other.title);
+    const sameContent=names.length>=2 && draft.steps.length>0 &&
+      JSON.stringify(names)===JSON.stringify(ingredients(other.ingredients)) && instructions===steps(other.steps);
+    const reasons=[sameSource?'gleiche Quelle':'',sameTitle?'gleicher Titel':'',sameContent?'gleiche Zutaten und Schritte':''].filter(Boolean);
+    return reasons.length?[{id,title:other.title,sameSource,reasons}]:[];
+  });
+}
 // Older imports kept the Swissmilk amount in the name as well as in the quantity fields.
 export function repairImportedDraft(draft) {
   if(draft.baseServings!==5)return draft;

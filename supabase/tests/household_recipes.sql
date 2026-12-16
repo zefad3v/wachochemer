@@ -6,7 +6,7 @@ insert into auth.users(id,email,email_confirmed_at) values
 set local role authenticated;
 do $$
 declare
- target uuid; rid uuid:=gen_random_uuid();
+ target uuid; rid uuid:=gen_random_uuid(); copy_id uuid:=gen_random_uuid();
  draft jsonb:='{"activeMinutes":20,"title":"Test","description":"","source":"https://fooby.ch/example","baseServings":2,"prepMinutes":3,"cookMinutes":5,"ingredients":[{"name":"Mehl","quantity":100,"unit":"bunch","optional":false}],"steps":["Mischen."]}';
 begin
  perform set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
@@ -49,11 +49,26 @@ begin
   raise exception 'Rollback can fixture' using errcode='P0002';
  exception when no_data_found then null; end;
  assert public.save_household_recipe(target,rid,1,draft||'{"title":"Neu"}')=2;
+ begin
+  assert public.save_household_recipe(target,copy_id,0,draft||'{"title":"Kopie"}',array[rid])=1;
+  assert public.save_household_recipe(target,copy_id,0,draft||'{"title":"Kopie"}',array[rid])=1;
+  assert (select r.draft->>'title' from public.household_recipes r where r.id=rid)='Neu';
+  assert (select r.draft->>'title' from public.household_recipes r where r.id=copy_id)='Kopie';
+  begin
+    perform public.save_household_recipe(target,gen_random_uuid(),0,draft,array[rid]);
+    raise exception 'New source match went unconfirmed';
+  exception when unique_violation then null; end;
+  raise exception 'Rollback copied recipe fixture' using errcode='P0002';
+ exception when no_data_found then null; end;
  for i in 1..10 loop assert public.reserve_recipe_import(target,true); end loop;
  assert not public.reserve_recipe_import(target,true);
  assert public.reserve_recipe_import(target,false);
  perform set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000002","aal":"aal1"}',true);
  assert not exists(select 1 from public.household_recipes);
+ assert not has_function_privilege('authenticated','wachochemer_private.save_recipe(uuid,uuid,integer,jsonb)','EXECUTE');
+ begin perform public.save_household_recipe(target,copy_id,0,draft,array[rid]);
+  raise exception 'Outsider duplicate confirmation accepted';
+ exception when insufficient_privilege then null; end;
  begin perform public.save_household_recipe(target,rid,2,draft);
   raise exception 'Outsider write accepted';
  exception when insufficient_privilege then null; end;

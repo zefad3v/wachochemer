@@ -802,3 +802,12 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 @media (min-width:420px) {
   .nutrition-values {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+.import-progress {display:flex;align-items:center;gap:8px;color:var(--cream)}
+.import-progress:not([data-running]) {position:absolute;width:1px;height:1px;overflow:hidden}
+.import-spinner {display:none;flex:none;width:18px;height:18px;border:2px solid var(--stroke);border-top-color:var(--lime);border-radius:50%}
+.import-progress[data-running] .import-spinner {display:block;animation:import-spin .8s linear infinite}
+@keyframes import-spin {to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.import-progress[data-running] .import-spinner{animation:none}}
+#house-duplicates ul {margin:0;padding-inline-start:22px;overflow-wrap:anywhere}
+#house-duplicates[hidden] {display:none}
