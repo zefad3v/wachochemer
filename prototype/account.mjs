@@ -671,10 +671,12 @@ export async function startAccount({onSnapshot, onLock, onImport}) {
       }
       return result.data;
     },
-    async saveRecipe(target,id,revision,draft) {
+    async saveRecipe(target,id,revision,draft,confirmedDuplicates=[]) {
       if (!target || shared.id!==target || !currentSnapshot || !gate.hidden) throw Error('Bitte lade zuerst deinen Haushalt.');
       const version=generation;
-      unwrap(await client.rpc('save_household_recipe',{target,recipe_id:id,expected:revision,draft}));
+      const args={target,recipe_id:id,expected:revision,draft};
+      if(confirmedDuplicates.length)args.confirmed_duplicates=confirmedDuplicates;
+      unwrap(await client.rpc('save_household_recipe',args));
       if(version!==generation)return {refreshed:false};
       try{await refresh();return {refreshed:true};}catch{return {refreshed:false};}
     },

@@ -35,7 +35,7 @@ try {
     export async function startAccount({onSnapshot}){
       onSnapshot({householdId:'fixture',recipeRows:[],household:{adults:2,children:0,babies:0,adultsShare:1,childrenShare:1,babiesShare:0}});
       document.querySelector('#app').hidden=false;document.querySelector('#account-startup').hidden=true;
-      return {importRecipe:async(target,input)=>{
+      return {refresh:async()=>{},importRecipe:async(target,input)=>{
         window.lastImport=input;
         if(window.failImport)throw Object.assign(Error(),{code:'ai_failed'});
         return {source:'',draft:${JSON.stringify(dish)}};
@@ -150,6 +150,7 @@ try {
     await page.locator('#house-photo-thumb').waitFor();
     await page.locator('#house-open-preview').click();
     await page.locator('#house-save').click();
+    await page.locator('#house-recipe-editor').waitFor({state:'hidden'});
     const saved=await page.evaluate(()=>window.saved);
     assert.equal(saved.ingredients[4].quantity,.75);
     assert.deepEqual(saved.ingredients.filter(r=>r.name==='Olivenöl').map(r=>r.quantity),[2,3]);

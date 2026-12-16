@@ -1,5 +1,5 @@
 "use strict";
-import {cloudEnabled,startAccount} from "./account.mjs?v=20261208-weekly";
+import {cloudEnabled,startAccount} from "./account.mjs?v=20261216-import70";
 import {fetchArchiveData,archiveEntries,filterArchive} from "./catalog.mjs";
 import {displayClass,viewForClass,moveDay,swipeDirection} from "./responsive-planner.mjs";
 import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./planner.mjs";
@@ -7,8 +7,8 @@ import {householdNeed,portion,assessPlan,updateMeal,cookingTotals} from "../src/
 import {parseDecimal,decimalText} from "./locale-number.mjs";
 import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261203-recipe-editor";
-import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261215-naehrwerte';
-import {recipeEditor} from './recipe-editor.mjs?v=20261215-naehrwerte';
+import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261216-import70';
+import {recipeEditor} from './recipe-editor.mjs?v=20261216-import70';
 import {renderNutrition} from './recipe-nutrition.mjs';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
@@ -818,7 +818,7 @@ function init(){
  },true);
  editor=recipeEditor({account:()=>account,household:()=>state.householdId,
   findRow:id=>state.recipeRows?.find(r=>r.id===id),
-  findSource:source=>state.recipeRows?.find(r=>r.draft.source===source),
+  householdRows:()=>state.recipeRows??[],
   onSaved:(id,refreshed)=>{showTab("archive");byId("archive-status").textContent=(id?"Rezept gespeichert.":"Rezept gelöscht.")+(refreshed?"":" Lade die Seite neu, um den aktuellen Stand zu sehen.");}});
  byId("new-house-recipe").onclick=()=>editor.open();
  byId("plan-status").addEventListener("click",event=>{

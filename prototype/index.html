@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261215-naehrwerte">
-  <script src="./app.js?v=20261215-naehrwerte" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261216-import70">
+  <script src="./app.js?v=20261216-import70" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -343,14 +343,25 @@
           </div>
         </form>
       </div>
+      <div id="house-import-progress" class="import-progress">
+        <span class="import-spinner" aria-hidden="true"></span>
+        <span id="house-import-progress-text" role="status"></span>
+      </div>
       <section id="house-preview" hidden>
+        <div id="house-duplicates" class="notice" hidden>
+          <strong>Mögliche Duplikate in deinem Haushalt</strong>
+          <ul id="house-duplicate-recipes"></ul>
+          <p>Du kannst zurück zum Entwurf oder das Rezept als neuen Eintrag speichern.</p>
+        </div>
         <p id="house-preview-correction" class="recipe-editor-status" data-error role="status"></p>
         <img id="house-preview-image" alt="Rezeptbild" hidden style="width:100%;max-height:260px;object-fit:contain">
-        <h3 id="house-preview-name"></h3><p id="house-preview-description"></p><p id="house-preview-meta"></p>
+        <h3 id="house-preview-name"></h3><p id="house-preview-meta"></p>
+        <h4>Zutaten</h4><ul id="house-preview-ingredients"></ul>
+        <h4 id="house-preview-description-title" hidden>Beschreibung</h4><p id="house-preview-description" hidden></p>
+        <h4>Zubereitung</h4><ol id="house-preview-steps"></ol>
         <section id="house-preview-nutrition" class="nutrition-section" hidden>
           <h4>Nährwerte</h4><p class="nutrition-basis"></p><dl class="nutrition-values"></dl><p class="nutrition-origin"></p>
         </section>
-        <h4>Zutaten</h4><ul id="house-preview-ingredients"></ul><h4>Zubereitung</h4><ol id="house-preview-steps"></ol>
         <p><a id="house-preview-source" target="_blank" rel="noopener noreferrer" hidden>Originalrezept öffnen</a></p>
       </section>
       <p id="house-editor-status" class="recipe-editor-status" role="status" aria-live="polite"></p>
