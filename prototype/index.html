@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261216-import70">
-  <script src="./app.js?v=20261216-import70" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261216-recipe-layout">
+  <script src="./app.js?v=20261216-recipe-layout" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -380,6 +380,7 @@
         <button type="button" id="cooking-exit" hidden>← Zurück zum Rezept</button>
         <button type="button" id="dialog-close" class="back-btn" aria-label="Rezept schliessen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
         <div class="recipe-toolbar-actions">
+          <button type="button" id="edit-recipe" class="round-action" title="Rezept bearbeiten" aria-label="Rezept bearbeiten" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4"/></svg></button>
           <button type="button" id="print-recipe" class="round-action" title="Rezept drucken" aria-label="Rezept drucken" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM7 11h1"/></svg></button>
           <button type="button" id="dialog-favourite" class="fav-btn" aria-label="Favorit umschalten">♡</button>
         </div>
@@ -388,8 +389,6 @@
       <div class="dialog-body">
         <span class="eyebrow" id="dialog-category"></span>
         <h2 id="dialog-title"></h2>
-        <p id="dialog-description"></p>
-        <a id="dialog-source" target="_blank" rel="noopener noreferrer" hidden>Originalrezept öffnen</a>
         <div class="detail-meta" id="dialog-meta"></div>
         <div class="detail-actions" id="dialog-actions"></div>
         <div id="dialog-bring-options" class="bring-options" hidden>
@@ -398,12 +397,16 @@
         </div>
         <div id="dialog-portion-picker" class="portion-picker" role="group" aria-label="Portionenzahl"><button type="button" id="portion-minus" aria-label="Eine halbe Portion weniger">−</button><output id="portion-count" aria-live="polite">3 Portionen</output><button type="button" id="portion-plus" aria-label="Eine halbe Portion mehr">+</button></div>
         <p id="portion-session-note" hidden>Nur für diese Zubereitung</p>
+        <details class="detail-section" id="dialog-ingredients-section" open><summary id="ingredients-summary">Zutaten</summary><ul class="detail-ingredients" id="dialog-ingredients"></ul></details>
+        <section class="detail-section" id="dialog-description-section" hidden>
+          <h3>Beschreibung</h3><p id="dialog-description"></p>
+        </section>
+        <a id="dialog-source" target="_blank" rel="noopener noreferrer" hidden>Originalrezept öffnen</a>
+        <section class="detail-section" id="dialog-instructions-section"><h3>Zubereitung</h3><ol id="dialog-instructions"></ol></section>
         <details id="dialog-nutrition" class="detail-section nutrition-section" hidden>
           <summary>Nährwerte</summary>
           <p class="nutrition-basis"></p><dl class="nutrition-values"></dl><p class="nutrition-origin"></p>
         </details>
-        <details class="detail-section" id="dialog-ingredients-section" open><summary id="ingredients-summary">Zutaten</summary><ul class="detail-ingredients" id="dialog-ingredients"></ul></details>
-        <section class="detail-section" id="dialog-instructions-section"><h3>Zubereitung</h3><ol id="dialog-instructions"></ol></section>
       </div>
     </div>
   </dialog>
