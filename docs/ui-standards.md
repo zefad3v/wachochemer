@@ -1,26 +1,75 @@
 # Gemeinsame UI-Regeln für Wa chochemer
 
-Diese Datei beschreibt Sollzustände, die sich im Browser prüfen lassen. Die Beispiele verwenden den Rezepteditor und die Rezeptwahl im Wucheplan.
+Dieser Stand ergänzt die bestehenden Regeln zur gemeinsamen Abnahme (#69). Die Vorgaben für spätere Oberflächenänderungen gelten nach Freigabe. App-Name und «Wucheplan» bleiben im Dialekt, alle übrigen Beschriftungen folgen der Schweizer Schreibweise. Die [Projektregeln](../AGENTS.md) gelten auch für die Bedienoberfläche.
 
-| Element | Regel | Beispiel im Projekt |
+## Masse und Rollen
+
+| Bereich | Vorgabe | Bestehende Grundlage in `prototype/styles.css` |
 | --- | --- | --- |
-| Dialog | Der Titel und die Aktion zum Schliessen stehen oben. Bei langen Eingaben bleiben Titel und Hauptaktion beim Scrollen greifbar. | «Rezept bearbeiten» zeigt «Vorschau öffnen», die Vorschau zeigt «Im Haushalt speichern». |
-| Formular | Einspaltig auf kleinen Displays. Zwei Spalten für lange Formulare, sobald beide genügend Platz haben. Beschriftungen bleiben über den Feldern. Felder und wichtige Touchaktionen sind mindestens 44 px hoch. | Der Rezepteditor wird ab 760 px zweispaltig und höchstens 900 px breit. Auf schmalen Displays folgen Zutaten und Zubereitung unter den Rezeptdaten. |
-| Rezeptzeile | Foto oder Platzhalter in gleicher Grösse, Titel mit bis zu zwei sichtbaren Zeilen, bekannte Dauer darunter. Die ganze Zeile ist anklickbar. Der gewählte Eintrag hat zusätzlich ein Häkchen. | Beim Bearbeiten einer Mahlzeit öffnet «Wechseln» die Suche. Die Ergebniszeilen sind mindestens 72 px hoch. |
-| Wochenaktionen | Tagesansicht und Wochenansicht zeigen am gleichen Ort die Aktionen für die dargestellte Woche. | «Einkauf» und «Drucken» stehen als beschriftete Icon-Schaltflächen rechts im bestehenden Kopfbereich. Unter 360 px bündelt «Wochenaktionen» beide Funktionen. |
-| Druck | Lesbare Schrift, weisser Hintergrund und Platz für handschriftliche Ergänzungen. Das Datum gehört aufs Blatt. | Der Kühlschrankplan zeigt sieben Tage mit Zmittag und Znacht im A4-Hochformat. |
+| Abstände | 4 px für eng verbundene Elemente und Platz für den Fokusrahmen, 8 px innerhalb von kleinen Gruppen, 12 px zwischen Feldern oder Aktionen, 16 px als Karteninnenabstand, 24 px zwischen Abschnitten. Titel, Karten und Formulare verwenden dieselbe Inhaltskante. | `.editor-fields`, `.recipe-grid`, `.screen` |
+| Typografie | Georgia für Seiten- und Dialogtitel, Systemschrift für Inhalte. Seitentitel 30–45 px, Dialogtitel 28 px, Abschnittstitel 20–26 px, Fliesstext 15–16 px mit Zeilenhöhe 1.45–1.55. Feldwerte mindestens 16 px, ergänzende Hinweise mindestens 12 px. | `h1`, `.editor-head h2`, `body`, `.editor-fields input` |
+| Farben | Hintergrund `--bg` (#263d30), ruhigere Fläche `--surface` (#29352b), Text `--cream` (#f2eee4), Zusatztext `--muted` (#c0c8ba), Akzent `--lime` (#d8e8b4), dekorativer Akzent `--sage`. `--stroke` trennt Flächen. Auf heller Primäraktion steht dunkler Text. | Bestehende Root-Variablen und `.main-action` |
+| Kontrast und Zustand | Normaler Text mindestens 4.5:1, grosse Schrift und zur Bedienung erforderliche Umrisse mindestens 3:1 gegenüber ihrer angrenzenden Fläche. Transparente Farben über der tatsächlich sichtbaren Fläche messen. Auswahl, Fehler und Fortschritt zusätzlich mit Text, Symbol oder Form kenntlich machen. | `[aria-pressed]`, `.recipe-choice-check`, `.recipe-editor-status` |
+| Touch und Tastatur | Bedienelemente 44 × 44 CSS-Pixel oder grösser, auch bei einem kleineren Symbol. Zwischen benachbarten Aktionen mindestens 8 px. Sichtbare Beschriftung bei erklärungsbedürftigen Aktionen, zugänglicher Name bei reinen Icons. | `.main-action`, `.meal-recipe-options`, `#week-actions button` |
+| Buttons | Eine Primäraktion pro Schritt, Nebenaktionen mit Rahmen oder ruhiger Fläche. Destruktive Aktionen räumlich absetzen und bestätigen lassen. Bei Platzmangel Beschriftung umbrechen oder Aktionen stapeln. Hauptaktion und Schliessen bleiben in langen Dialogen erreichbar. | `.main-action`, `.danger-action`, `.editor-head`, `.recipe-editor-footer` |
+| Eingaben | Persistente Beschriftung oberhalb, volle Spaltenbreite und 44 px Mindesthöhe. Fehler am Feld zuordnen und Korrektur in Worten benennen. Bei fehlgeschlagener Speicherung bleiben Eingaben erhalten. | `.editor-fields`, `.recipe-editor-columns`, `.ingredient-measure` |
+| Karten und Listen | 16 px Kartenradius, 12–16 px Abstand zwischen Karten. Rezeptbilder und Platzhalter erhalten denselben Rahmen. Rezeptwahl als vollständig bedienbare Zeile ab 72 px Höhe mit Titel über höchstens zwei sichtbare Zeilen, bekannter Dauer und Häkchen bei Auswahl. | `.archive-card`, `.meal-recipe-options`, `.recipe-choice-label` |
+| Header | Seiten- oder Dialogtitel links, kontextbezogene Aktionen in derselben Kopfzone. Wechselnde Wochenaktionen behalten ihren Ort. Unter 360 px bündelt «Wochenaktionen» Einkauf und Drucken. | `.screen-heading`, `.editor-head`, `#week-actions` |
+| Hauptnavigation | Aktiver Eintrag mit Text und sichtbarer Markierung, berücksichtigte Safe Areas und genügend Abstand zum letzten bedienbaren Inhalt. Der bestehende Stand verwendet die untere Leiste. Form, Position und Beschriftungen werden separat in #72 abgestimmt. | `.bottom-nav`, `.bottom-link` und `aria-current` als Soll für den aktiven Eintrag |
+| Druck | Weisser Hintergrund, lesbare Schrift, Datum und Platz für handschriftliche Ergänzungen. Wochenplan mit sieben Tagen und Zmittag/Znacht auf A4 Hochformat. | Druckregeln zu `#weekly-print` |
 
-Die Hauptnavigation sitzt auf schmalen und breiten Ansichten unten. Wochenpfeile stehen neben der Tagesleiste. In der Wochenansicht umschliessen sie den Datumsbereich. Die Wischgeste bleibt auf schmalen Ansichten verfügbar.
+## Fokus und Rückmeldungen
 
-## Tastaturfokus
+Der Fokusrahmen verwendet `--focus-width` und `--focus-offset` (je 2 px) sowie `--lime`. Der Browser zeigt ihn über `:focus-visible`. Am Elementrand bleiben mindestens 4 px Platz für den Rahmen. Scroll-Container und sticky Kopf- oder Fusszeilen müssen das fokussierte Element vollständig sichtbar lassen. Native Auswahllisten behalten ihre Bedienung. Bei zusammengesetzter Suche umfasst der Rahmen die Eingabeleiste. Eigenständige Aktionen behalten ihren eigenen Rahmen.
 
-Der Fokusrahmen sitzt am bedienbaren Element. Er ist 2 CSS-Pixel breit, hat 2 CSS-Pixel Abstand zur Elementkante und verwendet `--lime` (`#d8e8b4`). Die gemeinsamen CSS-Variablen `--focus-width` und `--focus-offset` definieren die Masse. Der Browser zeigt den Rahmen über `:focus-visible` an.
+Dialoge fokussieren beim Öffnen Titel oder erstes sinnvolles Element und geben den Fokus nach dem Schliessen an den Auslöser zurück. Die Tab-Reihenfolge folgt der Lesereihenfolge. Fortschritt erhält eine zugängliche Statusmeldung, Animation folgt `prefers-reduced-motion`. Fortschrittswerte brauchen messbare Arbeitsschritte.
 
-Rund um das Element müssen mindestens 4 CSS-Pixel für den aussenliegenden Rahmen frei bleiben. Beschriftungen und umschliessende Elemente dürfen ihn nicht abschneiden. Bei einem nativen Auswahlfeld gehört der Rahmen zum Feld. Das geöffnete Optionsmenü zeichnet das Betriebssystem. Bei einer zusammengesetzten Suchleiste liegt der Fokusrahmen für das Eingabefeld um die ganze Leiste. Eigenständige Aktionen behalten ihren eigenen Fokusrahmen.
+## Breiten und Umbruch
 
-## Beispiel für einen Abnahmetest
+- Die Inhaltsbreite der Hauptansichten bleibt bei höchstens 1540 px. Karten, Bereichsüberschriften und Aktionen verwenden dieselbe Inhaltsbreite. Horizontale Safe Areas beidseitig berücksichtigen. Zwischen zwei gleichrangigen Aktionen zwei gleich breite Spalten vorsehen, sobald beide Beschriftungen passen.
+- Dialoge verwenden ihre Aufgabe als Breitenmass. Kompakte Eingaben bis 480 px, Rezeptansicht bis 720 px Textbreite, komplexer Rezepteditor bis 900 px. Auf schmalen Fenstern Einspaltenlayout mit Seitenrand. Zwei Editor-Spalten ab 760 px, sofern beide Felder genügend Platz haben. Bei 200 % Zoom dieselben Regeln für Umbruch und Zugriff anwenden.
+- Das Wucheplan-Layout folgt der verfügbaren Breite und der expliziten Tages-/Wochenwahl. Eine Bildschirmtastatur oder Querformat allein ändert diese Wahl nicht. Kopf- und Fussaktionen sollen auch bei geringer Höhe erreichbar sein. Wochenpfeile stehen bei der Tagesleiste oder um den Datumsbereich der Wochenansicht. Die Wischgeste ergänzt die sichtbaren Aktionen.
 
-1. Bei 1280 und 390 px Browserbreite «Rezept bearbeiten» öffnen. Die Felder sind vollständig sichtbar und der Dialog lässt sich mit Tastatur und Touch bedienen.
-2. Im Wucheplan eine Mahlzeit mit Rezept öffnen und «Wechseln» wählen. Ein langer Titel und ein fehlendes Foto verändern die Ausrichtung der Trefferliste nicht. Nach der Auswahl klappt die Liste ein.
-3. In der Tagesansicht «Einkauf» öffnen. In der Wochenansicht denselben Zeitraum öffnen und dann «Drucken» wählen. Die Druckvorschau zeigt die sieben Tage der ausgewählten Woche.
-4. Im Menüeditor mit Tab «Datum» und «Mahlzeit» fokussieren. Bei 340, 390 und 1280 px ist der Rahmen um beide Felder vollständig sichtbar.
+## Bestandsaufnahme und Abweichungen
+
+- `prototype/index.html` liefert gemeinsame Dialogstruktur, Auswahlzeilen, Filter, Wucheplan und Navigation. `prototype/app.js`, `prototype/recipe-editor.mjs` und `prototype/responsive-planner.mjs` setzen Zustände und Interaktion. Gemeinsame Tokens zuerst in `prototype/styles.css` nutzen. Neue Komponenten anhand eines zweiten konkreten Einsatzes verallgemeinern.
+- Frühere Regeln für `.week-controls .icon-btn`, `.editor-head button`, `.settings-back` und `.shopping-row` definieren Masse unter 44 px. Spätere Selektoren korrigieren einzelne Stellen. Pro Ansicht die wirksame Grösse messen, bevor alte Regeln entfernt werden. Die CSS-Datei mischt Ausnahmen, feste Abstände und wiederholte Hintergrundfarben. Bei einer späteren Umsetzung wiederholte Werte je Komponente durch gemeinsame Tokens ersetzen.
+- Das Feedback in #68 zu unterschiedlichen Breiten führt zur gemeinsamen Inhaltskante und zu gleich breiten Nebenaktionen. Die Rezeptansicht braucht eine klare Hierarchie für Kochmodus, Bearbeiten/Drucken, Bring! und Wucheplan. Positionen und Löschaktion werden in #71 abgestimmt. Das Navigationsbeispiel aus #68 gehört in die separate Entscheidung #72. Die Importvorschau und ihr Status werden in #70 geprüft. Die Einkaufsansicht wird in #73 konzipiert.
+- Die vorhandenen Browseraufnahmen zu #59 zeigen den Bestand bei [390 px](issue-59/nach-390-week.jpg), [844 px](issue-59/nach-844-week.jpg) und [1280 px](issue-59/nach-1280-week.jpg). Der externe Download der Anhänge aus #68 war gesperrt. Die Zuordnung oben stützt sich auf das schriftliche Feedback.
+
+## Layoutbeispiele zur Abnahme
+
+Die Skizzen zeigen den Rezepteditor als Beispiel. Klammern stehen für Aktionen. Die Spalten sind schematisch.
+
+```text
+iPhone Portrait · 390 × 844
+┌ Rezept bearbeiten   [×] ┐
+│ Rezeptdaten              │
+│ Zutaten                  │
+│ Zubereitung              │
+│      Inhalt scrollt      │
+│    [Vorschau öffnen]     │
+└──────────────────────────┘
+
+iPhone Landscape · 844 × 390
+┌ Rezept bearbeiten                                       [×] ┐
+│ Rezeptdaten                    │ Zutaten und Zubereitung    │
+│                                │ Inhalt scrollt             │
+│                                        [Vorschau öffnen]    │
+└──────────────────────────────────────────────────────────────┘
+
+Desktop · 1280 × 800, Dialog bis 900 px
+        ┌ Rezept bearbeiten                                      [×] ┐
+        │ Rezeptdaten, Bild und Quelle │ Zutaten und Zubereitung     │
+        │                              │                             │
+        │                                        [Vorschau öffnen]   │
+        └────────────────────────────────────────────────────────────┘
+```
+
+### Gemeinsame Abnahme
+
+1. Bei 340, 390, 844 und 1280 px und bei 200 % Zoom lange Titel, Fehler, leere Zustände und fehlende Bilder prüfen. Aussenkanten stimmen überein, Inhalte bleiben ohne horizontales Seitenscrollen erreichbar.
+2. Im Menüeditor mit Tab durch «Datum» und «Mahlzeit» gehen, im Rezepteditor bis zur Hauptaktion. Der Rahmen bleibt sichtbar. Dialog schliessen und Fokus am Auslöser prüfen.
+3. Im Wucheplan «Wechseln» öffnen und ein Rezept wählen. Lange Titel und fehlende Fotos halten die Zeilenausrichtung stabil. Auswahl ist sichtbar und die Liste klappt ein.
+4. In der Tages- und Wochenansicht für dieselbe Woche «Einkauf» und «Drucken» prüfen. In der Druckvorschau erscheinen sieben Tage. Auf dem iPhone zusätzlich Safari und installierte PWA in beiden Orientierungen mit Tastatur, Safe Areas und reduzierter Bewegung prüfen.
+5. Tokens und Regeln im Dokumentations-PR gemeinsam bestätigen, insbesondere Seitenkanten, Aktionshierarchie und Kontraste. #71 folgt der Abnahme, #72 erhält eine eigene Konzeptabnahme.
