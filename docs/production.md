@@ -30,7 +30,7 @@ Alle Mitglieder eines Haushalts haben dieselben Rechte. Die Datenbank erzwingt M
 
 ## Freigabe und Rücknahme
 
-Änderungen laufen über einen Pull Request mit passenden automatisierten Prüfungen. Nach Freigabe und Merge baut GitHub Pages die Veröffentlichung. Der Abschluss wird erst gemeldet, wenn die neue Version unter der Liveadresse geprüft wurde. Bei einem Fehler wird der fehlerhafte Commit über einen neuen Commit zurückgenommen. Bestehende Datenbankmigrationen werden auf Kompatibilität geprüft, bevor ein älteres Frontend wieder aktiviert wird.
+Änderungen laufen über einen Pull Request mit passenden automatisierten Prüfungen. Die auftragsspezifische Freigabe und die Voraussetzungen für eigenständigen Merge und Veröffentlichung gelten gemäss [AGENTS.md](../AGENTS.md#auftragsausführung-und-releasefreigabe). Nach bestandenem Review und Merge baut GitHub Pages die Veröffentlichung. Der Abschluss wird erst gemeldet, wenn die neue Version unter der Liveadresse geprüft wurde. Bei einem Fehler wird der fehlerhafte Commit über einen neuen Commit zurückgenommen. Bestehende Datenbankmigrationen werden auf Kompatibilität geprüft, bevor ein älteres Frontend wieder aktiviert wird.
 
 Die Supabase-Backup-Verfügbarkeit und eine Wiederherstellung mit den tatsächlich gebuchten Projektleistungen sind vor einer breiten öffentlichen Freigabe gesondert zu prüfen. Ein Backup- oder Restore-Test wird durch dieses Release nicht behauptet.
 
