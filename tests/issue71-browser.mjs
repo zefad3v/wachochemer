@@ -89,19 +89,34 @@ try {
     }
     const card = await rect(el('day-card'));
     const dates = await rect(page.locator('.week-navigation'));
+    const weekView = el('day-week-actions').getByRole('button',{name:'Wochenansicht'});
+    const nextWeek = el('plan-next-week');
+    const [weekAction,nextWeekAction] = await Promise.all([weekView,nextWeek].map(rect));
     assert.equal(dates.left,card.left);
     assert.equal(dates.right,card.right);
+    assert.equal(weekAction.left,card.left);
+    assert.equal(nextWeekAction.right,card.right);
+    assert.equal(weekAction.top,nextWeekAction.top);
+    assert(card.bottom<=weekAction.top);
+    assert(Math.abs(weekAction.width-nextWeekAction.width)<=1);
+    assert(weekAction.height>=44&&nextWeekAction.height>=44&&weekAction.right+8<=nextWeekAction.left);
+    assert.equal(await el('show-day-view').isVisible(),false);
     assert(await noOverflow());
     await el('choose-dinner').click();
     assert.match(await el('day-card').innerText(),/Rosenkohl-Spaghetti/);
-    await capture('wucheplan');
+    await capture('wochenplan');
     await el('day-card').click();
     await el('recipe-dialog').waitFor();
     assert.equal(await el('dialog-title').textContent(),title);
     assert.equal(await el('dialog-actions').locator('.plan-recipe-action').count(),0);
     assert.equal((await rect(el('dialog-bring'))).width,(await rect(el('jump-to-ingredients'))).width);
     await el('dialog-close').click();
-    await el('plan-next-week').click();
+    await weekView.click();
+    assert.equal(await el('screen-week').getAttribute('data-view'),'week');
+    assert.equal(await el('day-week-actions').isVisible(),false);
+    await el('show-day-view').click();
+    assert.match(await el('day-card').innerText(),/Rosenkohl-Spaghetti/);
+    await nextWeek.click();
     assert.equal(await el('screen-week').getAttribute('data-view'),'week');
     assert.equal(await el('week-overview').locator('.day-select').count(),7);
     assert(await noOverflow());
@@ -115,6 +130,7 @@ try {
     const plan = el('dialog-actions').getByRole('button',{name:'Zum Wochenplan hinzufügen'});
     const edit = el('edit-recipe');
     const print = el('print-recipe');
+    const more = el('recipe-more');
     const [primary,subA,subB,pencil,printer,ingredients,description,steps,nutrition] =
       await Promise.all([
         cooking,bring,plan,edit,print,el('dialog-ingredients-section'),
@@ -127,6 +143,8 @@ try {
     assert(subA.height>=44 && subB.height>=44);
     assert(pencil.width>=44 && pencil.height>=44 && pencil.right+8<=printer.left);
     assert.equal(pencil.top,printer.top);
+    const moreTarget = await rect(more);
+    assert(moreTarget.width>=44 && moreTarget.height>=44 && printer.right+8<=moreTarget.left);
     assert.equal(subA.width,subB.width);
     if (width>=360) {
       assert.equal(subA.top,subB.top);
@@ -138,6 +156,24 @@ try {
     assert(ingredients.bottom<=description.top && description.bottom<=steps.top && steps.bottom<=nutrition.top);
     assert(await noOverflow());
     await capture('rezept');
+    await more.focus();
+    await page.keyboard.press('ArrowDown');
+    const menuItem = el('recipe-action-menu').getByRole('menuitem',{name:'Rezept löschen'});
+    assert.equal(await more.getAttribute('aria-expanded'),'true');
+    assert(await menuItem.evaluate(node=>node===document.activeElement));
+    await page.keyboard.press('Escape');
+    assert.equal(await more.getAttribute('aria-expanded'),'false');
+    assert(await more.evaluate(node=>node===document.activeElement));
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    const confirmation = el('recipe-delete-dialog');
+    assert(await confirmation.isVisible());
+    assert.equal(await el('recipe-delete-question').textContent(),'«'+title+'» endgültig aus dem Haushalt löschen?');
+    assert(await el('recipe-delete-cancel').evaluate(node=>node===document.activeElement));
+    await capture('rezept-loeschen');
+    await page.keyboard.press('Escape');
+    await confirmation.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.activeElement.id==='recipe-more');
     await el('dialog-nutrition').evaluate(node=>node.scrollIntoView({block:'end'}));
     assert(await edit.isVisible());
     const toolbar = page.locator('.dialog-toolbar');
@@ -154,7 +190,7 @@ try {
     assert.equal(new URL(await el('dialog-bring-link').getAttribute('href')).searchParams.get('url'),recipeRows[0].draft.source);
     await cooking.click();
     await el('cooking-exit').waitFor();
-    for (const action of [edit,print,bring,plan,el('dialog-bring-options'),el('dialog-description-section'),el('dialog-nutrition')]) {
+    for (const action of [edit,print,more,bring,plan,el('dialog-bring-options'),el('dialog-description-section'),el('dialog-nutrition')]) {
       assert.equal(await action.isVisible(),false);
     }
     await el('cooking-exit').click();

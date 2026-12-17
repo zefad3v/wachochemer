@@ -70,7 +70,7 @@ Die Importmeldung steht direkt unter dem Importbereich. Fehler sind orange hervo
 
 Nach dem Linkimport öffnet sich die Vorschau. Fehlende Angaben können über «Bearbeiten» ergänzt werden. Kopierte Fotos und ausgewählte Bilddateien werden als begrenztes JPEG zusammen mit dem Haushaltsrezept gespeichert. Die Rezeptrevision umfasst das Foto. Beim Update zuerst die additive Migration für Rezeptfotos in Supabase anwenden.
 
-Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezeptseiten erzeugt. Eigene Rezepte erfassen und bearbeiten die angemeldeten Haushaltsmitglieder gemeinsam. Der Bring! Import verwendet die öffentliche Rezeptseite oder die gespeicherte Originalquelle. Die Kopierfunktion übernimmt die in Wachochemer sichtbaren Zutaten und Mengen. Im Wucheplan beginnt die Einkaufsvorschau bei der angezeigten Woche. Sie bietet Einzelimporte und eine zusammengefasste Liste zum Kopieren. Die Übernahme in die Bring! Einkaufsliste erfolgt in Bring!.
+Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezeptseiten erzeugt. Eigene Rezepte erfassen und bearbeiten die angemeldeten Haushaltsmitglieder gemeinsam. Der Bring! Import verwendet die öffentliche Rezeptseite oder die gespeicherte Originalquelle. Die Kopierfunktion übernimmt die in Wachochemer sichtbaren Zutaten und Mengen. Im Wochenplan beginnt die Einkaufsvorschau bei der angezeigten Woche. Sie bietet Einzelimporte und eine zusammengefasste Liste zum Kopieren. Die Übernahme in die Bring! Einkaufsliste erfolgt in Bring!.
 
 ## Originalrezept, Bildzwischenablage und Chefkoch Mengen
 
@@ -80,11 +80,11 @@ Die Vorschau und das gespeicherte Rezept verlinken die gespeicherte HTTPS Quelle
 
 Bei älteren Kopien können Mengenangaben zusätzlich im Zutatennamen stehen. Die App erkennt die betroffenen Einträge für Salz, Muskatnuss und Salzwasser anhand von Quelle und gespeichertem Format. Die bereinigten Angaben gelten für die Anzeige, den Editor und die Einkaufsberechnung. Sie werden beim regulären Speichern des Rezepts übernommen.
 
-## Wucheplan drucken und Rezepte wählen
+## Wochenplan drucken und Rezepte wählen
 
-«Drucken» öffnet die Druckvorschau für den sichtbaren Zeitraum. Das A4-Blatt zeigt Zmittag und Znacht für alle sieben Tage und lässt freie Mahlzeiten zum Ergänzen leer. «Einkauf» öffnet in beiden Ansichten weiterhin die Bring!-Vorbereitung für denselben Zeitraum. Die Rezeptwahl zeigt eine kompakte Auswahl und öffnet die Suche über «Wechseln». Das Verhalten und die responsive Gestaltung sind in [Gemeinsame UI-Regeln](ui-standards.md) beschrieben.
+«Wochenansicht» und «Nächste Woche planen» stehen in der Tagesansicht direkt unter der Rezeptkarte. «Drucken» öffnet die Druckvorschau für den sichtbaren Zeitraum. Das A4-Blatt zeigt Mittagessen und Abendessen für alle sieben Tage und lässt freie Mahlzeiten zum Ergänzen leer. «Einkauf» öffnet in beiden Ansichten die Bring!-Vorbereitung für denselben Zeitraum. Die Rezeptwahl zeigt eine kompakte Auswahl und öffnet die Suche über «Wechseln». Das Verhalten und die responsive Gestaltung sind in [Gemeinsame UI-Regeln](ui-standards.md) beschrieben.
 
-Das Drucksymbol im Rezeptdetail druckt Zutaten und Zubereitung für die momentan gewählte Portionszahl. Im Menüeditor sind die erweiterte Portionsplanung und die rezeptbezogene Kinderportion über das Zahnrad erreichbar.
+Das Drucksymbol im Rezeptdetail druckt Zutaten und Zubereitung für die momentan gewählte Portionszahl. Haushaltsrezepte lassen sich nach Bestätigung im Drei-Punkte-Menü löschen. Verplante Rezepte sind geschützt. Im Menüeditor sind die erweiterte Portionsplanung und die rezeptbezogene Kinderportion über das Zahnrad erreichbar.
 
 ## Strukturierte Rezeptnährwerte veröffentlichen
 

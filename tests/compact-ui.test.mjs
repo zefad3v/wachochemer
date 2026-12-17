@@ -41,7 +41,8 @@ test('horizontal swipes target the two meal pages; weekdays remain directly sele
  assert.match(js,/const direction=swipeDirection\(dx,dy\);\s*if\(direction\)\{lastSwipeAt=Date\.now\(\);state\.selectedMeal=direction>0\?"dinner":"lunch";renderPlanner\(\)\}/);
  assert.match(html,/id="week-strip"/);
  assert.match(js,/if\(day\)setDay\(Number\(day\.dataset\.day\)\)/);
- assert.match(html,/class="day-navigation">[^]*?id="week-strip"[^]*?class="view-switch"/);
+ assert.match(html,/class="day-navigation">[^]*?id="week-strip"[^]*?id="show-day-view"/);
+ assert.match(html,/class="day-card-shell">[^]*?class="day-week-actions"[^]*?>Wochenansicht<[^]*?>Nächste Woche planen</);
 });
 
 test('PWA title and week heading use their requested names across entry points',()=>{
@@ -51,7 +52,7 @@ test('PWA title and week heading use their requested names across entry points',
  assert.equal(manifest.lang,'de-CH');
  assert.match(html,/<title>Wa chochemer<\/title>/);
  assert.match(html,/name="apple-mobile-web-app-title" content="Wa chochemer"/);
- assert.match(html,/id="week-title">Wucheplan</);
- assert.match(html,/id="mobile-page-title"[^>]*>Wucheplan</);
- assert.match(js,/week:"Wucheplan",archive:"Kochbuch"/);
+ assert.match(html,/id="week-title">Wochenplan</);
+ assert.match(html,/id="mobile-page-title"[^>]*>Wochenplan</);
+ assert.match(js,/week:"Wochenplan",archive:"Kochbuch"/);
 });

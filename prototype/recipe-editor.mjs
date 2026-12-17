@@ -273,14 +273,14 @@ export function recipeEditor({account,household,findRow,householdRows,onSaved}) 
     photoEdited=false;
     preview=null;edit(row?repairImportedDraft(row.draft):blank());el('house-import').hidden=!!row;setMode(row?'manual':'photo');
     el('house-import-url').value='';el('house-ai-text').value='';feedback(status);feedback(importStatus);feedback(photoStatus);pasteTarget.hidden=true;pasteField.replaceChildren();
-    el('house-reload-recipe').hidden=true;el('house-delete').hidden=!row;
+    el('house-reload-recipe').hidden=true;
     el('house-editor-title').textContent=row?'Rezept bearbeiten':'Rezept erfassen';
     setBusy(false);if(!dialog.open)dialog.showModal();
     dialog.focus({preventScroll:true});dialog.scrollTop=0;
   }
   function setBusy(value){
     busy=value;
-    for(const key of ['house-read-link','house-read-ai','house-reload-recipe','house-delete','house-source-image','house-paste-photo','house-choose-photo','house-remove-photo'])el(key).disabled=value;
+    for(const key of ['house-read-link','house-read-ai','house-reload-recipe','house-source-image','house-paste-photo','house-choose-photo','house-remove-photo'])el(key).disabled=value;
     el('house-editor-input').inert=value;
     el('house-read-photo').disabled=value || !pages.length || pages.some(page=>!page.data);
     el('house-save').disabled=value || !preview;
@@ -507,13 +507,5 @@ export function recipeEditor({account,household,findRow,householdRows,onSaved}) 
       setPhoto(result.draft.image);photoEdited=true;dirty=true;feedback(photoStatus,'Rezeptbild in den Entwurf übernommen.');
     }
   },photoStatus);
-  el('house-delete').onclick=()=>{
-    if(busy||!revision||!confirm('Dieses Rezept endgültig aus dem Haushalt löschen?'))return;
-    job(async active=>{
-      feedback(status,'Rezept wird gelöscht …');
-      const result=await account().deleteRecipe(target,id,revision);
-      if(active()){dirty=false;dialog.close();onSaved(null,result?.refreshed!==false);}
-    });
-  };
   return {open};
 }
