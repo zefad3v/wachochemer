@@ -5,12 +5,14 @@ const html=readFileSync(new URL('../prototype/index.html',import.meta.url),'utf8
 const js=readFileSync(new URL('../prototype/app.js',import.meta.url),'utf8');
 const css=readFileSync(new URL('../prototype/styles.css',import.meta.url),'utf8');
 
-test('mobile navigation has two main areas and Bring remains secondary',()=>{
- const bottom=html.split('<nav class="bottom-nav"')[1]?.split('</nav>')[0]||'';
- assert.equal((bottom.match(/data-tab="/g)||[]).length,2);
- assert.match(bottom,/data-tab="week"/);
- assert.match(bottom,/data-tab="archive"/);
- assert.doesNotMatch(bottom,/data-tab="shopping"/);
+test('mobile and desktop navigation have two named icons and Bring remains contextual',()=>{
+ for(const position of ['bottom','desktop']){
+  const nav=html.split('<nav class="'+position+'-nav primary-nav"')[1]?.split('</nav>')[0]||'';
+  assert.equal((nav.match(/data-tab="/g)||[]).length,2);
+  assert.match(nav,/data-tab="week"[^>]*aria-label="Wochenplan"[^>]*title="Wochenplan"[^>]*aria-current="page"/);
+  assert.match(nav,/data-tab="archive"[^>]*aria-label="Kochbuch"[^>]*title="Kochbuch"/);
+  assert.doesNotMatch(nav,/<span|data-tab="shopping"|data-tab="settings"/);
+ }
  for(const id of ['prepare-bring','shopping-back','shopping-items'])assert(html.includes('id="'+id+'"'));
  assert.match(js,/byId\("prepare-bring"\)\.addEventListener/);
 });
@@ -22,11 +24,9 @@ test('day view exposes both lunch and dinner and keeps manual override until day
  assert.match(js,/calendarDay!==localToday\(\).*state\.selectedMeal=null/);
  assert.match(js,/openMealEditor\(weekDays\(\)\[state\.current\]\.date,displayedMeal\(\)\)/);
 });
-test('compact mobile title, restored glass bar and no obsolete image placeholder glyph',()=>{
+test('compact mobile title and no obsolete image placeholder glyph',()=>{
  assert.match(css,/\.topbar \.brand-block\{display:none\}/);
  assert.match(css,/#screen-week \.screen-heading h1\{font-size:28px;line-height:1\.15;text-align:center\}/);
- assert.match(css,/\.bottom-nav\{\s*grid-template-columns:repeat\(2/);
- assert.match(css,/backdrop-filter:blur\(20px\) saturate\(150%\)/);
  assert.doesNotMatch(js,/class="planner-placeholder" aria-hidden="true">✳/);
 });
 test('search results become text suggestions with stable search header',()=>{

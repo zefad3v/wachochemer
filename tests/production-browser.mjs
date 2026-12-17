@@ -30,10 +30,14 @@ await context.route('**/data/recipe-index.json',r=>r.fulfill({json:{schemaVersio
 await context.route('**/data/recipes/test-*.json',r=>r.fulfill({json:fixtures.find(x=>r.request().url().endsWith(x.slug+'.json'))}));
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const navigation=page.getByRole('navigation',{name:'Hauptnavigation'});
+const weekNav=navigation.getByRole('button',{name:'Wochenplan'});
+const archiveNav=navigation.getByRole('button',{name:'Kochbuch'});
+const settings=page.getByRole('button',{name:'Einstellungen',exact:true});
 await page.goto(base+'/?invite=test-marker#callback-marker');
 await page.waitForURL('**/prototype/?invite=test-marker#callback-marker');
 await page.locator('#help-close').click();
-await page.locator('.bottom-nav [data-tab=archive]').click();
+await archiveNav.click();
 await page.waitForFunction(()=>document.querySelectorAll('.archive-card').length===25);
 const geometry=await page.evaluate(()=>{
  const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:r.height}};
@@ -57,7 +61,7 @@ assert.equal(await page.locator('#recipe-search').inputValue(),'');
 assert.equal(await page.locator('#recipe-search').evaluate(input=>input===document.activeElement),true);
 await page.locator('#archive-sort').selectOption('title-desc');
 assert.equal(await page.locator('.archive-caption strong').first().textContent(),'Gericht 24');
-await page.locator('.bottom-nav [data-tab=week]').click();
+await weekNav.click();
 assert.equal(await page.locator('#prepare-bring').isVisible(),true);
 assert.equal(await page.locator('#print-week').isVisible(),true);
 const before=await page.locator('#week-strip').textContent();
@@ -79,15 +83,68 @@ async function swipe(dx,dy=0){await page.locator('#week-strip').evaluate((el,{dx
 await swipe(-80);assert.notEqual(await page.locator('#week-strip').textContent(),before);
 await swipe(80);assert.equal(await page.locator('#week-strip').textContent(),before);
 await swipe(5,90);assert.equal(await page.locator('#week-strip').textContent(),before);
-for(const [width,height] of [[340,740],[393,852],[844,390],[1280,900]]){
+for(const [width,height] of [[340,740],[393,852],[844,390],[768,1024],[1280,900]]){
  await page.setViewportSize({width,height});
  const calendar=await page.locator('.week-navigation').evaluate(el=>{
   const [prev,days,next]=['#week-prev','#week-strip','#week-next'].map(id=>el.querySelector(id).getBoundingClientRect());
-  const dock=document.querySelector('.bottom-nav').getBoundingClientRect();
-  return prev.left>=0&&prev.right<=days.left&&days.right<=next.left&&next.right<=innerWidth&&
-   dock.top>innerHeight*.75&&dock.bottom<=innerHeight;
+  return prev.left>=0&&prev.right<=days.left&&days.right<=next.left&&next.right<=innerWidth;
  });
- assert(calendar,'Calendar arrows or bottom navigation misplaced at '+width+' × '+height);
+ assert(calendar,'Calendar arrows misplaced at '+width+' × '+height);
+ assert.equal(await navigation.count(),1);
+ assert.equal(await navigation.getByRole('button').count(),2);
+ assert.equal(await navigation.innerText(),'');
+ assert.equal(await weekNav.getAttribute('title'),'Wochenplan');
+ assert.equal(await archiveNav.getAttribute('title'),'Kochbuch');
+ assert.equal(await weekNav.getAttribute('aria-current'),'page');
+ assert.equal(await archiveNav.getAttribute('aria-current'),null);
+ assert.equal(await settings.getAttribute('title'),'Einstellungen');
+ const [planner,book]=await Promise.all([weekNav.boundingBox(),archiveNav.boundingBox()]);
+ assert(planner.width>=44&&planner.height>=44&&book.width>=44&&book.height>=44);
+ assert(book.x-planner.x-planner.width>=8);
+ assert.equal(planner.y,book.y);
+ const navStyle=await navigation.evaluate(el=>{
+  const style=getComputedStyle(el);
+  const [selected,resting]=[...el.querySelectorAll('button')].map(button=>getComputedStyle(button));
+  return {
+   desktop:el.closest('header')!==null,position:style.position,background:style.backgroundColor,
+   separate:style.borderTopWidth==='0px'&&style.boxShadow==='none',
+   activeSurface:selected.backgroundColor!==resting.backgroundColor,
+   activeShape:selected.borderRadius!==resting.borderRadius
+  };
+ });
+ assert(navStyle.activeSurface&&navStyle.activeShape&&navStyle.separate);
+ assert.equal(navStyle.background,'rgba(0, 0, 0, 0)');
+ assert.equal(navStyle.desktop,width>=1100);
+ if(width<1100){
+  assert.equal(navStyle.position,'fixed');
+  assert(planner.y>height*.75&&planner.y+planner.height<=height);
+ }
+ await weekNav.focus();
+ await page.keyboard.press('Tab');
+ assert(await archiveNav.evaluate(button=>button===document.activeElement&&button.matches(':focus-visible')&&getComputedStyle(button).outlineStyle==='solid'));
+ await page.keyboard.press('Enter');
+ assert.equal(await archiveNav.getAttribute('aria-current'),'page');
+ assert.equal(await weekNav.getAttribute('aria-current'),null);
+ await settings.click();
+ assert.equal(await settings.getAttribute('aria-current'),'page');
+ assert.equal(await archiveNav.getAttribute('aria-current'),null);
+ await page.locator('#settings-back').click();
+ assert.equal(await archiveNav.getAttribute('aria-current'),'page');
+ assert(await settings.evaluate(button=>button===document.activeElement));
+ await weekNav.click();
+ for(const view of ['day','week']){
+  if(await page.locator('#screen-week').getAttribute('data-view')!==view)await page.locator('button[data-view='+view+']').click();
+  if(width<360)await page.locator('#week-more').click();
+  await page.locator('#prepare-bring').click();
+  assert.equal(await page.locator('#screen-shopping').isVisible(),true);
+  assert.equal(await page.getByRole('link',{name:'Bring! öffnen',exact:true}).isVisible(),true);
+  assert.equal(await navigation.locator('[aria-current]').count(),0);
+  await page.locator('#shopping-back').click();
+  assert.equal(await page.locator('#screen-week').getAttribute('data-view'),view);
+  assert.equal(await weekNav.getAttribute('aria-current'),'page');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),width<360?'week-more':'prepare-bring');
+ }
+ await page.locator('#show-day-view').click();
 }
 await page.setViewportSize({width:393,height:852});
 await page.locator('#day-edit').click();
@@ -119,12 +176,12 @@ const layout=await page.locator('.meal-date-row').evaluate(el=>{
 assert(layout.sameRow);assert(layout.contained);
 
 await page.locator('#meal-editor-close').click();
-await page.locator('.bottom-nav [data-tab=archive]').click();
+await archiveNav.click();
 
 assert.deepEqual(errors,[]);
 console.log('PASS Chromium portrait: floating dock, scroll search, 25 recipes, query, incremental choices, week swipes, compact date and root redirect');
 console.log(JSON.stringify({geometry,layout}));
-await page.locator('.bottom-nav [data-tab=week]').click();
+await weekNav.click();
 await page.locator('#day-edit').click();
 for(const width of [340,390,1280]){
  await page.setViewportSize({width,height:740});
@@ -149,10 +206,10 @@ for(const width of [340,390,1280]){
 console.log('PASS unclipped keyboard focus on meal date and type at 340, 390 and 1280px');
 await page.locator('#meal-editor-close').click();
 await page.setViewportSize({width:1280,height:900});
-const desktopDock=await page.locator('.bottom-nav').evaluate(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,height:innerHeight,text:getComputedStyle(el.querySelector('.bottom-link span')).fontSize}));
-assert(desktopDock.top>desktopDock.height*.75 && desktopDock.bottom<=desktopDock.height);
-assert.equal(desktopDock.text,'14px');
-await page.locator('.bottom-nav [data-tab=archive]').click();
+await archiveNav.click();
+await page.evaluate(()=>window.scrollTo(0,400));
+assert(await navigation.evaluate(el=>el.getBoundingClientRect().top<80));
+await page.evaluate(()=>window.scrollTo(0,0));
 assert.equal(await page.locator('.archive-card').count(),25);
 // Open the real editor handler without a cloud session; this fixture only measures layout.
 await page.evaluate(()=>document.getElementById('new-house-recipe').click());
@@ -217,7 +274,7 @@ await page.emulateMedia({media:'screen'});
 assert.equal(await page.locator('#recipe-print').isVisible(),false);
 console.log('PASS recipe print follows the selected portions');
 await page.locator('#dialog-close').click();
-await page.locator('.bottom-nav [data-tab=week]').click();
+await weekNav.click();
 await page.emulateMedia({media:'print'});
 const pdf=await page.pdf({preferCSSPageSize:true});
 assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g)||[]).length,1);

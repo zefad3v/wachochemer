@@ -27,7 +27,7 @@ const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 const el=id=>page.locator('#'+id);
-const go=tab=>page.locator('.bottom-nav [data-tab='+tab+']').click();
+const go=tab=>page.getByRole('navigation',{name:'Hauptnavigation'}).locator('[data-tab='+tab+']').click();
 const previewImage=el('house-preview-image');
 const rows=new Map(),entries={},writes=[];
 let proposal,lastImport,proposedNutrition;
