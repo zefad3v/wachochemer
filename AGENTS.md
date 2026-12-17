@@ -30,6 +30,16 @@ npm run test:online
 
 Nach einer SDK-Änderung `npm run build:auth` ausführen und Bundle samt Lizenzhinweisen committen. DOM-Tests simulieren Supabase; PGlite prüft PostgreSQL mit Auth-Fixtures. Diese Prüfungen nicht als echte Supabase- oder iPhone-Abnahme ausgeben. Einrichtung und offene Dienstabnahme sind in `supabase/README.md` dokumentiert.
 
+## Auftragsausführung und Releasefreigabe
+
+Die auftragsspezifische Freigabe durch Fabian umfasst standardmässig die vollständige Abarbeitung bis zur Veröffentlichung. Diese Regel gilt für Codex und andere Agenten im Projekt.
+
+- Eindeutig beauftragte Fehlerkorrekturen, Layoutkorrekturen gemäss freigegebenen UI-Standards und Funktionen mit freigegebenem Konzept eigenständig umsetzen, prüfen, per Pull Request integrieren und veröffentlichen. Nach bestandenen relevanten automatisierten Tests und eigener technischer Prüfung ist keine zusätzliche persönliche Merge- oder Releasefreigabe erforderlich. Explizite auftragsspezifische Einschränkungen haben Vorrang.
+- Vor dem Merge aktuellen main, Konflikte, CI, Sicherheits- und Datenkompatibilität sowie die korrekte Release-Reihenfolge prüfen. Erforderliche kompatible Datenbankmigrationen und Dienste vor dem Frontend bereitstellen. Keine Schutzmechanismen oder erforderlichen Prüfungen umgehen. Nach Veröffentlichung Liveversion prüfen und Ergebnis in PR/Issue dokumentieren.
+- Bei offenen fachlichen oder gestalterischen Produktentscheidungen, erheblichen technischen Risiken, nicht bestandenen erforderlichen Prüfungen oder nicht rückwärtskompatiblen bzw. destruktiven Änderungen nur den betroffenen Teil zurückstellen und konkret begründen. Zuerst sichere Alternativen selbstständig prüfen. Unabhängige freigegebene Teile weiterbearbeiten. Keine unnötigen Rückfragen.
+- Offene echte Geräte- oder Dienstabnahmen klar ausweisen; wenn sie für einen sicheren Betrieb notwendige Voraussetzungen sind, den betreffenden Release bis zur Abnahme zurückstellen. Keine erfolgreiche externe Übernahme vortäuschen. Die produktive Bring!-Integration aus #73 bleibt bis zur Konzeptfreigabe und zum erfolgreichen Praxistest zurückgestellt.
+- Issues erst als abgeschlossen markieren, wenn die jeweiligen Abnahmekriterien erfüllt sind; Merge und Liveprüfung allein ersetzen keine noch erforderliche fachliche Abnahme.
+
 ## Betrieb und Änderungen
 
 Die App ist eine produktiv genutzte Alpha. Aktuell gelten docs/production.md, docs/architecture.md und docs/roadmap.md. Datierte UI-Berichte sind historische Nachweise.
