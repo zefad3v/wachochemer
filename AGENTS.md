@@ -15,7 +15,7 @@ Ein Supabase-Projekt darf erst nach eindeutig bestätigter Zuordnung zu Wachoche
 - Jeder Haushaltszugriff braucht eine Mitgliedschaft. Auch RPC-Schreibvorgänge und Restenreservierungen müssen diese Prüfung serverseitig durchsetzen.
 - Einzige Ausnahme für die ausdrücklich gewünschte Einladungsvorschau vor der Anmeldung: Mit einem gültigen, zufälligen Einladungs-UUID dürfen ausschliesslich die Ziel-E-Mail und der Haushaltsname angezeigt werden. Kein Auflisten oder Suchen nach E-Mail/Haushalt, keine weiteren Daten und keine Schreibrechte. Abgelaufene, zurückgezogene oder unbekannte Links geben keine Vorschau. Der Beitritt selbst braucht weiterhin die passende bestätigte Kontoadresse und gegebenenfalls AAL2; weitere Haushaltszugriffe erfordern Mitgliedschaft.
 - Fremde Änderungen dürfen nicht still überschrieben werden. Versionskonflikte müssen den Entwurf erhalten und ein ausdrückliches Neuladen erlauben.
-- Die Bedienoberfläche verwendet Deutsch (Schweiz). Der App-Name «Wa chochemer» und die Überschrift «Wucheplan» bleiben im Dialekt. Technische Schlüssel wie `lunch` gehören nicht in sichtbare Titel.
+- Die Bedienoberfläche verwendet Deutsch (Schweiz). Ausschliesslich der App-Name «Wa chochemer» bleibt im Dialekt. Alle übrigen sichtbaren Beschriftungen, Hilfetexte, zugänglichen Namen und die Druckansicht verwenden Schweizer Hochdeutsch (z. B. «Wochenplan», «Mittagessen», «Abendessen», «Resten», ss statt ß). Bestehende Rezeptinhalte, technische Schlüssel, Pfade und Daten nicht allein wegen dieser Sprachregel ändern. Technische Schlüssel wie `lunch` gehören nicht in sichtbare Titel.
 
 ## Prüfung
 
