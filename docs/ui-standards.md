@@ -1,6 +1,6 @@
 # Gemeinsame UI-Regeln für Wa chochemer
 
-Dieser Stand ergänzt die bestehenden Regeln zur gemeinsamen Abnahme (#69). Die Vorgaben für spätere Oberflächenänderungen gelten nach Freigabe. App-Name und «Wucheplan» bleiben im Dialekt, alle übrigen Beschriftungen folgen der Schweizer Schreibweise. Die [Projektregeln](../AGENTS.md) gelten auch für die Bedienoberfläche.
+Dieser Stand ergänzt die bestehenden Regeln zur gemeinsamen Abnahme (#69). Die Vorgaben für spätere Oberflächenänderungen gelten nach Freigabe. Ausschliesslich der App-Name «Wa chochemer» bleibt im Dialekt. Alle übrigen Beschriftungen, Hilfetexte, zugänglichen Namen und Druckansichten verwenden Schweizer Hochdeutsch (z. B. «Wochenplan», «Mittagessen», «Abendessen», «Resten», ss statt ß). Rezeptinhalte und technische Identifikatoren bleiben unverändert. Die [Projektregeln](../AGENTS.md) gelten auch für die Bedienoberfläche.
 
 ## Masse und Rollen
 
@@ -16,7 +16,7 @@ Dieser Stand ergänzt die bestehenden Regeln zur gemeinsamen Abnahme (#69). Die 
 | Karten und Listen | 16 px Kartenradius, 12–16 px Abstand zwischen Karten. Rezeptbilder und Platzhalter erhalten denselben Rahmen. Rezeptwahl als vollständig bedienbare Zeile ab 72 px Höhe mit Titel über höchstens zwei sichtbare Zeilen, bekannter Dauer und Häkchen bei Auswahl. | `.archive-card`, `.meal-recipe-options`, `.recipe-choice-label` |
 | Header | Seiten- oder Dialogtitel links, kontextbezogene Aktionen in derselben Kopfzone. Wechselnde Wochenaktionen behalten ihren Ort. Unter 360 px bündelt «Wochenaktionen» Einkauf und Drucken. | `.screen-heading`, `.editor-head`, `#week-actions` |
 | Hauptnavigation | Aktiver Eintrag mit Text und sichtbarer Markierung, berücksichtigte Safe Areas und genügend Abstand zum letzten bedienbaren Inhalt. Der bestehende Stand verwendet die untere Leiste. Form, Position und Beschriftungen werden separat in #72 abgestimmt. | `.bottom-nav`, `.bottom-link` und `aria-current` als Soll für den aktiven Eintrag |
-| Druck | Weisser Hintergrund, lesbare Schrift, Datum und Platz für handschriftliche Ergänzungen. Wochenplan mit sieben Tagen und Zmittag/Znacht auf A4 Hochformat. | Druckregeln zu `#weekly-print` |
+| Druck | Weisser Hintergrund, lesbare Schrift, Datum und Platz für handschriftliche Ergänzungen. Wochenplan mit sieben Tagen und Mittagessen/Abendessen auf A4 Hochformat. | Druckregeln zu `#weekly-print` |
 
 ## Fokus und Rückmeldungen
 
@@ -28,13 +28,13 @@ Dialoge fokussieren beim Öffnen Titel oder erstes sinnvolles Element und geben 
 
 - Die Inhaltsbreite der Hauptansichten bleibt bei höchstens 1540 px. Karten, Bereichsüberschriften und Aktionen verwenden dieselbe Inhaltsbreite. Horizontale Safe Areas beidseitig berücksichtigen. Zwischen zwei gleichrangigen Aktionen zwei gleich breite Spalten vorsehen, sobald beide Beschriftungen passen.
 - Dialoge verwenden ihre Aufgabe als Breitenmass. Kompakte Eingaben bis 480 px, Rezeptansicht bis 720 px Textbreite, komplexer Rezepteditor bis 900 px. Auf schmalen Fenstern Einspaltenlayout mit Seitenrand. Zwei Editor-Spalten ab 760 px, sofern beide Felder genügend Platz haben. Bei 200 % Zoom dieselben Regeln für Umbruch und Zugriff anwenden.
-- Das Wucheplan-Layout folgt der verfügbaren Breite und der expliziten Tages-/Wochenwahl. Eine Bildschirmtastatur oder Querformat allein ändert diese Wahl nicht. Kopf- und Fussaktionen sollen auch bei geringer Höhe erreichbar sein. Wochenpfeile stehen bei der Tagesleiste oder um den Datumsbereich der Wochenansicht. Die Wischgeste ergänzt die sichtbaren Aktionen.
+- Das Wochenplan-Layout folgt der verfügbaren Breite und der expliziten Tages-/Wochenwahl. Eine Bildschirmtastatur oder Querformat allein ändert diese Wahl nicht. Kopf- und Fussaktionen sollen auch bei geringer Höhe erreichbar sein. Wochenpfeile stehen bei der Tagesleiste oder um den Datumsbereich der Wochenansicht. Die Wischgeste ergänzt die sichtbaren Aktionen.
 
 ## Bestandsaufnahme und Abweichungen
 
-- `prototype/index.html` liefert gemeinsame Dialogstruktur, Auswahlzeilen, Filter, Wucheplan und Navigation. `prototype/app.js`, `prototype/recipe-editor.mjs` und `prototype/responsive-planner.mjs` setzen Zustände und Interaktion. Gemeinsame Tokens zuerst in `prototype/styles.css` nutzen. Neue Komponenten anhand eines zweiten konkreten Einsatzes verallgemeinern.
+- `prototype/index.html` liefert gemeinsame Dialogstruktur, Auswahlzeilen, Filter, Wochenplan und Navigation. `prototype/app.js`, `prototype/recipe-editor.mjs` und `prototype/responsive-planner.mjs` setzen Zustände und Interaktion. Gemeinsame Tokens zuerst in `prototype/styles.css` nutzen. Neue Komponenten anhand eines zweiten konkreten Einsatzes verallgemeinern.
 - Frühere Regeln für `.week-controls .icon-btn`, `.editor-head button`, `.settings-back` und `.shopping-row` definieren Masse unter 44 px. Spätere Selektoren korrigieren einzelne Stellen. Pro Ansicht die wirksame Grösse messen, bevor alte Regeln entfernt werden. Die CSS-Datei mischt Ausnahmen, feste Abstände und wiederholte Hintergrundfarben. Bei einer späteren Umsetzung wiederholte Werte je Komponente durch gemeinsame Tokens ersetzen.
-- Das Feedback in #68 zu unterschiedlichen Breiten führt zur gemeinsamen Inhaltskante und zu gleich breiten Nebenaktionen. Die Rezeptansicht braucht eine klare Hierarchie für Kochmodus, Bearbeiten/Drucken, Bring! und Wucheplan. Positionen und Löschaktion werden in #71 abgestimmt. Das Navigationsbeispiel aus #68 gehört in die separate Entscheidung #72. Die Importvorschau und ihr Status werden in #70 geprüft. Die Einkaufsansicht wird in #73 konzipiert.
+- Das Feedback in #68 zu unterschiedlichen Breiten führt zur gemeinsamen Inhaltskante und zu gleich breiten Nebenaktionen. Die Rezeptansicht braucht eine klare Hierarchie für Kochmodus, Bearbeiten/Drucken, Bring! und Wochenplan. Positionen und Löschaktion werden in #71 abgestimmt. Das Navigationsbeispiel aus #68 gehört in die separate Entscheidung #72. Die Importvorschau und ihr Status werden in #70 geprüft. Die Einkaufsansicht wird in #73 konzipiert.
 - Die vorhandenen Browseraufnahmen zu #59 zeigen den Bestand bei [390 px](issue-59/nach-390-week.jpg), [844 px](issue-59/nach-844-week.jpg) und [1280 px](issue-59/nach-1280-week.jpg). Der externe Download der Anhänge aus #68 war gesperrt. Die Zuordnung oben stützt sich auf das schriftliche Feedback.
 
 ## Layoutbeispiele zur Abnahme
@@ -70,11 +70,11 @@ Desktop · 1280 × 800, Dialog bis 900 px
 
 1. Bei 340, 390, 844 und 1280 px und bei 200 % Zoom lange Titel, Fehler, leere Zustände und fehlende Bilder prüfen. Aussenkanten stimmen überein, Inhalte bleiben ohne horizontales Seitenscrollen erreichbar.
 2. Im Menüeditor mit Tab durch «Datum» und «Mahlzeit» gehen, im Rezepteditor bis zur Hauptaktion. Der Rahmen bleibt sichtbar. Dialog schliessen und Fokus am Auslöser prüfen.
-3. Im Wucheplan «Wechseln» öffnen und ein Rezept wählen. Lange Titel und fehlende Fotos halten die Zeilenausrichtung stabil. Auswahl ist sichtbar und die Liste klappt ein.
+3. Im Wochenplan «Wechseln» öffnen und ein Rezept wählen. Lange Titel und fehlende Fotos halten die Zeilenausrichtung stabil. Auswahl ist sichtbar und die Liste klappt ein.
 4. In der Tages- und Wochenansicht für dieselbe Woche «Einkauf» und «Drucken» prüfen. In der Druckvorschau erscheinen sieben Tage. Auf dem iPhone zusätzlich Safari und installierte PWA in beiden Orientierungen mit Tastatur, Safe Areas und reduzierter Bewegung prüfen.
 5. Tokens und Regeln im Dokumentations-PR gemeinsam bestätigen, insbesondere Seitenkanten, Aktionshierarchie und Kontraste. #71 folgt der Abnahme, #72 erhält eine eigene Konzeptabnahme.
 
-## Rezeptdetail und Wucheplan zur Abnahme (#71)
+## Rezeptdetail und Wochenplan zur Abnahme (#71)
 
 Das Rezeptdetail folgt der Abschnittsreihenfolge aus der Importvorschau in #75. Auf die Zutaten folgen Beschreibung, Zubereitung und Nährwerte. Der Stift für Haushaltsrezepte steht neben dem Drucksymbol in der beim Scrollen sichtbaren Kopfzeile. «Kochmodus starten» nutzt die Inhaltsbreite. Die Aktionen für Bring! und den Wochenplan teilen die nächste Zeile gleichmässig. Unter 360 px stapeln sie sich. In der Tagesansicht teilen Überschrift, Datumsleiste und Karte dieselben Seitenkanten.
 
