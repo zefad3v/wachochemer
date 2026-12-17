@@ -73,3 +73,15 @@ Desktop · 1280 × 800, Dialog bis 900 px
 3. Im Wucheplan «Wechseln» öffnen und ein Rezept wählen. Lange Titel und fehlende Fotos halten die Zeilenausrichtung stabil. Auswahl ist sichtbar und die Liste klappt ein.
 4. In der Tages- und Wochenansicht für dieselbe Woche «Einkauf» und «Drucken» prüfen. In der Druckvorschau erscheinen sieben Tage. Auf dem iPhone zusätzlich Safari und installierte PWA in beiden Orientierungen mit Tastatur, Safe Areas und reduzierter Bewegung prüfen.
 5. Tokens und Regeln im Dokumentations-PR gemeinsam bestätigen, insbesondere Seitenkanten, Aktionshierarchie und Kontraste. #71 folgt der Abnahme, #72 erhält eine eigene Konzeptabnahme.
+
+## Rezeptdetail und Wucheplan zur Abnahme (#71)
+
+Das Rezeptdetail folgt der Abschnittsreihenfolge aus der Importvorschau in #75. Auf die Zutaten folgen Beschreibung, Zubereitung und Nährwerte. Der Stift für Haushaltsrezepte steht neben dem Drucksymbol in der beim Scrollen sichtbaren Kopfzeile. «Kochmodus starten» nutzt die Inhaltsbreite. Die Aktionen für Bring! und den Wochenplan teilen die nächste Zeile gleichmässig. Unter 360 px stapeln sie sich. In der Tagesansicht teilen Überschrift, Datumsleiste und Karte dieselben Seitenkanten.
+
+Der Chromium-Test `tests/issue71-browser.mjs` prüft die Aktionseinteilung, den Wechsel der Planansicht und die Rezeptaktionen bei 340 × 800, 390 × 844, 844 × 390, 768 × 1024 und 1280 × 800. Er verwendet ein synthetisches Haushaltsrezept und simuliert den Kontodienst. Mit installiertem Playwright und Chromium erzeugt der Lauf bei gesetztem `SCREENSHOTS` Aufnahmen für die vier Geräteformate.
+
+```sh
+PLAYWRIGHT_MODULE=/pfad/zu/playwright/index.mjs CHROMIUM_PATH=/pfad/zu/chromium SCREENSHOTS=./screenshots node tests/issue71-browser.mjs
+```
+
+Löschaktion, genaue Position von «Woche» und «Nächste Woche planen» gemäss Originalbild sowie Hauptnavigation bleiben Gegenstand der jeweiligen Abnahme. Die fünf GitHub-Anhänge aus #68 waren im Cloud-Lauf wegen HTTP 403 beim Bilddownload nicht auswertbar. Die Geräteabnahme unter iOS ist offen.

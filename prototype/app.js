@@ -379,7 +379,6 @@ function setCookingMode(active){
  byId("cooking-exit").hidden=!active;
  byId("dialog-close").hidden=active;
  byId("dialog-favourite").hidden=active;
- byId("print-recipe").hidden=active||!state.recipes[state.activeRecipeId];
  byId("dialog-ingredients-section").open=!active;
  focusRecipeStart();
 }
@@ -583,6 +582,10 @@ function openRecipe(item){
  byId("dialog-close").hidden=false;
  byId("dialog-favourite").hidden=false;
  byId("print-recipe").hidden=!recipe;
+ const edit=byId("edit-recipe");
+ const row=recipe?.householdRecipe?state.recipeRows.find(r=>"haushalt-"+r.id===item.id):null;
+ edit.hidden=!row;
+ edit.onclick=row?()=>{closeRecipe();editor.open(row)}:null;
  byId("dialog-ingredients-section").open=true;
  byId("dialog-nutrition").open=false;
  byId("recipe-dialog").classList.remove("is-cooking");
@@ -595,7 +598,9 @@ function openRecipe(item){
  else image.removeAttribute("src");
  byId("dialog-category").textContent=recipe?(recipe.householdRecipe?"EIGENES REZEPT":(item.imageGenerated?"MITGELIEFERT · KI-BILD":"MITGELIEFERT")):"REZEPT NICHT VERFÜGBAR";
  byId("dialog-title").textContent=recipe?.title||item.title;
- byId("dialog-description").textContent=recipe?.description||item.description;
+ const description=recipe?.description||item.description||"";
+ byId("dialog-description").textContent=description;
+ byId("dialog-description-section").hidden=!description.trim();
  setRecipeSourceLink(byId("dialog-source"),recipe?.source);
  byId("dialog-meta").innerHTML='<span>◷ '+(recipe?(recipe.totalMinutes??((recipe.prepMinutes||0)+(recipe.cookMinutes||0))):item.minutes)+' Min.</span>'+ (recipe?.activeMinutes!=null?'<span>'+recipe.activeMinutes+' Min. aktiv</span>':'')+'<span>♙ '+(recipe?.baseServings||3)+' Portionen</span>';
  byId("dialog-favourite").textContent=state.favorites.has(item.id)?"♥":"♡";
@@ -616,11 +621,6 @@ function openRecipe(item){
    bringOptions.hidden=!bringOptions.hidden;
    bringButton.setAttribute("aria-expanded",String(!bringOptions.hidden));
   };
-  if(recipe.householdRecipe){
-   const row=state.recipeRows.find(r=>'haushalt-'+r.id===item.id);
-   const edit=document.createElement('button');edit.type='button';edit.className='plan-recipe-action';edit.textContent='Rezept bearbeiten';
-   edit.onclick=()=>{closeRecipe();editor.open(row)};actions.append(edit);
-  }
   byId("jump-to-ingredients").addEventListener("click",()=>setCookingMode(true));
   const planBtn=document.createElement("button");
   planBtn.type="button";

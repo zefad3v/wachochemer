@@ -312,7 +312,7 @@ html{overscroll-behavior-y:none}
 #screen-week .day-navigation .week-strip{width:100%;margin:0 auto}
 #screen-week .day-navigation .view-switch{position:relative;inset:auto;align-self:center;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-height:36px}
 .day-navigation .view-switch:before{display:none}
-#screen-week .day-navigation .view-switch button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:6px 14px;border:0;background:none;box-shadow:none;color:#bfcbba;font-size:12px;line-height:20px}
+#screen-week .day-navigation .view-switch button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:6px 14px;border:0;background:none;box-shadow:none;color:#bfcbba;font-size:12px;line-height:20px}
 #screen-week[data-view=day] .day-navigation button[data-view=day],#screen-week[data-view=week] .day-navigation button[data-view=week]{display:none}
 .view-switch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.2}
 /* The dock samples the page/selected photograph; highlights remain on its
@@ -393,7 +393,7 @@ html{overscroll-behavior-y:none}
 #day-edit{position:absolute;right:12px;top:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid #dce6ca;background:#243d30;color:#fff;font-size:24px}
 .portion-stepper{display:flex;gap:8px;align-items:center}.portion-stepper button,.cooking-controls button{min-width:44px;min-height:44px}
 #meal-simple-portions{display:grid;gap:12px}#meal-extra-enabled{width:24px;min-height:24px}#meal-simple-portions[hidden]{display:none}
-.is-cooking #dialog-description,.is-cooking #dialog-actions,.is-cooking #dialog-category{display:none}
+.is-cooking #dialog-description-section,.is-cooking #dialog-category,.is-cooking .recipe-toolbar-actions{display:none}
 .is-cooking .detail-ingredients{font-size:18px}.detail-ingredients label{min-height:32px;cursor:pointer}
 @media (orientation:landscape) and (max-height:500px) and (max-width:1099px){
  .topbar{height:58px;min-height:58px;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));justify-content:flex-end}
@@ -401,11 +401,9 @@ html{overscroll-behavior-y:none}
  .bottom-link{height:40px}.bottom-link svg{width:18px;height:18px}
  .screen{padding:0 max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
  .screen-heading{min-height:44px;padding:0;display:flex}.screen-heading .eyebrow{display:none}.screen-heading h1{font-size:23px}
- #screen-week .day-navigation{flex-direction:row;align-items:center;gap:10px}#plan-status:empty{display:none}
- #screen-week .day-navigation .week-strip{flex:1;min-width:0;margin:0}#screen-week .day-navigation .view-switch{flex:none}
+ #plan-status:empty{display:none}
  #screen-week .day-card{min-height:190px;height:190px}.day-card-content{padding:20px 70px 60px 24px}.day-card-title{font-size:28px}
  .meal-pages{bottom:6px}.recipe-dialog{width:100%;height:100dvh;max-height:100dvh;border-radius:0}
- .dialog-body{padding:16px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left))}
  .meal-editor{width:min(720px,96vw);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
 }
 .cooking-controls button,.portion-stepper button{min-height:44px;padding:8px 14px;border:1px solid #a8bb9166;border-radius:10px;background:#304b3b;color:#f2f4e8}
@@ -425,15 +423,36 @@ html{overscroll-behavior-y:none}
 
 /* V20: one scroll surface, in-flow controls and shared cooking content. */
 .recipe-dialog:focus{outline:none}
-.dialog-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
-.dialog-toolbar .back-btn,.dialog-toolbar .fav-btn{position:relative;inset:auto;flex:none}
+.dialog-toolbar,.dialog-body{
+ width:100%;max-width:720px;margin-inline:auto;
+ padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right));
+}
+.dialog-toolbar{position:sticky;top:0;z-index:3;background:#172119;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:calc(12px + env(safe-area-inset-top)) 12px}
+.dialog-toolbar .back-btn,.dialog-toolbar .fav-btn{position:relative;inset:auto;flex:none;width:44px;height:44px}
 .dialog-toolbar [hidden]{display:none}
 #cooking-exit{min-height:44px;padding:10px 14px;border:1px solid var(--stroke);border-radius:12px;background:#304130;color:var(--cream);font:inherit}
 .dialog-hero img{display:block;width:auto;max-width:100%;height:auto;max-height:min(48dvh,420px);margin-inline:auto;object-fit:contain}
 .dialog-hero[hidden],.is-cooking .dialog-hero{display:none}
-.dialog-body{margin:0 auto;padding:12px max(23px,env(safe-area-inset-right)) 24px max(23px,env(safe-area-inset-left))}
-.dialog-body h2{overflow-wrap:anywhere;line-height:1.12}
-.is-cooking .dialog-body h2{font-size:clamp(24px,5vw,34px)}
+.dialog-body{margin-block:0;padding-block:12px 24px}
+#dialog-meta{margin-block:12px}
+#dialog-actions{display:grid;gap:12px;align-items:stretch;margin-bottom:12px}
+#dialog-actions:has(.plan-recipe-action){grid-template-columns:repeat(2,minmax(0,1fr))}
+.is-cooking #dialog-actions{display:none}
+#dialog-actions .main-action{grid-column:1/-1}
+#dialog-actions :is(.bring-action,.plan-recipe-action){
+ min-width:0;padding:8px;background:#304130;color:#edf4e7;
+ border-radius:12px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;
+}
+#dialog-actions .bring-action svg{flex:none}
+#dialog-actions .notice{margin:0}
+.dialog-body .detail-section{margin:24px 0 0;padding-top:16px}
+.dialog-body .detail-section h3{margin-bottom:8px}
+#dialog-description{overflow-wrap:anywhere;white-space:pre-line}
+@media(max-width:359px){
+ #dialog-actions:has(.plan-recipe-action){grid-template-columns:minmax(0,1fr)}
+}
+.dialog-body h2{font-size:28px;overflow-wrap:anywhere;line-height:1.12}
+.dialog-scroll{scroll-padding-top:calc(80px + env(safe-area-inset-top))}
 .is-cooking #dialog-meta{display:none}
 .portion-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .portion-picker button{min-width:44px;min-height:44px;border:1px solid var(--stroke);border-radius:10px;background:#304130;color:var(--cream);font:inherit}
@@ -687,6 +706,11 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 .week-navigation{
  display:flex;align-items:center;gap:6px;width:100%;max-width:800px;min-width:0;margin-inline:auto;
 }
+/* The day heading, date strip and card use the same content edges. */
+#screen-week[data-view=day] :is(.screen-heading,.day-navigation,.planner-layout){
+ width:100%;max-width:540px;margin-inline:auto;
+}
+#screen-week .screen-heading{padding-inline:0}
 .week-navigation .round-action{flex:0 0 auto}
 #screen-week .day-navigation .week-strip{flex:1;min-width:0}
 #screen-week[data-view=day] #week-range{
