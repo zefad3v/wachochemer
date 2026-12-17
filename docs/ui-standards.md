@@ -84,7 +84,11 @@ Der Chromium-Test `tests/issue71-browser.mjs` prüft die Aktionseinteilung, den 
 PLAYWRIGHT_MODULE=/pfad/zu/playwright/index.mjs CHROMIUM_PATH=/pfad/zu/chromium SCREENSHOTS=./screenshots node tests/issue71-browser.mjs
 ```
 
-Löschaktion, genaue Position von «Woche» und «Nächste Woche planen» gemäss Originalbild sowie Hauptnavigation bleiben Gegenstand der jeweiligen Abnahme. Die fünf GitHub-Anhänge aus #68 waren im Cloud-Lauf wegen HTTP 403 beim Bilddownload nicht auswertbar. Die Geräteabnahme unter iOS ist offen.
+Unter der Rezeptkarte in der Tagesansicht stehen «Wochenansicht» und «Nächste Woche planen» mit den gleichen Inhaltskanten, gleich breit und mit 8 px Abstand. Beide Aktionen sind mindestens 44 px hoch. Beschriftungen dürfen umbrechen. Bei sehr schmaler Breite stehen die Aktionen untereinander. In der Wochenansicht steht «Zur Tagesansicht» oberhalb der Wochenübersicht. Einkauf und Druck bleiben im Kontext der angezeigten Woche erreichbar.
+
+Bei Haushaltsrezepten öffnet der Drei-Punkte-Button neben Bearbeiten und Drucken «Weitere Rezeptaktionen». «Rezept löschen» ist als destruktive Aktion markiert. Der Dialog nennt den Rezepttitel und fokussiert zunächst «Abbrechen». Nach Abbruch kehrt der Fokus zum Drei-Punkte-Button zurück. Der Server prüft Haushaltszugehörigkeit, Rezeptversion und die Verwendung im Plan. Verplante Rezepte bleiben erhalten und die App zeigt den Grund an.
+
+Die Geräteabnahme unter iOS ist offen.
 
 ## Referenzbilder und unabhängige UI-Prüfung
 

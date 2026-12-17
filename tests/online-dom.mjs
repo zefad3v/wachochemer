@@ -85,6 +85,16 @@ const client={
       recipeRows=[{id:args.recipe_id,revision:args.expected+1,draft:structuredClone(args.draft)}];
       return ok(args.expected+1);
     }
+    if(name==='delete_household_recipe'){
+      assert.equal(args.target,'household-1');
+      const row=recipeRows.find(recipe=>recipe.id===args.recipe_id);
+      if(row?.revision!==args.expected)return {data:null,error:{code:'40001',message:'conflict'}};
+      if(data.meals.some(({entry})=>entry.recipeId==='haushalt-'+args.recipe_id)){
+        return {data:null,error:{code:'55006',message:'Rezept ist im Wochenplan eingetragen. Bitte zuerst diese Einträge entfernen.'}};
+      }
+      recipeRows=recipeRows.filter(recipe=>recipe.id!==args.recipe_id);
+      return ok(null);
+    }
     if(name==='household_people')return ok([{user_id:'account-1',email:'one@example.test'}]);
     if(name==='save_household_meal'){
       if(pendingMeal)return new Promise(resolve=>{pendingMeal.resolve=resolve});
@@ -230,6 +240,54 @@ await click('new-house-recipe');w.document.querySelector('[data-import-mode=text
 assert.equal(importMode,'ai');assert.equal(recipeRows.length,1);
 assert.deepEqual([...form.querySelectorAll('#house-ingredients .name')].map(e=>e.value),['Milch','Salz','Pfeffer','Chili']);
 await click('house-editor-close');w.document.querySelector('[data-tab=week]').click();
+{
+  w.document.querySelector('[data-tab=archive]').click();
+  const recipeId=recipeRows[0].id;
+  const recipeCard=()=>el('recipe-grid').querySelector('[data-recipe="haushalt-'+recipeId+'"]');
+  const openDelete=async()=>{await click('recipe-more');await click('recipe-delete')};
+  const deleteCalls=()=>calls.filter(([name])=>name==='delete_household_recipe');
+  recipeCard().click();await openDelete();
+  assert.match(el('recipe-delete-question').textContent,/«Zweite Person»/);
+  assert.equal(w.document.activeElement,el('recipe-delete-cancel'));
+  assert.equal(deleteCalls().length,0);
+  await click('recipe-delete-cancel');
+  assert.equal(w.document.activeElement,el('recipe-more'));
+  assert.equal(deleteCalls().length,0);
+
+  await openDelete();
+  recipeRows[0].revision++;recipeRows[0].draft.title='Neue Rezeptversion';
+  await click('recipe-delete-confirm');
+  assert.equal(deleteCalls().at(-1)[1].expected,recipeRows[0].revision-1);
+  assert.equal(recipeRows.length,1);
+  assert.match(el('recipe-delete-status').textContent,/inzwischen geändert/);
+  assert.equal(el('recipe-delete-confirm').hidden,true);
+  await click('recipe-delete-reload');
+  assert.equal(el('dialog-title').textContent,'Neue Rezeptversion');
+
+  await openDelete();
+  data.meals=[{day:'2026-12-17',slot:'dinner',revision:'1',entry:{type:'recipe',recipeId:'haushalt-'+recipeId,cookedServings:3,consumedServings:2}}];
+  const planBefore=JSON.stringify(data.meals);
+  await click('recipe-delete-confirm');
+  assert.match(el('recipe-delete-status').textContent,/im Wochenplan eingetragen/);
+  assert.equal(recipeRows.length,1);
+  assert.equal(JSON.stringify(data.meals),planBefore);
+  assert.equal(el('recipe-delete-dialog').open,true);
+  await click('recipe-delete-cancel');
+
+  data.meals=[];
+  await openDelete();
+  await click('recipe-delete-confirm');
+  assert.equal(el('recipe-delete-dialog').open,false);
+  assert.equal(el('recipe-dialog').open,false);
+  assert.equal(recipeRows.length,0);
+  assert.equal(recipeCard(),null);
+  assert.equal(el('archive-status').textContent,'Rezept gelöscht.');
+  assert.equal(w.document.activeElement,el('recipe-search'));
+  el('recipe-grid').querySelector('[data-recipe]').click();
+  assert.equal(el('recipe-more-actions').hidden,true);
+  await click('dialog-close');
+  w.document.querySelector('[data-tab=week]').click();
+}
 const taskButton=el('account-settings').querySelector('.account-navigation button');
 taskButton.click();
 assert.equal(el('account-settings').querySelector('.account-task').hidden,false);
@@ -242,7 +300,7 @@ assert.equal(el('account-settings').querySelector('.account-task').hidden,true);
 const beforeShortcut=JSON.stringify(data);
 await click('week-prev');await click('week-prev');
 w.document.querySelector('button[data-view=day]').click();
-assert.equal(el('plan-next-week').hidden,false);
+assert.equal(el('day-week-actions').hidden,false);
 const card=el('day-card');
 function gesture(dx){
  for(const [type,touches,changedTouches] of [
@@ -258,7 +316,7 @@ assert.equal(el('meal-editor').open,true);
 await click('meal-editor-close');
 assert.equal(scrolls.at(-1).top,0);
 await click('plan-next-week');
-assert.equal(el('plan-next-week').hidden,true);
+assert.equal(el('day-week-actions').hidden,true);
 const targetRange=el('week-range').textContent;
 const nextThursday=new Date();
 nextThursday.setDate(nextThursday.getDate()+((4-nextThursday.getDay()+7)%7||7));
@@ -268,7 +326,7 @@ assert.equal(el('week-strip').querySelector('[data-day="0"]').getAttribute('aria
 assert.equal(w.document.activeElement,el('week-range'));
 await click('week-next');
 w.document.querySelector('button[data-view=day]').click();
-assert.equal(el('plan-next-week').hidden,false);
+assert.equal(el('day-week-actions').hidden,false);
 await click('plan-next-week');
 assert.equal(el('week-range').textContent,targetRange);
 assert.equal(JSON.stringify(data),beforeShortcut);
@@ -287,7 +345,7 @@ await click('household-reload');assert.equal(el('household-adults').value,'2');
 w.document.querySelector('[data-tab=week]').click();
 await click('choose-lunch');await click('day-edit');
 assert.equal(el('meal-recipe-options').hidden,false);
-assert.equal(el('meal-recipe-options').querySelectorAll('[data-pick-recipe]').length,4);
+assert.equal(el('meal-recipe-options').querySelectorAll('[data-pick-recipe]').length,3);
 assert.equal(el('meal-recipe-options').querySelectorAll('img').length,3);
 fill('meal-recipe-search','Kürbis');await settle();
 w.document.querySelector('[data-pick-recipe]').click();await settle();
@@ -307,6 +365,7 @@ await click('print-week');
 assert.equal(printCalls,1);
 const printRows=el('weekly-print-rows');
 assert.equal(printRows.rows.length,7);
+assert.deepEqual([...el('weekly-print').querySelectorAll('thead th')].map(cell=>cell.textContent),['Tag','Mittagessen','Abendessen']);
 assert.match(printRows.textContent,/Kürbissuppe mit Käsetoast/);
 assert.equal(Array.from(printRows.querySelectorAll('td')).filter(cell=>cell.textContent==='').length,13);
 const printedRange=el('weekly-print-range').textContent;

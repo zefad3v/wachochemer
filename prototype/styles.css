@@ -116,7 +116,6 @@ html,body{max-width:100%;background:#263d30}button,input,select{font-size:16px}b
 .brand-block .eyebrow,.desktop-nav{display:none}.brand{font-size:26px}.header-settings{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:14px;background:transparent;color:var(--cream)}.header-settings.active{background:#344a35}.header-settings svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
 .screen{width:100%;max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .screen-heading{display:grid;justify-items:center;gap:14px;padding:18px 0 12px}.screen-heading>div:first-child{justify-self:start}.screen-heading .eyebrow{display:none}.screen-heading h1{font-size:34px;margin:0}.section-title{padding-top:18px}.section-title h1{font-size:34px}
-.view-switch{display:flex;width:max-content;margin:0 auto 12px;padding:3px;background:#26382b;border:1px solid var(--stroke);border-radius:99px}.view-switch button{border:0;background:transparent;color:var(--cream);border-radius:99px;min-height:36px;padding:5px 22px;font-size:14px}.view-switch button[aria-pressed=true]{background:var(--lime);color:#192b1e}
 .week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 14px}.week-strip button{min-width:0;min-height:60px;border:1px solid transparent;border-radius:12px;background:#233328;color:var(--muted);padding:5px 0;display:grid;justify-items:center;gap:1px;font-size:11px}.week-strip strong{font-size:18px}.week-strip button[aria-pressed=true]{color:var(--cream);border-color:var(--lime);background:#40513a}.plan-dot{width:4px;height:4px;border-radius:50%;background:transparent}.plan-dot[data-planned=true]{background:var(--lime)}
 .planner-layout,.day-detail{display:grid;gap:12px;min-width:0}.day-detail{width:100%;max-width:540px;margin:0 auto;align-content:start}.day-card{position:relative;display:block;width:100%;height:clamp(350px,54svh,620px);padding:0;border:1px solid var(--stroke);border-radius:23px;overflow:hidden;background:#2b4030;color:var(--cream);text-align:left;touch-action:pan-y pinch-zoom;user-select:none}.day-card img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}.planner-placeholder{display:grid;place-items:center;background:linear-gradient(145deg,#40553b,#1b3024);color:#9caf87;font-size:90px;width:100%;height:100%}.day-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,12,.15),transparent 30%,rgba(8,18,12,.95))}.day-card-content{position:absolute;inset:22px;z-index:1;display:flex;flex-direction:column;justify-content:end;gap:12px}.day-card-content>span:first-child{margin-bottom:auto;font-size:13px}.day-card-content strong{font:normal clamp(30px,6vw,42px)/1.08 Georgia,serif;overflow-wrap:anywhere}.day-card-content>span:last-child{font-size:13px}.day-meals{display:grid;gap:4px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
 .week-overview{display:grid;gap:9px;min-width:0}.week-row{display:flex;align-items:center;border:1px solid var(--stroke);border-radius:15px;background:#26382b;min-width:0;overflow:hidden}.week-row.selected{border-color:var(--lime);background:#334631}.day-select{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px;background:transparent;color:var(--cream);border:0;text-align:left}.day-select img,.day-select>.planner-placeholder{width:62px;height:72px;object-fit:cover;border-radius:9px;flex:none;font-size:30px}.row-content{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.row-content strong{font-size:15px}.row-content>span{font-size:12px;color:#ced9c5}.row-edit{width:44px;min-height:44px;flex:none;margin-right:6px;border:0;border-radius:12px;background:#40573a;color:var(--cream)}
@@ -169,14 +168,6 @@ html,body{max-width:100%;background:#263d30}button,input,select{font-size:16px}b
  }
  #screen-week .screen-heading>div:first-child{justify-self:center}
  #screen-week .screen-heading h1{font-size:28px;line-height:1.15;text-align:center}
- #screen-week .view-switch{
-  position:absolute;right:4px;top:3px;
-  padding:0;margin:0;z-index:6;
-  border:1px solid rgba(219,236,207,.23);background:rgba(36,53,39,.85);
- }
- #screen-week .view-switch button{min-height:34px;padding:5px 12px;font-size:12px}
- #screen-week[data-view=day] .view-switch button[data-view=day],
- #screen-week[data-view=week] .view-switch button[data-view=week]{display:none}
  #screen-week .week-strip{margin:0 0 8px;gap:3px}
  #screen-week .week-strip button{min-height:52px;padding:4px 0;border-radius:11px;font-size:10px}
  #screen-week .week-strip strong{font-size:17px}
@@ -203,7 +194,7 @@ html,body{max-width:100%;background:#263d30}button,input,select{font-size:16px}b
 }
 
 /* V15: luminous controls on a dark, readable canvas; opaque Safari fallback. */
-.bottom-nav,.view-switch,.glass-control{
+.bottom-nav,.glass-control{
  background:linear-gradient(135deg,rgba(224,245,210,.15),rgba(36,60,42,.66));
  border:1px solid rgba(242,255,229,.48);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(195,230,177,.12),0 8px 24px rgba(0,0,0,.28);
@@ -211,7 +202,7 @@ html,body{max-width:100%;background:#263d30}button,input,select{font-size:16px}b
  backdrop-filter:blur(24px) saturate(165%);
 }
 .bottom-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
-.bottom-link.active,.view-switch button[aria-pressed=true],.meal-pages button[aria-pressed=true]{
+.bottom-link.active,.meal-pages button[aria-pressed=true]{
  background:linear-gradient(145deg,rgba(230,255,205,.26),rgba(180,215,160,.12));
  color:var(--cream);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
 }
@@ -229,15 +220,14 @@ html,body{max-width:100%;background:#263d30}button,input,select{font-size:16px}b
 .suggestion-placeholder{background:linear-gradient(145deg,#40553b,#26382c);border:1px solid var(--stroke)}
 .archive-suggestion>span:last-child{min-width:0;overflow-wrap:anywhere}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- .bottom-nav,.view-switch,.glass-control{background:#304334}
+ .bottom-nav,.glass-control{background:#304334}
 }
 @media(max-width:679px){
  .topbar{height:calc(36px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
- #screen-week .view-switch{background:linear-gradient(135deg,rgba(224,245,210,.15),rgba(36,60,42,.66))}
  #screen-week .day-card{height:clamp(310px,calc(100svh - 260px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),620px)}
  #screen-week .day-card-content{bottom:90px}
 }
-@media(prefers-reduced-transparency:reduce){.bottom-nav,.view-switch,.glass-control{background:#304334}}
+@media(prefers-reduced-transparency:reduce){.bottom-nav,.glass-control{background:#304334}}
 
 /* V16: the foreground stays in normal document flow. Only glass ::before
    layers sample the backdrop; no transform/filter on header or its ancestors. */
@@ -246,8 +236,8 @@ body{background:radial-gradient(ellipse at 12% 22%,#52654a66,transparent 52%),ra
 #app:before{content:"";position:fixed;z-index:-1;pointer-events:none;inset:0;background:radial-gradient(ellipse 110px 90px at 25% 100%,#c4d39888,transparent),radial-gradient(ellipse 80px 120px at 80% 95%,#b2946680,transparent),radial-gradient(ellipse 90px 80px at 85% 10%,#a1bd7866,transparent)}
 .mobile-page-title{display:none}
 .topbar,.header-settings,.header-settings svg{filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:none;transition:none}
-.bottom-nav,.view-switch,.glass-control{isolation:isolate;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#f1ffe66e;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -1px 0 #d6e9b82b,0 10px 32px #07150d66}
-.bottom-nav:before,.view-switch:before,.glass-control:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(125deg,#e8f7d838,#8ea47b17 45%,#1d43344a);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);pointer-events:none}
+.bottom-nav,.glass-control{isolation:isolate;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#f1ffe66e;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -1px 0 #d6e9b82b,0 10px 32px #07150d66}
+.bottom-nav:before,.glass-control:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(125deg,#e8f7d838,#8ea47b17 45%,#1d43344a);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);pointer-events:none}
 .bottom-link.active{background:linear-gradient(135deg,#e2eac633,#e2eac60d);box-shadow:inset 0 1px 0 #fff4;color:#f5f5df}
 .bottom-link.active svg{filter:none}
 .day-card{box-shadow:0 12px 34px #07180f4d,inset 0 1px 0 #e0edc633;border-color:#ceddba55}
@@ -266,18 +256,16 @@ body{background:radial-gradient(ellipse at 12% 22%,#52654a66,transparent 52%),ra
  .topbar .header-settings{grid-column:3;grid-row:1;width:44px;height:44px}
  #screen-week .screen-heading{display:none}
  #screen-week .screen-heading>div:first-child{display:none}
- #screen-week .view-switch{position:relative;top:auto;right:auto;margin:2px 0 8px auto;background:transparent;min-height:36px}
- #screen-week .view-switch button{min-height:36px}
  #screen-week .day-card{height:clamp(300px,calc(100svh - 260px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),680px)}
  #screen-week .day-card-content{bottom:78px;inset-inline:20px}
  #screen-archive .section-title,#screen-shopping .section-title>h1,#screen-settings .section-title>h1{display:none}
  .screen{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right));padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  .bottom-nav{bottom:calc(10px + env(safe-area-inset-bottom))}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bottom-nav:before,.view-switch:before,.glass-control:before{background:#304b3b}}
-@media(prefers-reduced-transparency:reduce){.bottom-nav:before,.view-switch:before,.glass-control:before{background:#304b3b;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bottom-nav:before,.glass-control:before{background:#304b3b}}
+@media(prefers-reduced-transparency:reduce){.bottom-nav:before,.glass-control:before{background:#304b3b;backdrop-filter:none;-webkit-backdrop-filter:none}}
 /* Every absolute glass backdrop needs its own containing block. */
-.view-switch,.glass-control{position:relative}
+.glass-control{position:relative}
 /* Intrinsic content height lets large type grow the card instead of clipping. */
 #screen-week .day-card{height:auto;min-height:clamp(350px,54svh,620px)}
 #screen-week .day-card-content{position:relative;inset:auto;min-height:inherit;padding:20px 20px 78px}
@@ -290,7 +278,6 @@ body{background:radial-gradient(ellipse at 12% 22%,#52654a66,transparent 52%),ra
  .screen-heading{display:flex;align-items:center;justify-content:space-between;padding:6px 0 10px}
  .screen-heading h1{font-size:27px}
  #screen-week[data-view=week] .week-strip{display:none}
- .view-switch{margin:0 0 10px auto}
  .screen{padding-bottom:24px}
 }
 
@@ -307,14 +294,13 @@ html{overscroll-behavior-y:none}
 .header-backdrop{position:absolute;inset:0;z-index:0;pointer-events:none;background:none}
 .topbar>.mobile-page-title,.topbar>.brand-block,.topbar>.header-settings{position:relative;z-index:1;filter:none;transform:none;backdrop-filter:none;-webkit-backdrop-filter:none;opacity:1;text-shadow:none;will-change:auto}
 .header-settings svg{width:24px;height:24px;stroke-width:1.5;shape-rendering:geometricPrecision}
-/* A quiet text action belongs to day navigation, not the page header. */
 .day-navigation{display:flex;flex-direction:column;gap:0;margin-bottom:6px}
 #screen-week .day-navigation .week-strip{width:100%;margin:0 auto}
-#screen-week .day-navigation .view-switch{position:relative;inset:auto;align-self:center;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-height:36px}
-.day-navigation .view-switch:before{display:none}
-#screen-week .day-navigation .view-switch button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:6px 14px;border:0;background:none;box-shadow:none;color:#bfcbba;font-size:12px;line-height:20px}
-#screen-week[data-view=day] .day-navigation button[data-view=day],#screen-week[data-view=week] .day-navigation button[data-view=week]{display:none}
-.view-switch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.2}
+.day-week-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}
+.day-week-actions[hidden]{display:none}
+.planner-action{min-height:44px;min-width:0;padding:8px;border:1px solid var(--stroke);border-radius:12px;background:var(--surface);color:var(--cream);overflow-wrap:anywhere}
+#show-day-view{align-self:center;margin-block-start:8px;background:transparent;border-color:transparent}
+@media(max-width:20rem){.day-week-actions{grid-template-columns:minmax(0,1fr)}}
 /* The dock samples the page/selected photograph; highlights remain on its
    background layer. Text and icons have no filter, opacity or transform. */
 .bottom-nav{border:1px solid #edffe94a;box-shadow:0 6px 22px #07130d66,inset 0 1px 0 #ffffff8c;overflow:visible}
@@ -339,7 +325,7 @@ html{overscroll-behavior-y:none}
  .topbar{min-height:calc(44px + env(safe-area-inset-top));gap:0}
  .mobile-page-title{font-size:23px;line-height:28px;padding:8px 0}
  .screen{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
- #screen-week .day-card{min-height:clamp(300px,calc(100svh - 216px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px)}
+ #screen-week .day-card{min-height:clamp(300px,calc(100svh - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px)}
  #screen-week .day-card-content{padding-bottom:64px}
  .meal-pages{bottom:6px;gap:8px}
  .meal-pages button{font-size:13px}
@@ -488,9 +474,6 @@ html{overscroll-behavior-y:none}
 #account-settings{margin-bottom:16px}
 #account-household-list{display:grid;gap:8px;margin-block:12px}
 
-#screen-week .day-navigation .view-switch #plan-next-week{min-width:44px;min-height:44px;padding:0 10px;border-left:1px solid rgba(191,203,186,.2);border-radius:0;color:var(--muted);font-size:12px;font-weight:400}
-
-
 /* The installed portrait shell uses one layout viewport and an in-flow dock.
    Keeping the document stationary avoids offset fixed controls after a modal. */
 @media (display-mode:standalone) and (max-width:679px){
@@ -590,7 +573,6 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 .archive-search-row .search-field{flex:1;min-width:0;margin:0}
 .archive-add{flex:none;width:48px;min-height:48px;padding:0;font-size:30px;line-height:1;border-radius:16px}
 #archive-status:empty{display:none}
-#house-delete{margin-top:24px;color:#f5b8aa;border-color:#a9786f}
 .recipe-editor-status:not(:empty){margin:0;padding:12px;border:1px solid var(--line,#65785f);border-radius:12px}
 .recipe-editor-status[data-error]{border-color:#ffad61;background:#442c1d;color:#ffe1c5}
 
@@ -743,8 +725,20 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
 .portion-options{padding:14px 2px 4px}
 .portion-options fieldset{min-width:0;margin:0;padding:10px;border:1px solid var(--stroke);border-radius:12px}
 .portion-options output:empty{display:none}
-.recipe-toolbar-actions{display:flex;gap:8px;margin-inline-start:auto}
+.recipe-toolbar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
 .dialog-toolbar .back-btn{display:grid;place-items:center}
+#recipe-more-actions{position:relative}
+#recipe-action-menu{
+ position:absolute;z-index:1;inset-block-start:calc(100% + 8px);inset-inline-end:0;
+ width:max-content;max-width:min(100vw - 32px,15rem);padding:4px;border:1px solid var(--stroke);
+ border-radius:12px;background:var(--surface);box-shadow:0 6px 18px #0007;
+}
+#recipe-action-menu button,#recipe-delete-dialog button{min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--stroke);border-radius:10px;background:var(--surface);color:var(--cream);overflow-wrap:anywhere}
+#recipe-action-menu .danger-action,#recipe-delete-dialog .danger-action{background:#4b2824;border-color:#dfa396;color:#ffd7cf}
+#recipe-delete-dialog{overflow-wrap:anywhere}
+#recipe-delete-dialog .help-actions{flex-wrap:wrap;gap:8px}
+#recipe-delete-status:not(:empty){margin-top:12px}
+#recipe-delete-dialog :disabled{opacity:.6}
 
 #weekly-print,#recipe-print{display:none}
 @media print{
