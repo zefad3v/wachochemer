@@ -51,3 +51,7 @@ Die App ist eine produktiv genutzte Alpha. Aktuell gelten docs/production.md, do
 Vor Änderungen relevante Quellen lesen. Referenzen und IDs stabil halten, bestehende Fachlogik wiederverwenden. Tests mit realer Aussagekraft ausführen. Automatisierte Tests und tatsächliche iPhone-Abnahme klar unterscheiden. Die Dokumentation im selben Paket nachführen.
 
 Für neue oder geänderte Oberflächen gelten die [gemeinsamen UI-Regeln](docs/ui-standards.md).
+
+## Pilot für visuelle UI-Prüfung
+
+Bei den freigegebenen grösseren UI-Änderungen #71/#72 den [agentengestützten UI-Prüfpilot](docs/ui-review-workflow.md) ausdrücklich anwenden; #69 dokumentiert das Ergebnis. Subagenten gezielt für Implementierung, unabhängige UI-Prüfung und QA delegieren, sofern die Umgebung dies unterstützt. Höchstens drei gleichzeitig aktive Subagenten, Tiefe zwei und drei Korrekturdurchläufe pro abgegrenztem Paket. Keine unbeschränkte Rekursion oder Änderung der Sollvorgaben zur Fehlerkaschierung. Bei fehlender Delegationsfunktion den dokumentierten Ersatzablauf verwenden. Einfache Änderungen weiterhin mit einem Agenten. Bestehende Release- und Sicherheitsregeln bleiben verbindlich.

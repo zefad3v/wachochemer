@@ -85,3 +85,7 @@ PLAYWRIGHT_MODULE=/pfad/zu/playwright/index.mjs CHROMIUM_PATH=/pfad/zu/chromium 
 ```
 
 Löschaktion, genaue Position von «Woche» und «Nächste Woche planen» gemäss Originalbild sowie Hauptnavigation bleiben Gegenstand der jeweiligen Abnahme. Die fünf GitHub-Anhänge aus #68 waren im Cloud-Lauf wegen HTTP 403 beim Bilddownload nicht auswertbar. Die Geräteabnahme unter iOS ist offen.
+
+## Referenzbilder und unabhängige UI-Prüfung
+
+Für den freigegebenen Pilot nach Umsetzung von #71/#72 visuelle Soll-Referenzen mit synthetischen Testdaten erstellen und gemäss [UI-Prüfworkflow](ui-review-workflow.md) ablegen, prüfen und versionieren. Keine fehlerhaften Altstände als Referenz freigeben. Die visuelle Regression ergänzt messbare Abnahmekriterien und Funktionstests; sie ersetzt keine echte iPhone-Abnahme.
