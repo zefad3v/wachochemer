@@ -35,7 +35,7 @@ Dialoge fokussieren beim Öffnen Titel oder erstes sinnvolles Element und geben 
 - `prototype/index.html` liefert gemeinsame Dialogstruktur, Auswahlzeilen, Filter, Wochenplan und Navigation. `prototype/app.js`, `prototype/recipe-editor.mjs` und `prototype/responsive-planner.mjs` setzen Zustände und Interaktion. Gemeinsame Tokens zuerst in `prototype/styles.css` nutzen. Neue Komponenten anhand eines zweiten konkreten Einsatzes verallgemeinern.
 - Frühere Regeln für `.week-controls .icon-btn`, `.editor-head button`, `.settings-back` und `.shopping-row` definieren Masse unter 44 px. Spätere Selektoren korrigieren einzelne Stellen. Pro Ansicht die wirksame Grösse messen, bevor alte Regeln entfernt werden. Die CSS-Datei mischt Ausnahmen, feste Abstände und wiederholte Hintergrundfarben. Bei einer späteren Umsetzung wiederholte Werte je Komponente durch gemeinsame Tokens ersetzen.
 - Das Feedback in #68 zu unterschiedlichen Breiten führt zur gemeinsamen Inhaltskante und zu gleich breiten Nebenaktionen. Die Rezeptansicht braucht eine klare Hierarchie für Kochmodus, Bearbeiten/Drucken, Bring! und Wochenplan. Positionen und Löschaktion sind in #71 festgelegt. Das Navigationsbeispiel aus #68 floss in die Entscheidung zu #72 ein. Die Importvorschau und ihr Status werden in #70 geprüft. Die Einkaufsansicht wird in #73 konzipiert.
-- Die vorhandenen Browseraufnahmen zu #59 zeigen den Bestand bei [390 px](issue-59/nach-390-week.jpg), [844 px](issue-59/nach-844-week.jpg) und [1280 px](issue-59/nach-1280-week.jpg). Der externe Download der Anhänge aus #68 war gesperrt. Die Zuordnung oben stützt sich auf das schriftliche Feedback.
+- Die vorhandenen Browseraufnahmen zu #59 zeigen den Bestand bei [390 px](issue-59/nach-390-week.jpg), [844 px](issue-59/nach-844-week.jpg) und [1280 px](issue-59/nach-1280-week.jpg). Im Pilot konnten alle fünf Anhänge aus #68 über die GitHub-Verbindung visuell geprüft werden. Für die Platzierung der Wochenaktionen gilt die nachfolgende Entscheidung in #71.
 
 ## Layoutbeispiele zur Abnahme
 
@@ -100,4 +100,4 @@ Fabian hat am 17. Dezember 2026 Variante A mit Kalender und Buch als reine Symbo
 
 ## Referenzbilder und unabhängige UI-Prüfung
 
-Für den freigegebenen Pilot nach Umsetzung von #71/#72 visuelle Soll-Referenzen mit synthetischen Testdaten erstellen und gemäss [UI-Prüfworkflow](ui-review-workflow.md) ablegen, prüfen und versionieren. Keine fehlerhaften Altstände als Referenz freigeben. Die visuelle Regression ergänzt messbare Abnahmekriterien und Funktionstests; sie ersetzt keine echte iPhone-Abnahme.
+Die [Referenzkandidaten zu #71 und #72](ui-reference/README.md) verwenden synthetische Testdaten und sind in #69 zur Abnahme vorgelegt. Der [UI-Prüfworkflow](ui-review-workflow.md) beschreibt ihre Prüfung und Versionierung. Zur Abnahme gehören auch messbare Kriterien, Funktionstests und die Prüfung auf einem echten iPhone.
