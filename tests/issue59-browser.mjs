@@ -61,7 +61,7 @@ try {
     }
     await capture(view);
   }
-  await page.locator('.bottom-nav [data-tab=archive]').click();
+  await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Kochbuch'}).click();
   await page.locator('#new-house-recipe').click();
   let syntheticPage;
   if(before){
@@ -175,7 +175,7 @@ try {
   }
   if(!before && width===390){
     await page.setViewportSize({width:340,height});
-    await page.locator('.bottom-nav [data-tab=week]').click();
+    await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Wochenplan'}).click();
     assert.equal(await page.locator('#print-week').isVisible(),false);
     await page.locator('#week-more').click();
     await page.locator('#print-week').focus();

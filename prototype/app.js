@@ -492,6 +492,7 @@ function openBringWeek(){
  changeShoppingRange(localISO(days[0].date),localISO(days[6].date));
  byId("shopping-status").textContent="";
  showTab("shopping");
+ byId("shopping-back").focus({preventScroll:true});
 }
 function renderShopping(){
  byId("shopping-from").value=state.shopping.from;
@@ -1006,7 +1007,7 @@ function init(){
  const closeActions=()=>more.setAttribute("aria-expanded","false");
  more.onclick=()=>more.setAttribute("aria-expanded",String(more.getAttribute("aria-expanded")!=="true"));
  byId("week-actions").addEventListener("keydown",event=>{
-  if(event.key==="Escape"){closeActions();more.focus();}
+  if(event.key==="Escape"&&more.getAttribute("aria-expanded")==="true"){closeActions();more.focus();}
  });
  document.addEventListener("click",event=>{if(event.target!==more)closeActions();});
  byId("print-week").addEventListener("click",()=>{
@@ -1018,8 +1019,14 @@ function init(){
   if(!renderRecipePrint()&&!state.planBlocked&&state.tab==="week")renderWeekPrint();
  });
  byId("prepare-bring").addEventListener("click",openBringWeek);
- byId("shopping-back").addEventListener("click",()=>showTab("week"));
- byId("settings-back").addEventListener("click",()=>showTab(state.returnTab||"week"));
+ byId("shopping-back").addEventListener("click",()=>{
+  showTab("week");
+  (more.getClientRects().length?more:byId("prepare-bring")).focus({preventScroll:true});
+ });
+ byId("settings-back").addEventListener("click",()=>{
+  showTab(state.returnTab||"week");
+  document.querySelector(".header-settings").focus({preventScroll:true});
+ });
  byId("meal-recipes-more").addEventListener("click",()=>{recipeChoiceLimit+=8;renderMealRecipeOptions()});
  byId("meal-recipe-search").addEventListener("input",renderMealRecipeOptions);
  byId("meal-recipe-clear").addEventListener("click",()=>{

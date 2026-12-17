@@ -20,7 +20,7 @@ Alle Mitglieder eines Haushalts haben dieselben Rechte. Die Datenbank erzwingt M
 
 ## Bedienung dieses Releases
 
-- Die mobile Navigation schwebt über dem Inhalt. Transparenz und Unschärfe haben einen deckenden Fallback bei reduzierter Transparenz oder fehlender Browserunterstützung.
+- Wochenplan und Kochbuch haben je eine eigene Symbolschaltfläche. Auf mobilen Fenstern schweben die beiden Schaltflächen über dem Inhalt, auf Desktop stehen sie im Header. Einstellungen sind über das Zahnrad erreichbar. Die Einkaufsaktion befindet sich beim Wochenplan.
 - Der Wochenplan verwendet ein durchgehendes, abgedunkeltes Rezeptbild als Atmosphäre. Der Header hat zusätzliche Tönung für lesbaren Text.
 - Suche und Plus im Kochbuch werden beim Hochscrollen wieder sichtbar. Während der Eingabe bleibt die Suche zugänglich.
 - Dauer und Sortierung haben angepasste geschlossene Felder und native Auswahlmenüs.

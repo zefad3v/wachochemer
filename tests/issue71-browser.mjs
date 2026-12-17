@@ -104,6 +104,9 @@ try {
     assert(await noOverflow());
     await el('choose-dinner').click();
     assert.match(await el('day-card').innerText(),/Rosenkohl-Spaghetti/);
+    const mealSummary = await rect(el('day-card').locator('.day-card-content > span').last());
+    const mealControls = await rect(el('meal-pages'));
+    assert(mealSummary.bottom<=mealControls.top);
     await capture('wochenplan');
     await el('day-card').click();
     await el('recipe-dialog').waitFor();
@@ -122,7 +125,7 @@ try {
     assert(await noOverflow());
     await capture('wochenansicht');
 
-    await page.locator('.bottom-nav [data-tab=archive]').click();
+    await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Kochbuch'}).click();
     const archiveCard = page.locator('.archive-card').filter({hasText:title});
     await archiveCard.click();
     const cooking = el('jump-to-ingredients');
