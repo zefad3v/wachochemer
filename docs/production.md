@@ -4,7 +4,7 @@ Stand 22. November 2026. Wa chochemer wird mit echten Haushaltsdaten von Fabian 
 
 ## Adresse und Kompatibilität
 
-Der öffentliche Einstieg ist https://zefad3v.github.io/wachochemer/. Er leitet zur bestehenden App unter `/wachochemer/prototype/` weiter und übernimmt Queryparameter und URL-Fragment. Einladungen und Auth-Rücksprünge bleiben dadurch erhalten. Öffentliche Rezeptseiten unter `/rezepte/<slug>/` bleiben erreichbar.
+Der öffentliche Einstieg ist https://zefad3v.github.io/wachochemer/. Er leitet zur bestehenden App unter `/wachochemer/prototype/` weiter und übernimmt Queryparameter und URL-Fragment. Einladungen und Auth-Rücksprünge bleiben dadurch erhalten. Beide Einstiegsseiten unterdrücken den HTTP-Referer bei nachfolgenden Browseranfragen. Der erste Aufruf eines Einladungslinks enthält die Einladungs-ID weiterhin in der Zieladresse. Öffentliche Rezeptseiten unter `/rezepte/<slug>/` bleiben erreichbar.
 
 Der technische App-Pfad, Manifest-ID, Manifest-Scope und die SDK-Speicherschlüssel werden beibehalten. Bestehende PWA-Installationen müssen wegen dieses Releases nicht neu erstellt werden. Der Einstieg ist kein Hostingwechsel und braucht keine neue Datenbank oder kostenpflichtige Umgebung. Der Generator erzeugt den Einstieg bei jedem Lauf erneut.
 

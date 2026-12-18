@@ -11,3 +11,12 @@ test('production entry preserves invitation and recovery callback while retainin
  const manifest=JSON.parse(readFileSync('prototype/manifest.webmanifest','utf8'));
  assert.equal(manifest.id,'./');assert.equal(manifest.scope,'./');
 });
+
+test('root and app suppress referrers before navigation and resource loading', () => {
+ for (const path of ['index.html', 'prototype/index.html']) {
+  const html = readFileSync(path, 'utf8');
+  const firstRequest = html.search(/<(?:link|script|img)\b/i);
+  const headBeforeRequests = html.slice(html.indexOf('<head>'), firstRequest);
+  assert.match(headBeforeRequests, /<meta name="referrer" content="no-referrer">/, path);
+ }
+});
