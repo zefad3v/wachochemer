@@ -55,3 +55,21 @@ Für neue oder geänderte Oberflächen gelten die [gemeinsamen UI-Regeln](docs/u
 ## Pilot für visuelle UI-Prüfung
 
 Bei den freigegebenen grösseren UI-Änderungen #71/#72 den [agentengestützten UI-Prüfpilot](docs/ui-review-workflow.md) ausdrücklich anwenden; #69 dokumentiert das Ergebnis. Subagenten gezielt für Implementierung, unabhängige UI-Prüfung und QA delegieren, sofern die Umgebung dies unterstützt. Höchstens drei gleichzeitig aktive Subagenten, Tiefe zwei und drei Korrekturdurchläufe pro abgegrenztem Paket. Keine unbeschränkte Rekursion oder Änderung der Sollvorgaben zur Fehlerkaschierung. Bei fehlender Delegationsfunktion den dokumentierten Ersatzablauf verwenden. Einfache Änderungen weiterhin mit einem Agenten. Bestehende Release- und Sicherheitsregeln bleiben verbindlich.
+
+## Modellwahl und Nutzungskontingent
+
+Fabian hat die sparsame, rollenbezogene Modellwahl am 18.12.2026 verbindlich freigegeben. ChatGPT- und Codex-Aufträge sollen das gemeinsame Nutzungskontingent schonen. Subagenten übernehmen nicht pauschal das teuerste Modell oder die höchste Reasoning-Stufe des Hauptagenten.
+
+| Rolle / Aufgabe | Bevorzugtes Modell | Reasoning |
+| --- | --- | --- |
+| Hauptagent bei komplexer Architektur und Koordination | GPT 6.2 Astra (gpt-6.2-astra) | High |
+| Implementierung und normale Fehlerkorrekturen | GPT 6.2 Sol (gpt-6.2-sol) | Medium |
+| Unabhängige Sicherheitsprüfung, komplexe Auth-/Datenrisiken | GPT 6.2 Astra (gpt-6.2-astra) | High |
+| Visuelle UI-Prüfung | GPT 6.1 Terra (gpt-6.1-terra) | Medium |
+| Recherche und Quellcode-Erkundung | GPT 6.2 Sol (gpt-6.2-sol) | Low |
+| Einfache Tests, Routineprüfungen und Dokumentation | GPT 6 Luna (gpt-6-luna) | Low |
+
+- GPT 6.3 Astra nur für besonders anspruchsvolle Architektur-, Sicherheits- oder Fehlersuche-Aufgaben, wenn die sparsamere Modellwahl nicht ausreicht. Keine pauschale Max-/Ultra-Stufe. Bei sicherheitskritischen oder schwierigen Befunden gezielt eskalieren und begründen; notwendige Tests und unabhängige Reviews nicht aus Spargründen weglassen.
+- Modell und Reasoning bei Delegation explizit wählen, soweit die jeweilige Umgebung und der Plan diese Auswahl unterstützen. Bei Nichtverfügbarkeit das geeignetste unterstützte sparsame Modell nutzen; wenn nur Vererbung möglich ist, den Auftrag entsprechend eingrenzen und die Einschränkung offen dokumentieren. Keine erfolgreiche Modellumstellung behaupten, wenn die Umgebung sie nicht bestätigt. Diese Tabelle ist eine Projektanweisung, keine technische Änderung der Kontingent-/Laufzeitkonfiguration.
+- Einfache und voneinander abhängige Aufgaben im Hauptagenten bearbeiten. Nur für unabhängige, klar abgegrenzte Aufgaben delegieren, wenn Nutzen den zusätzlichen Tokenverbrauch rechtfertigt. Standard höchstens drei gleichzeitig aktive Subagenten, Tiefe zwei, höchstens drei Korrekturrunden pro Paket; keine unnötige Rekursion, Doppelarbeit oder Vollkontextweitergabe. Bei erreichtem Limit Fortschritt, verbleibende Arbeit und nächste Schritte in GitHub dokumentieren, statt blind neu zu starten.
+- Bei umfangreichen Aufträgen im Ergebnis die tatsächlich verfügbaren/verwendeten Modelle und Reasoning-Stufen angeben, soweit überprüfbar. Abweichungen und unbekannte Laufzeitwerte kenntlich machen. Bestehende Sicherheits-, Qualitäts- und Releasevorgaben gelten unverändert.
