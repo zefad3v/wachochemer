@@ -1,10 +1,6 @@
 # Bring! Anbindung: geprüfte Schnittstellen und Produktentscheid
 
-> Fachlicher Recherche- und Entscheidungsstand. Aktueller Betriebsstand vom 22. November 2026 siehe [Produktiver Alpha-Betrieb](production.md) und [Roadmap](roadmap.md). Die nachfolgenden Angaben und Messwerte beziehen sich auf den damaligen Entwicklungsstand.
-
-> Aktualisierung vom 10.12.2026. Der Zwischenablageimport scheiterte im Praxistest. Die Oberfläche zeigt die Zutatenübersicht und offizielle Einzelrezeptlinks. Die Kopieraktionen und der JSON-Download wurden entfernt.
-
-Stand: 14.11.2026. Quellen: offizielle Bring!-Dokumentation und separat gekennzeichnete inoffizielle Community-Implementierungen.
+Stand 18.12.2026. Den produktiven Funktionsumfang beschreibt der [Alpha-Betrieb](production.md).
 
 ## Verifizierte offizielle Integration
 
@@ -21,14 +17,19 @@ Stand: 14.11.2026. Quellen: offizielle Bring!-Dokumentation und separat gekennze
 * Diese Python-Bibliothek ist ausdrücklich **nicht von Bring! autorisiert oder unterstützt**. Für Login sind Benutzerzugangsdaten nötig, und die interne Schnittstelle kann sich ändern. Das ist keine öffentliche Integrationszusage und kein Grund, Credentials in das statische Frontend aufzunehmen.
 * Ein möglicher künftiger Pilot benötigt eine bewusste Entscheidung zu Nutzungsbedingungen, geschütztem Backend, Auth, Token-Management, Dubletten, Grösseneinheiten, Zugriffsrechten und Backup. Ohne diesen Entscheid keine Implementierung.
 
-## Empfehlung und technische Schritte
+## Freigegebener Wochenablauf
 
-1. **Bring! bleibt die einzige echte Einkaufsliste.** Die Hauptnavigation der mobilen Wachochemer-App enthält standardmässig nur Wucheplan und Chochchischtli. Die bestehende Zutatenaggregation bleibt im Code erhalten, wird aber nicht als zweite Einkaufsliste vermarktet.
-2. **«Für Bring! vorbereiten»** gehört als dezente Aktion zur Wochenübersicht. Bis M6 zeigt diese nur eine zusammengefasste Zutatenvorschau beziehungsweise kopierbare Liste. Kopierte Zeilen sind nicht automatisch in Bring! importiert.
-3. Für jedes geplante Rezept mit öffentlicher Rezept-URL ist ein offizieller Einzelimport möglich, aber Nutzer muss in Bring! prüfen, ob es bereits gespeichert ist und welche Zutaten bei diesem Einkauf noch benötigt werden.
-4. Wenn ein offizieller Gesamtimport unverzichtbar wird: Anfrage an Bring! Labs nach einer dokumentierten Partnerschnittstelle beziehungsweise Klärung eines autorisierten Workflow. Nicht mit Reverse Engineering des Nutzeraccounts beginnen.
-5. Für das spätere M6 einen End-to-End-Test mit zwei Rezepten an einer echten Bring!-Testliste durchführen: nacheinander importieren, Rezept in «Meine Rezepte» prüfen, Zutatenliste, Doppelimporte und Portionskorrekturen verifizieren. Ohne echte Liste keine Behauptung über diese Zustände.
-6. M4 muss zuvor die korrekten Kochmengen inklusive Resten modellieren; nur dann können die Übertragungsmengen stimmen.
+«Einkauf» startet mit der angezeigten Planwoche. Ein anderer Zeitraum lässt sich bei Bedarf einstellen. Die Vorschau skaliert nach Kochportionen und aggregiert alle geplanten Kochvorgänge. Resten erzeugen keine weiteren Zutaten. Zugeordnete Zutaten werden nach ihrer kanonischen ID gruppiert. Kilogramm und Gramm, Liter und Milliliter werden zusammengeführt. Andere Einheiten sowie Pflicht- und optionale Mengen bleiben getrennt. Mengenbereiche, unbemessene Zutaten, Zusatzartikel und Warnungen bleiben sichtbar. Ein manuelles Menü ohne Rezept liefert keine berechenbaren Zutaten. Kombinierte Mahlzeiten als eigener Eintragstyp sind Gegenstand von [#53](https://github.com/zefad3v/wachochemer/pull/53).
+
+Für den primären Wochenablauf werden die Mengen als ein generisches HTML-Rezept «Wachochemer Einkaufsliste» mit JSON-LD und einer Basis- und Zielportion vorbereitet. Die Nutzeraktion weist auf die Weitergabe der Zutaten hin. Bring! öffnet die Artikelauswahl und übernimmt die bestätigten Artikel. In [#81](https://github.com/zefad3v/wachochemer/issues/81) blieben 250 g Reis, 0.75 Stück Limette, 0.5 Stück Limette (optional) und 0.375 Bund Koriander (optional) in Vorschau und Testliste erhalten. Die Limetten erschienen getrennt. Für diesen Test wurde [eine statische synthetische HTML-Fixture](https://zefad3v.github.io/wachochemer/tests/fixtures/bring/synthetic-recipe.html) verwendet.
+
+Der geführte Einzeltransfer bleibt über die öffentlichen Archivrezepte verfügbar, auch direkt aus dem Rezeptdetail. Öffnen und eigene Bestätigung sind zwei Schritte. Bestätigungen gelten in der geöffneten Ansicht für den aktuellen Haushalt, Zeitraum und unveränderten Kochvorgang. Eigene Rezepte benötigen den sicheren temporären Export, damit die gespeicherten Mengen und optionalen Zutaten stimmen. Zusatzartikel lassen sich bei der Einzelübergabe direkt in Bring! ergänzen. Eine eigene gemeinsame Einkaufsliste ist in [#80](https://github.com/zefad3v/wachochemer/issues/80) erfasst.
+
+## Aktivierung des Sammeltransfers
+
+Für die produktive Freischaltung braucht der öffentlich erreichbare Abruf HTTPS, HTML, einen kryptografisch zufälligen signierten Token, maximal 60 Minuten Gültigkeit, automatische physische Löschung und den Nachweis, dass vollständige Tokens in keiner Zugriffs- oder Anwendungsprotokollierung landen. Die serverseitige Erzeugung verlangt ein bestätigtes Konto sowie Haushaltsmitgliedschaft und bei aktiviertem Faktor AAL2. Öffentliche Daten beschränken sich auf Zutaten und generische Rezeptmetadaten. Ein gültiger Link kann während der Laufzeit mehrfach abgerufen werden. `no-store` und `noindex` sind Anweisungen an Abrufende und geben keine Zusage über Speicherung bei Bring!.
+
+Die bestehende Supabase-Standarddomain schreibt `text/html` für GET auf `text/plain` um. Für Wachochemer ist derzeit kein geeigneter bereits zugeordneter HTML-Endpunkt mit redigierter URL-Protokollierung bestätigt. Der Sammeltransfer bleibt deshalb in der Produktion deaktiviert. Für die Abnahme auf dem iPhone fehlen die Wiederholung eines integrierten Exports, Abbruch, Einzeltransfer, Rezeptablage unter «Meine Rezepte» und der abgelaufene Rücklink. Der Entscheid ersetzt die frühere Fallback-Priorisierung aus [Konzept-PR #76](https://github.com/zefad3v/wachochemer/pull/76). [Supabase-Entwicklungshinweise](https://supabase.com/docs/guides/functions/development-tips) · [Freigabe in #73](https://github.com/zefad3v/wachochemer/issues/73#issuecomment-7803928961)
 
 ## Produktregel
 

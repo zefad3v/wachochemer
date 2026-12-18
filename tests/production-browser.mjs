@@ -137,7 +137,8 @@ for(const [width,height] of [[340,740],[393,852],[844,390],[768,1024],[1280,900]
   if(width<360)await page.locator('#week-more').click();
   await page.locator('#prepare-bring').click();
   assert.equal(await page.locator('#screen-shopping').isVisible(),true);
-  assert.equal(await page.getByRole('link',{name:'Bring! öffnen',exact:true}).isVisible(),true);
+  assert.equal(await page.getByRole('heading',{name:'Zutatenübersicht'}).isVisible(),true);
+  assert.equal(await page.locator('#shopping-prepare').isVisible(),false);
   assert.equal(await navigation.locator('[aria-current]').count(),0);
   await page.locator('#shopping-back').click();
   assert.equal(await page.locator('#screen-week').getAttribute('data-view'),view);
@@ -287,7 +288,7 @@ console.log('PASS one-page weekly print in Chromium');
 await page.locator('#prepare-bring').click();
 assert.equal(await page.locator('#screen-shopping').isVisible(),true);
 assert.equal(await page.locator('#shopping-copy, #shopping-manifest').count(),0);
-assert.equal(await page.getByRole('link',{name:'Bring! öffnen',exact:true}).isVisible(),true);
+assert.match(await page.locator('#shopping-items').innerText(),/keine Rezeptzutaten/);
 assert.notEqual(await page.locator('#shopping-from').inputValue(),'');
 assert.notEqual(await page.locator('#shopping-to').inputValue(),'');
 assert.deepEqual(errors,[]);

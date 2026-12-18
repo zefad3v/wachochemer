@@ -190,7 +190,9 @@ try {
     assert.match(await el('recipe-print-portions').innerText(),/4 Portionen/);
     await bring.click();
     assert.equal(await bring.getAttribute('aria-expanded'),'true');
-    assert.equal(new URL(await el('dialog-bring-link').getAttribute('href')).searchParams.get('url'),recipeRows[0].draft.source);
+    assert.equal(await el('dialog-bring-link').getAttribute('href'),null);
+    assert.equal(await el('recipe-bring-prepare').isVisible(),false);
+    assert.match(await el('dialog-bring-notice').innerText(),/kein Bring!-Transfer/);
     await cooking.click();
     await el('cooking-exit').waitFor();
     for (const action of [edit,print,more,bring,plan,el('dialog-bring-options'),el('dialog-description-section'),el('dialog-nutrition')]) {

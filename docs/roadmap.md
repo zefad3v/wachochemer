@@ -6,7 +6,7 @@ Stand 22. November 2026. [Produktiver Alpha-Betrieb](production.md).
 
 - M1 bis M4 mit Rezeptkatalog, Datumsschlüsseln, Portionen und Restenlogik.
 - M5 Zutatenaggregation und manuelle Zusatzartikel.
-- M6 Bring!-Einzelrezeptlinks sowie Kopier- und Exportvorbereitung.
+- M6 Einkaufsvorschau und geführte Einzelübergabe öffentlicher Rezepte an Bring!.
 - M7 installierbare PWA mit erhaltenem technischem Pfad und Ladeanimation.
 - M8 private Haushaltsrezepte, Bearbeiten, Bildlink, Linkimport und KI-Import mit Kontrollvorschau. Mengenbereiche, Bund und optionale Aktivzeit.
 - M9 gemeinsamer Haushalt, Einladungsversand, E-Mail und Passwort, optionaler TOTP, Revisionskonflikte und Einladungsvorschau.
@@ -28,4 +28,4 @@ Nährwerte für kombinierte Mahlzeiten aus PR #53, Nährwertfilter, Wochenübers
 
 ## Offen
 
-Der automatische Bring!-Gesamtimport bleibt technisch unbestätigt. Händleraktionen sind M11 und separate Recherche. Weitere Sprachen, öffentliche Rezeptredaktion in der App und eine eigene Domain sind spätere Entscheidungen. Offline-Schreibbetrieb ist nicht vorgesehen.
+Die produktive Freischaltung des in #81 synthetisch erprobten Bring!-Sammeltransfers braucht einen sicheren HTML-Endpunkt und die Dienstabnahme gemäss #73. Händleraktionen sind M11 und separate Recherche. Weitere Sprachen, öffentliche Rezeptredaktion in der App und eine eigene Domain sind spätere Entscheidungen. Offline-Schreibbetrieb ist nicht vorgesehen.

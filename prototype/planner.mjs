@@ -50,7 +50,15 @@ export function normalizePlan(raw,recipes){
  }
  return {version:1,entries};
 }
-export function ingredientTotals(entries,recipes,from,to,{includeOptional=false}={}){
+export function shoppingIngredient(row){
+ const unit=row.unit==='kg'?'g':row.unit==='l'?'ml':null;
+ return unit?{...row,unit,quantity:row.quantity===null?null:row.quantity*1000,
+  ...(row.quantityMax!=null?{quantityMax:row.quantityMax*1000}:{})}:row;
+}
+export function shoppingIngredientKey(row){
+ return row.ingredientId+'|'+row.unit+(row.optional?'|optional':'');
+}
+export function ingredientTotals(entries,recipes,from,to,{includeOptional=false,forShopping=false}={}){
  const days=new Set(datesBetween(from,to)),out=new Map(),skipped=[];
  for(const [key,entry] of Object.entries(entries)){
   const [date,meal]=key.split('|');
@@ -62,9 +70,10 @@ export function ingredientTotals(entries,recipes,from,to,{includeOptional=false}
   const recipe=recipes[entry.recipeId];
   if(!recipe){skipped.push({date,meal,title:'Unbekanntes Rezept'});continue}
   if(!Number.isFinite(entry.servings)||entry.servings<=0||entry.servings>1000)continue;
-  for(const row of recipe.ingredients){
+  for(const ingredient of recipe.ingredients){
+   const row=forShopping?shoppingIngredient(ingredient):ingredient;
    if(row.optional&&!includeOptional)continue;
-   const id=row.ingredientId+'|'+row.unit;
+   const id=forShopping?shoppingIngredientKey(row):row.ingredientId+'|'+row.unit;
    const quantity=row.quantity===null?null:row.quantity*entry.servings/recipe.baseServings;
    const quantityMax=row.quantityMax!=null?row.quantityMax*entry.servings/recipe.baseServings:quantity;
    if(!out.has(id))out.set(id,{ingredientId:row.ingredientId,unit:row.unit,quantity,...(row.quantityMax!=null?{quantityMax}:{}),optional:!!row.optional});

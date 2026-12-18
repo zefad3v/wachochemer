@@ -1,5 +1,5 @@
 // Pure M4 domain. No DOM, storage or network.
-import {mealKey,parseDay,ingredientTotals as aggregate} from '../../prototype/planner.mjs';
+import {mealKey,parseDay,ingredientTotals as aggregate} from '../../prototype/planner.mjs?v=20261218-shopping73';
 import {mealKeyLabel} from '../../locales/format-de-CH.mjs';
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 export function portion(value,allowZero=false){

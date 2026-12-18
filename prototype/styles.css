@@ -11,31 +11,6 @@
  background:#334834;color:#f2f5e9;min-height:45px;
  padding:8px 12px;font-size:13px;
 }
-.shopping-date-panel{
- margin:0 4px 18px;padding:15px;border:1px solid var(--stroke);
- background:rgba(52,69,52,.42);border-radius:17px;
- display:grid;grid-template-columns:1fr 1fr;gap:12px;
-}
-.shopping-date-panel label,.shopping-add-form>label{
- display:grid;gap:6px;color:#d4dfca;font-size:12px;font-weight:650;
-}
-.shopping-date-panel input,.shopping-add-form input{
- width:100%;min-width:0;min-height:45px;border:1px solid var(--stroke);
- border-radius:10px;padding:8px 10px;background:#2a3b2e;color:#fff;
- font-size:16px;color-scheme:dark;
-}
-.shopping-shortcuts{display:flex;gap:7px;flex-wrap:wrap;grid-column:1/-1}
-.shopping-shortcuts button,.shopping-add-form button{
- border:1px solid var(--stroke);background:rgba(220,234,192,.12);
- color:#f0f5ea;padding:9px 11px;border-radius:10px;min-height:39px;
- font-size:12px;
-}
-#shopping-window-error{grid-column:1/-1;color:#ffd1ba;font-size:12px}
-.shopping-add-form{margin:0 4px 11px;display:grid;gap:8px}
-.shopping-add-form>div{display:flex;gap:8px}
-.shopping-add-form button{white-space:nowrap}
-.shopping-disclaimer,.empty-message{font-size:12px;color:#bbcdb9;margin:9px 4px 17px}
-.remove-extra{background:transparent;border:0;color:#e0e7d9;font-size:19px;padding:8px}
 .meal-editor{
  width:min(95vw,480px);max-width:none;max-height:calc(100dvh - 30px);
  border:1px solid rgba(230,242,211,.38);border-radius:22px;
@@ -107,8 +82,6 @@
  padding:8px;font-size:16px;color-scheme:dark;
 }
 .meal-editor #meal-editor-title:focus{outline:none}
-.shopping-transfer{margin:15px 4px;display:grid;gap:9px}
-#shopping-status{font-size:12px;color:#cfdec6;line-height:1.45}
 
 /* Shared responsive shell. Width, never keyboard height, chooses the default view. */
 html,body{max-width:100%;background:#263d30}button,input,select{font-size:16px}button{touch-action:manipulation}[hidden]{display:none!important}
@@ -246,7 +219,7 @@ body{background:radial-gradient(ellipse at 12% 22%,#52654a66,transparent 52%),ra
  #screen-week .screen-heading>div:first-child{display:none}
  #screen-week .day-card{height:clamp(300px,calc(100svh - 260px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),680px)}
  #screen-week .day-card-content{bottom:78px;inset-inline:20px}
- #screen-archive .section-title,#screen-shopping .section-title>h1,#screen-settings .section-title>h1{display:none}
+ #screen-archive .section-title,#screen-settings .section-title>h1{display:none}
  .screen{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right));padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass-control:before{background:#304b3b}}
@@ -734,7 +707,71 @@ input[type="checkbox"][role="switch"]:disabled { opacity:.5; cursor:default }
  #weekly-print small{display:block;font-size:10pt;font-weight:normal}
 }
 
-#shopping-status:empty{display:none}
+.shopping-heading {justify-items:start;padding-inline:0}
+.shopping-heading .settings-back {min-height:44px;margin:0}
+.shopping-layout,.shopping-actions {display:grid;gap:16px;align-content:start;min-width:0}
+.shopping-card {
+ min-width:0;padding:16px;border:1px solid var(--stroke);border-radius:16px;
+ background:var(--surface);overflow-wrap:anywhere;
+}
+.shopping-card h2 {font:normal 23px/1.2 Georgia,serif}
+.shopping-card h3 {font:normal 20px/1.2 Georgia,serif}
+.shopping-card :is(ul,ol) {margin:0;padding-inline-start:20px}
+.shopping-card summary {min-height:44px;padding:10px 0;font-weight:650;cursor:pointer}
+.shopping-card :is(p,li) {margin:0}
+.shopping-period {margin-bottom:24px;padding-block:0}
+.shopping-period[open] {padding-bottom:16px}
+.shopping-period summary span {padding-inline-start:8px;color:var(--muted);font-weight:400}
+.shopping-date-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px}
+.shopping-date-panel label,.shopping-add-form label {display:grid;gap:4px;min-width:0;font-size:14px}
+.shopping-date-panel input,.shopping-add-form input {
+ width:100%;min-width:0;min-height:44px;border:1px solid var(--stroke);
+ border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--cream);font-size:16px;
+}
+.shopping-shortcuts {display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.shopping-shortcuts button,.shopping-add-form button,.shopping-row .remove-extra {
+ min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--stroke);
+ border-radius:10px;background:var(--bg);color:var(--cream);overflow-wrap:anywhere;
+}
+.shopping-date-panel input[aria-invalid=true] {border-color:#ffd1ba}
+#shopping-window-error,.shopping-status[data-error],.shopping-error {color:#ffd1ba}
+#shopping-window-error {grid-column:1/-1}
+.shopping-overview,.shopping-items,.shopping-group,.shopping-add-form,.shopping-transfer {display:grid;gap:12px}
+.shopping-card .shopping-group {border:0;padding:0}
+.shopping-card .shopping-group h3 {margin:0}
+.shopping-items ul,.shopping-fallback ol {list-style:none;padding:0}
+.shopping-items .shopping-row {min-height:36px;gap:8px;border-bottom:1px solid var(--stroke)}
+.shopping-items .shopping-row:last-child {border-bottom:0}
+.shopping-name {min-width:0;padding-block:6px}
+.shopping-amount {color:var(--muted);font-size:14px;text-align:end}
+.shopping-add-form>div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.shopping-transfer p,.shopping-fallback p,.bring-options p {color:var(--muted)}
+:is(.shopping-card,.bring-options) .main-action {padding:8px 12px;font-size:16px}
+:is(.shopping-card,.bring-options) .bring-action {font-size:15px;text-align:center;overflow-wrap:anywhere}
+.shopping-card .main-action:disabled {opacity:.65}
+.shopping-open {display:grid;place-items:center;text-align:center;text-decoration:none}
+#shopping-status:empty,#recipe-bring-status:empty,#shopping-extra-status:empty {display:none}
+.shopping-fallback,.shopping-warnings {padding-block:0}
+.shopping-fallback[open],.shopping-warnings[open] {padding-bottom:16px}
+.shopping-fallback>p,.shopping-fallback>button {margin-top:8px}
+.shopping-fallback ol {display:grid;gap:12px;margin-top:12px}
+.shopping-step {padding:12px;border:1px solid var(--stroke);border-radius:12px;display:grid;gap:8px}
+.shopping-step[data-next-step] {border-color:var(--lime)}
+.shopping-step-actions {display:grid;gap:8px}
+.shopping-card:has(#shopping-open:not([hidden])),.bring-options:has(#recipe-bring-open:not([hidden])) {align-items:stretch}
+#screen-shopping :is(button:not(.main-action),.bring-action,input) {border-color:#a1b68b}
+#screen-shopping .shopping-date-panel input[aria-invalid=true] {border-color:#ffd1ba}
+@media (min-width:760px) {
+ .shopping-layout {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+ .shopping-date-panel {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:679px) {
+ .shopping-heading h1 {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media (max-width:359px) {
+ .shopping-add-form>div {grid-template-columns:minmax(0,1fr)}
+ .shopping-period summary span {display:block;padding-inline-start:0}
+}
 
 .primary-nav{gap:8px}
 .nav-action{
