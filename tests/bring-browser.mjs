@@ -19,7 +19,7 @@ const account=`
    onSnapshot({householdId:'test-household',recipeRows:[],revisions:{},extras:[],
      household:{adults:2,children:0,babies:0,adultsShare:1,childrenShare:1,babiesShare:1},
      plan:{version:2,entries:{
-       '2026-12-17|dinner':{type:'recipe',recipeId:'poulet-fajitas',cookedServings:5.5,consumedServings:2.5},
+       '2026-12-17|dinner':{type:'recipe',recipeId:'poulet-fajitas',cookedServings:2.25,consumedServings:1},
        '2026-12-18|lunch':{type:'leftover',sourceKey:'2026-12-17|dinner',portions:1}
      }}
    });
@@ -54,13 +54,13 @@ try{
  const data=await page.evaluate(()=>window.lastShoppingExport);
  assert.equal(data.householdId,'test-household');
  assert.equal(data.items.filter(item=>item.optional).length,1);
- assert.equal(data.items.find(item=>item.optional).quantity,0.6875);
+ assert.equal(data.items.find(item=>item.optional).quantity,0.375);
  assert.equal(await page.locator('#shopping-single').getAttribute('open'),null);
  await page.locator('#shopping-single summary').click();
  const step=page.locator('#bring-imports li');
  assert.equal(await step.count(),1);
  const href=await step.locator('a').getAttribute('href');
- assert.equal(new URL(href).searchParams.get('requestedQuantity'),'5.5');
+ assert.equal(new URL(href).searchParams.get('requestedQuantity'),'2.25');
  await step.locator('a').click();
  await step.getByRole('button',{name:'Übernahme bestätigen'}).click();
  assert.match(await step.innerText(),/Von dir bestätigt/);
