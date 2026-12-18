@@ -36,7 +36,7 @@ Das aktive Rezeptbild wird als schwache Hintergrundatmosphäre eingesetzt. Glasf
 
 `scripts/build.mjs` erzeugt den App-Einstieg und öffentliche Rezeptseiten mit Schema.org/Recipe und Bring!-Widget. `scripts/build-recipe-index.mjs` erzeugt das Verzeichnis öffentlicher Rezepte. GitHub Actions prüft die reproduzierbaren Ausgaben.
 
-Bring!-Einzelrezeptlinks bleiben erhalten. `src/integrations/bring.mjs` bereitet Zutaten, Warnungen und kopierbaren Export vor. Ein automatischer Gesamtimport ist weiterhin unbestätigt.
+`src/integrations/bring.mjs` berechnet Kochmengen, fasst passende Zutaten zusammen und bereitet die geführte Einzelübergabe öffentlicher Archivrezepte vor. Pflichtzutaten und optionale Zutaten bleiben in der Vorschau getrennt. Die Erzeugung für den Wochen-Sammeltransfer bleibt in der Produktion deaktiviert, bis ein sicherer HTML-Endpunkt und die Dienstabnahme verfügbar sind. [Bring!-Konzept](bring-api-assessment.md)
 
 ## Prüfungen
 

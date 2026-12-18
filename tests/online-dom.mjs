@@ -19,6 +19,8 @@ w.requestAnimationFrame=fn=>fn();
 w.fetch=async path=>({ok:true,json:async()=>JSON.parse(readFileSync(resolve('prototype',path),'utf8'))});
 let nextUpdateError=null, recoverOnLogin=false;
 let recipeRows=[], importMode;
+let exportFailure=null, resumeExport=null;
+const exportCalls=()=>calls.filter(([name])=>name==='bring-shopping-export').map(([,body])=>body);
 let invitations=[], inviteMailFailure=null, sharedLink=null;
 w.navigator.share=async ({url})=>{sharedLink=url;};
 let session=null,authCallback,aal='aal1',nextAal='aal1',data=null,revision=1,pendingMeal=null;
@@ -31,6 +33,13 @@ const client={
         importMode=body.mode;
         return ok({source:body.url,draft:{title:'Rezept vom Link',description:'',baseServings:2,prepMinutes:5,cookMinutes:10,
           lines:['1 dl Milch','Salz (Pfeffer und Chili)'],steps:['Mischen.']}});
+      }
+      if(name==='bring-shopping-export'){
+        assert.equal(body.householdId,'household-1');
+        if(exportFailure==='pending')await new Promise(resolve=>{resumeExport=resolve});
+        if(exportFailure)return {data:null,error:{context:{status:exportFailure}}};
+        return ok({importUrl:'https://api.getbring.com/rest/bringrecipes/deeplink?source=web',
+          expiresAt:new Date(w.Date.now()+60000).toISOString()});
       }
       assert.equal(name,'send-household-invitation');
       assert.equal(body.householdId,'household-1');
@@ -132,7 +141,7 @@ async function moduleFor(path){
   path=path.split("?")[0];
   if(modules.has(path))return modules.get(path);
   let mod;
-  if(path.endsWith('/backend-config.js'))mod=new SyntheticModule(['backendConfig'],function(){this.setExport('backendConfig',{url:'https://project.supabase.co',publishableKey:'public-example'})},{context});
+  if(path.endsWith('/backend-config.js'))mod=new SyntheticModule(['backendConfig'],function(){this.setExport('backendConfig',{url:'https://project.supabase.co',publishableKey:'public-example',shoppingExportEnabled:true})},{context});
   else if(path.endsWith('/vendor/supabase.js'))mod=new SyntheticModule(['createClient'],function(){this.setExport('createClient',()=>client)},{context});
   else mod=new SourceTextModule(readFileSync(path,'utf8'),{context,identifier:path,
     importModuleDynamically:async spec=>{const m=await moduleFor(resolve(dirname(path),spec));if(m.status==='unlinked')await m.link(link);if(m.status==='linked')await m.evaluate();return m}});
@@ -223,9 +232,18 @@ assert.equal(el('dialog-source').href,'https://fooby.ch/test');
 assert.equal(el('dialog-source').hidden,false);
 await click('dialog-bring');
 assert.equal(el('dialog-bring-options').hidden,false);
-assert.equal(new URL(el('dialog-bring-link').href).searchParams.get('url'),'https://fooby.ch/test');
+assert.equal(el('dialog-bring-link').hasAttribute('href'),false);
+assert.equal(el('recipe-bring-prepare').hidden,false);
+assert.equal(exportCalls().length,0);
 await click('portion-plus');
-assert.equal(new URL(el('dialog-bring-link').href).searchParams.get('requestedQuantity'),'2.5');
+await click('recipe-bring-prepare');
+assert.equal(el('recipe-bring-open').hidden,false);
+assert.equal(exportCalls().at(-1).items.find(row=>row.name==='Milch').quantity,125);
+assert.deepEqual(Object.keys(exportCalls().at(-1)).sort(),['householdId','items','requestId']);
+assert.doesNotMatch(JSON.stringify(exportCalls().at(-1)),/fooby|Üse Brei/);
+await click('portion-minus');
+assert.equal(el('recipe-bring-open').hasAttribute('href'),false);
+await click('portion-plus');
 assert.equal(el('dialog-bring-copy'),null);
 assert.match(el('dialog-ingredients').textContent,/125 ml Milch/);
 await click('edit-recipe');
@@ -375,6 +393,50 @@ assert.notEqual(el('weekly-print-range').textContent,printedRange);
 assert.equal(Array.from(printRows.querySelectorAll('td')).every(cell=>!cell.textContent),true);
 await click('week-prev');
 assert.equal(w.localStorage.getItem('wachochemer:mealPlanV2'),null);
+
+// Weekly export is deliberate, idempotent on retry and separate from confirming in Bring!.
+await click('prepare-bring');
+assert.equal(el('shopping-layout').hidden,false);
+assert.match(el('shopping-items').textContent,/Hokkaidokürbis/);
+assert.equal(el('shopping-privacy').hidden,false);
+const baselineExports=exportCalls().length;
+exportFailure='pending';
+await click('shopping-prepare');
+await click('shopping-prepare');
+assert.equal(exportCalls().length,baselineExports+1);
+assert.equal(el('shopping-prepare').disabled,true);
+exportFailure=503;resumeExport();await settle();
+assert.equal(el('shopping-open').hidden,true);
+assert.match(el('shopping-status').textContent,/Versuche es erneut/);
+exportFailure=null;await click('shopping-prepare');
+assert.equal(el('shopping-open').hidden,false);
+assert.equal(exportCalls().at(-1).requestId,exportCalls().at(-2).requestId);
+assert.equal(el('shopping-prepare').disabled,true);
+assert.match(el('shopping-status').textContent,/ist bereit/);
+const originalNow=w.Date.now;
+w.Date.now=()=>originalNow()+120000;
+w.dispatchEvent(new w.Event('pageshow'));await settle();
+w.Date.now=originalNow;
+assert.equal(el('shopping-open').hasAttribute('href'),false);
+assert.match(el('shopping-status').textContent,/abgelaufen/);
+await click('shopping-prepare');
+assert.notEqual(exportCalls().at(-1).requestId,exportCalls().at(-2).requestId);
+const from=el('shopping-from');
+from.value='';from.dispatchEvent(new w.Event('change',{bubbles:true}));
+assert.equal(el('shopping-window-error').hidden,false);
+assert.equal(el('shopping-layout').hidden,true);
+assert.equal(el('shopping-open').hasAttribute('href'),false);
+await click('shopping-plan-week');
+assert.equal(el('shopping-layout').hidden,false);
+const single=el('bring-imports');
+single.querySelector('a').click();await settle();
+assert.match(single.textContent,/Link geöffnet/);
+assert.doesNotMatch(single.textContent,/Von dir bestätigt/);
+single.querySelector('button').click();await settle();
+assert.match(single.textContent,/Von dir bestätigt/);
+single.querySelector('button').click();await settle();
+assert.doesNotMatch(single.textContent,/Von dir bestätigt/);
+await click('shopping-back');
 
 // A remote edit after opening must keep the user's draft and show the conflict.
 await click('day-edit');

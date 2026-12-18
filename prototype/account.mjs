@@ -662,6 +662,33 @@ export async function startAccount({onSnapshot, onLock, onImport}) {
   } catch (error) { stage('login'); status(error.message); }
   finally { clearTimeout(startupTimer); }
   return {
+    shoppingExportEnabled: backendConfig.shoppingExportEnabled === true,
+    async createShoppingExport(target, items, requestId) {
+      if (backendConfig.shoppingExportEnabled !== true) throw Error('Der Sammeltransfer ist derzeit nicht verfügbar.');
+      if (!target || shared.id!==target || !currentSnapshot || !gate.hidden) throw Error('Bitte lade zuerst deinen Haushalt.');
+      const version=generation;
+      const {data,error}=await client.functions.invoke('bring-shopping-export',{body:{householdId:target,items,requestId}});
+      if (version!==generation || shared.id!==target || !gate.hidden) throw Error('Der Haushalt wurde gewechselt.');
+      if (error) {
+        const code=error.context?.status;
+        const errors={
+          400:['invalid','Prüfe die Zutaten und Mengen in der Einkaufsvorschau.'],
+          401:['forbidden','Melde dich erneut an und bestätige bei Bedarf die Zwei-Faktor-Anmeldung.'],
+          403:['forbidden','Melde dich erneut an und bestätige bei Bedarf die Zwei-Faktor-Anmeldung.'],
+          409:['expired','Dieser Export ist abgelaufen. Erstelle einen neuen Transfer.'],
+          413:['large','Der Export ist zu gross. Wähle einen kürzeren Zeitraum.'],
+          429:['limited','Es wurden zu viele Exporte erstellt. Versuche es später erneut.'],
+        };
+        const [kind,message]=errors[code]??['unavailable','Der Export konnte nicht erstellt werden. Versuche es erneut oder verwende den Einzeltransfer.'];
+        throw Object.assign(Error(message),{code:kind});
+      }
+      const expiry=Date.parse(data?.expiresAt);
+      const link=URL.canParse(data?.importUrl)?new URL(data.importUrl):null;
+      if(link?.origin!=='https://api.getbring.com'||link.pathname!=='/rest/bringrecipes/deeplink'||link.username||link.password||!Number.isFinite(expiry)){
+        throw Error('Der Dienst hat keinen gültigen Bring!-Link geliefert.');
+      }
+      return {importUrl:link.href,expiresAt:data.expiresAt};
+    },
     async importRecipe(target, input) {
       if (!target || shared.id!==target || !currentSnapshot || !gate.hidden) throw Error('Bitte lade zuerst deinen Haushalt.');
       const result=await client.functions.invoke('recipe-import',{body:{...input,householdId:target}});

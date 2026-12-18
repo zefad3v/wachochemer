@@ -38,7 +38,7 @@ Die Supabase-Backup-Verfügbarkeit und eine Wiederherstellung mit den tatsächli
 
 Automatisierte Node-, SQL- und DOM-Prüfungen sowie eine Chromium-Prüfung in CI werden im Releasebericht ausgewiesen. Native iOS-Menüs, Statusbereich, PWA-Rotation, Touchverhalten und der Glas-Eindruck brauchen die Abnahme auf dem echten iPhone. Der Alpha-Status behauptet keine abgeschlossene allgemeine Gerätefreigabe.
 
-Bring! bietet weiterhin die vorhandene Einzelrezeptübergabe und eine kopierbare Zutatenvorbereitung. Ein automatischer Gesamtimport und der tatsächliche Inhalt einer Bring!-Liste sind durch die App nicht bestätigt.
+Die Einkaufsvorschau zeigt die Mengen für den gewählten Zeitraum mit einem eigenen Abschnitt für optionale Zutaten. Öffentliche Archivrezepte lassen sich einzeln an Bring! übergeben. Im geführten Ablauf kann die Nutzerin oder der Nutzer jeden Schritt nach der Rückkehr selbst bestätigen. Der Sammeltransfer und die Übergabe eigener Haushaltsrezepte bleiben bis zur sicheren Dienstfreigabe deaktiviert. [Bring!-Konzept](bring-api-assessment.md)
 
 ## Dokumentation
 
@@ -70,7 +70,7 @@ Die Importmeldung steht direkt unter dem Importbereich. Fehler sind orange hervo
 
 Nach dem Linkimport öffnet sich die Vorschau. Fehlende Angaben können über «Bearbeiten» ergänzt werden. Kopierte Fotos und ausgewählte Bilddateien werden als begrenztes JPEG zusammen mit dem Haushaltsrezept gespeichert. Die Rezeptrevision umfasst das Foto. Beim Update zuerst die additive Migration für Rezeptfotos in Supabase anwenden.
 
-Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezeptseiten erzeugt. Eigene Rezepte erfassen und bearbeiten die angemeldeten Haushaltsmitglieder gemeinsam. Der Bring! Import verwendet die öffentliche Rezeptseite oder die gespeicherte Originalquelle. Die Kopierfunktion übernimmt die in Wachochemer sichtbaren Zutaten und Mengen. Im Wochenplan beginnt die Einkaufsvorschau bei der angezeigten Woche. Sie bietet Einzelimporte und eine zusammengefasste Liste zum Kopieren. Die Übernahme in die Bring! Einkaufsliste erfolgt in Bring!.
+Mitgelieferte Rezepte werden im Repository gepflegt und als öffentliche Rezeptseiten erzeugt. Eigene Rezepte erfassen und bearbeiten die angemeldeten Haushaltsmitglieder gemeinsam. Der Einzelimport verwendet die öffentliche Archivseite mit den Zutaten und Basisportionen des mitgelieferten Rezepts. Im Wochenplan beginnt die Einkaufsvorschau bei der angezeigten Woche. Die Auswahl und Übernahme in die Einkaufsliste erfolgen in Bring!.
 
 ## Originalrezept, Bildzwischenablage und Chefkoch Mengen
 

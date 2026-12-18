@@ -1,6 +1,6 @@
 // Preparation only. No network, authentication or claims about Bring account state.
-import {cookingTotals,portion,validKey} from '../domain/planning.mjs';
-import {datesBetween} from '../../prototype/planner.mjs';
+import {cookingTotals,portion,validKey} from '../domain/planning.mjs?v=20261218-shopping73';
+import {datesBetween,shoppingIngredient,shoppingIngredientKey} from '../../prototype/planner.mjs?v=20261218-shopping73';
 import {mealKeyLabel,unitLabels} from '../../locales/format-de-CH.mjs?v=20261203-can';
 const compare=(a,b)=>a<b?-1:a>b?1:0;
 const validRecipe=r=>r&&Number.isFinite(r.baseServings)&&r.baseServings>0&&Array.isArray(r.ingredients)&&r.ingredients.length&&r.ingredients.every(x=>x&&typeof x.ingredientId==='string'&&typeof x.unit==='string'&&(x.quantity===null||Number.isFinite(x.quantity)&&x.quantity>0));
@@ -8,29 +8,25 @@ export function prepareRecipeImport(recipe,requestedQuantity,publicUrl){
  portion(requestedQuantity);
  if(!validRecipe(recipe))throw Error('Die Rezeptdaten sind unvollständig.');
  const url=new URL(publicUrl);
- if(url.protocol!=='https:')throw Error('Bring! benötigt eine öffentliche HTTPS-Adresse für das Rezept.');
+ if(url.protocol!=='https:'||url.username||url.password)throw Error('Bring! benötigt eine öffentliche HTTPS-Adresse für das Rezept.');
  const params=new URLSearchParams({url:url.href,source:'web',baseQuantity:String(recipe.baseServings),requestedQuantity:String(requestedQuantity)});
  return {publicUrl:url.href,baseQuantity:recipe.baseServings,requestedQuantity,
   importUrl:'https://api.getbring.com/rest/bringrecipes/deeplink?'+params,
   recipeSavedInBring:'unknown',ingredientsOnBringList:'unknown',transferVerified:false};
 }
 export function recipeImportUrl(recipe) {
- if (recipe.householdRecipe) {
-  try {
-   const url=new URL(recipe.source);
-   return url.protocol==='https:' && !url.username && !url.password ? url.href : null;
-  } catch {return null;}
- }
- return recipe.slug?'https://zefad3v.github.io/wachochemer/rezepte/'+encodeURIComponent(recipe.slug)+'/':null;
+ return !recipe.householdRecipe&&recipe.slug?'https://zefad3v.github.io/wachochemer/rezepte/'+encodeURIComponent(recipe.slug)+'/':null;
 }
-export function buildTransferManifest(plan,recipes,from,to,{includeOptional=false,extras=[],publicRecipeUrl=()=>null}={}){
+export function buildTransferManifest(plan,recipes,from,to,{includeOptional=true,extras=[],publicRecipeUrl=()=>null}={}){
  const days=new Set(datesBetween(from,to));
  const usable=Object.fromEntries(Object.entries(recipes).filter(([,r])=>validRecipe(r)));
- const orderedPlan={...plan,entries:Object.fromEntries(Object.entries(plan.entries).sort(([a],[b])=>compare(a,b)))};
- const totals=cookingTotals(orderedPlan,usable,from,to,{includeOptional});
- const warnings=totals.warnings.map(x=>({...x}));
+ const mealOrder=key=>key.slice(0,10)+(key.endsWith('|lunch')?'0':'1');
+ const orderedEntries=Object.entries(plan.entries).sort(([a],[b])=>compare(mealOrder(a),mealOrder(b))||compare(a,b));
+ const orderedPlan={...plan,entries:Object.fromEntries(orderedEntries)};
+ const totals=cookingTotals(orderedPlan,usable,from,to,{includeOptional,forShopping:true});
+ const warnings=totals.warnings.filter(x=>days.has(x.key.slice(0,10)));
  const cooking=[],contributions=new Map();
- for(const [key,e] of Object.entries(plan.entries).sort(([a],[b])=>compare(a,b))){
+ for(const [key,e] of orderedEntries){
   if(!days.has(key.slice(0,10))||e?.type!=='recipe')continue;
   try{
    validKey(key);portion(e.cookedServings);
@@ -39,12 +35,11 @@ export function buildTransferManifest(plan,recipes,from,to,{includeOptional=fals
    let officialImport=null;
    const url=publicRecipeUrl(recipe);
    if(url){try{officialImport=prepareRecipeImport(recipe,e.cookedServings,url)}catch(err){warnings.push({key,message:err.message})}}
-   else warnings.push({key,message:'Für den Einzelimport fehlt eine öffentliche Rezeptadresse.'});
    cooking.push({mealKey:key,recipeId:e.recipeId,title:recipe.title||e.recipeId,
     cookedServings:e.cookedServings,officialImport});
    for(const row of recipe.ingredients){
     if(row.optional&&!includeOptional)continue;
-    const id=row.ingredientId+'|'+row.unit;
+    const id=shoppingIngredientKey(shoppingIngredient(row));
     if(!contributions.has(id))contributions.set(id,[]);
     contributions.get(id).push({mealKey:key,optional:!!row.optional});
    }
@@ -52,7 +47,7 @@ export function buildTransferManifest(plan,recipes,from,to,{includeOptional=fals
  }
  const items=totals.items.sort((a,b)=>compare(a.key,b.key)).map(row=>{
   const sources=contributions.get(row.key)||[];
-  return {...row,optional:sources.every(x=>x.optional),sources};
+  return {...row,sources};
  });
  const duplicateCandidates=items.filter(x=>x.sources.length>1).map(x=>({ingredientId:x.ingredientId,unit:x.unit,mealKeys:[...new Set(x.sources.map(s=>s.mealKey))]}));
  const units=new Map();
@@ -63,6 +58,15 @@ export function buildTransferManifest(plan,recipes,from,to,{includeOptional=fals
   extras:extras.filter(x=>x&&days.has(x.date)).map(x=>({date:x.date,title:x.title})).sort((a,b)=>compare(a.date+'|'+a.title,b.date+'|'+b.title)),
   duplicateCandidates,warnings:warnings.sort((a,b)=>compare(a.key+'|'+a.message,b.key+'|'+b.message)),
   bringState:{recipeSavedInBring:'unknown',ingredientsOnBringList:'unknown',transferVerified:false}};
+}
+export function buildShoppingExportItems(manifest,names={}){
+ // Discard floating-point artefacts while preserving up to 15 significant digits.
+ const decimal=value=>value==null?null:Number(value.toPrecision(15));
+ return [
+  ...manifest.items.map(row=>({name:Object.hasOwn(names,row.ingredientId)?names[row.ingredientId]:row.ingredientId,
+   quantity:decimal(row.quantity),quantityMax:decimal(row.quantityMax),unit:row.unit,optional:row.optional})),
+  ...manifest.extras.map(row=>({name:row.title,quantity:null,quantityMax:null,unit:'unspecified',optional:false}))
+ ];
 }
 export const serializeManifest=manifest=>JSON.stringify(manifest,null,2)+'\n';
 export function shoppingListText(manifest,names={}){
