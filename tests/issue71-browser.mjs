@@ -148,8 +148,10 @@ try {
     assert(moreTarget.width>=44 && moreTarget.height>=44);
     const favouriteTarget = await rect(favourite);
     const titleRow = await rect(page.locator('.recipe-title-row'));
+    const titleTarget = await rect(el('dialog-title'));
     assert(favouriteTarget.width>=44 && favouriteTarget.height>=44);
     assert(favouriteTarget.right<=titleRow.right && favouriteTarget.left>=titleRow.left);
+    assert(titleTarget.right+8<=favouriteTarget.left+.5);
     assert.equal(await favourite.getAttribute('aria-pressed'),'false');
     assert.equal(await favourite.getAttribute('aria-label'),'Favorit');
     assert.equal(await favourite.locator('svg').getAttribute('data-icon'),'favorite');
@@ -177,6 +179,7 @@ try {
     const menuItems = el('recipe-action-menu').getByRole('menuitem');
     const menuItem = el('recipe-action-menu').getByRole('menuitem',{name:'Rezept löschen'});
     assert.equal(await more.getAttribute('aria-expanded'),'true');
+    assert.equal(await el('recipe-action-menu').evaluate(node=>getComputedStyle(node).rowGap),'8px');
     assert(await menuItems.first().evaluate(node=>node===document.activeElement));
     await page.keyboard.press('End');
     assert(await menuItem.evaluate(node=>node===document.activeElement));

@@ -233,7 +233,7 @@ try{
   await go('archive');
   await card.click();
   await el('recipe-more').click();
-  await page.getByRole('button',{name:'Rezept bearbeiten',exact:true}).click();
+  await page.getByRole('menuitem',{name:'Rezept bearbeiten',exact:true}).click();
   assert.equal(await el('house-photo-thumb').getAttribute('src'),savedImage);
   assert.equal(await el('page-crop').isVisible(),false);
   await el('house-photo-file').setInputFiles({name:'Ersatz.jpg',mimeType:'image/jpeg',buffer:Buffer.from(manual.split(',')[1],'base64')});
@@ -247,7 +247,8 @@ try{
   assert.equal(writes.length,2);
   assert.equal(writes[1].image,replacement);
   await card.click();
-  await page.getByRole('button',{name:'Rezept bearbeiten',exact:true}).click();
+  await el('recipe-more').click();
+  await page.getByRole('menuitem',{name:'Rezept bearbeiten',exact:true}).click();
   assert.equal(await el('house-photo-thumb').getAttribute('src'),replacement);
   await el('house-remove-photo').click();
   await el('house-open-preview').click();
@@ -266,7 +267,8 @@ try{
 
   async function editSaved(){
     await card.click();
-    await page.getByRole('button',{name:'Rezept bearbeiten',exact:true}).click();
+    await el('recipe-more').click();
+    await page.getByRole('menuitem',{name:'Rezept bearbeiten',exact:true}).click();
   }
   await editSaved();
   await nutritionFields('nutritionBasis').selectOption('recipe');

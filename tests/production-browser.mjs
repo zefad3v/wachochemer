@@ -134,6 +134,7 @@ for(const [width,height] of [[340,740],[393,852],[844,390],[768,1024],[1280,900]
  await weekNav.click();
  for(const view of ['day','week']){
   if(await page.locator('#screen-week').getAttribute('data-view')!==view)await page.locator('button[data-view='+view+']').click();
+  assert.equal(await page.locator('#week-more').isVisible(),width<360);
   if(width<360)await page.locator('#week-more').click();
   await page.locator('#prepare-bring').click();
   assert.equal(await page.locator('#screen-shopping').isVisible(),true);
