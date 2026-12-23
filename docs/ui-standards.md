@@ -101,3 +101,44 @@ Fabian hat am 17. Dezember 2026 Variante A mit Kalender und Buch als reine Symbo
 ## Referenzbilder und unabhängige UI-Prüfung
 
 Die [Referenzkandidaten zu #71 und #72](ui-reference/README.md) verwenden synthetische Testdaten und sind in #69 zur Abnahme vorgelegt. Der [UI-Prüfworkflow](ui-review-workflow.md) beschreibt ihre Prüfung und Versionierung. Zur Abnahme gehören auch messbare Kriterien, Funktionstests und die Prüfung auf einem echten iPhone.
+
+## Freigegebene Zielvorgaben für die nächste UI-Iteration (#69, #71, #72)
+
+Produktentscheidung vom 23. Dezember 2026. Dieser Abschnitt beschreibt den nächsten Umsetzungsstand, nicht die bereits veröffentlichte Oberfläche. Bei Widersprüchen mit den oben dokumentierten Bestandsregeln zur Rezeptansicht gelten für die nächste Umsetzung die folgenden Entscheidungen.
+
+### Symbolsystem
+
+- Tabler Icons (kostenfreie MIT-lizenzierte SVGs) ist die gemeinsame Symbolbibliothek. Keine kostenpflichtigen Pakete erforderlich. Quelle: https://github.com/tabler/tabler-icons und https://tabler.io/icons. Nur benötigte Original-SVGs beziehungsweise deren Pfade lokal und versionsgebunden einbinden, MIT-Lizenzhinweis mitliefern, keine externe CDN-Abhängigkeit und keine vollständige Icon-Bibliothek laden. Ein zentraler Symbolbestand mit eindeutigen Namen; gleiche Funktion verwendet dasselbe Symbol.
+- Einheitlicher Outline-Stil mit freigegebener Strichstärke 2 im 24 × 24 SVG-Raster. Gefüllte Variante gezielt zur Zustandsanzeige (Favorit). Icons ohne sichtbare Beschriftung haben einen zugänglichen Namen; dekorative Symbole werden für Screenreader ausgeblendet.
+- 24 px ist ein vorläufiges Ausgangsmass, kein universell freigegebenes Endmass. Je nach Komponentengrösse und visueller Hierarchie anpassen. Startwerte zur visuellen Abnahme: Standardaktion 24 px, Hauptnavigation 26 px; schwebende Schaltflächen 48 × 48 px, Navigation 54 × 54 px. Die bestehende Mindest-Touchfläche 44 × 44 CSS-Pixel und 8 px Abstand bleiben verbindlich. Keine kleinere Touchfläche wegen eines kleineren Symbols. Abweichungen anhand realer Ansichten begründen. Fabian beurteilt die endgültigen Symbol- und Komponentengrössen nach Implementierung auf dem iPhone.
+- Initiale Symbolzuordnung für die Umsetzung (konkrete Basisauswahl, keine abschliessende Freigabe jedes Einzelicons):
+
+| Funktion | Tabler-Name |
+| --- | --- |
+| Wochenplan | `calendar-week` |
+| Kochbuch | `book` |
+| Kochmodus | `chef-hat` |
+| Mahlzeit | `tools-kitchen-2` |
+| Einkauf / Bring! | `shopping-bag` |
+| Favorit | `heart` (Outline / Filled) |
+| Dauer | `clock` |
+| Personen | `users` |
+| Suppe | `soup` |
+| Salat | `salad` |
+
+Weitere für die vorhandene Oberfläche erforderliche Symbole bei der Implementierung inventarisieren und in diesem Katalog ergänzen. Keine neuen Funktionen allein aufgrund verfügbarer Symbole.
+
+### Rezeptdetail
+
+- Zurück links oben, Drei-Punkte-Menü rechts oben. Menü bündelt Bearbeiten, Drucken, Originalrezept und Löschen, sofern jeweils verfügbar/berechtigt. Bestehende Löschbestätigung und serverseitigen Schutz erhalten.
+- Favorit rechts auf Höhe des Rezepttitels, ausschliesslich das Herzsymbol sichtbar; keine sichtbare Buttonfläche, kein Rahmen, kein Schatten, kein Glass-Hintergrund. Bedienbares Steuerelement mit unsichtbarer Touchfläche mindestens 44 × 44 px, zugänglichem Namen, `aria-pressed`, sichtbarem Tastaturfokus und klar erkennbarer gefüllter/ungefüllter Darstellung.
+- Kochmodus bleibt direkt als Primäraktion erreichbar. Bring! und Einplanen sind kompakte gleichrangige Aktionen gleicher Breite; bei zu wenig Platz stapeln. Keine Änderung am bestehenden Bring!-Backend oder Transferverfahren. Lange Titel dürfen das Herz nicht verdrängen.
+- Vorläufige Grössen und Abstände auf die tatsächlichen Komponenten abstimmen. Referenzbilder und iPhone-Checkliste in #69/#71 aktualisieren; die visuelle Geräteabnahme bleibt offen.
+
+### Abnahme der nächsten Iteration
+
+- [ ] Herz rechts beim Rezepttitel: sichtbar nur als Symbol, Favoritenstatus umschaltbar, auch mit langem Titel; Touchfläche und Fokus geprüft.
+- [ ] Drei-Punkte-Menü: verfügbare Aktionen, Löschschutz, Rückfokus; Kochmodus, Bring! und Einplanen bleiben funktional erreichbar.
+- [ ] Einheitliche Tabler-Symbole in den vorhandenen Ansichten; keine externe Ladeabhängigkeit, Lizenzhinweis vorhanden, Katalog vollständig für eingesetzte Symbole.
+- [ ] Grössen und Abstände an echten Komponenten prüfen: Hauptnavigation, Kopfaktionen, Rezeptdetail, Inline-Symbole; kleine/volle Breiten, Portrait/Landscape, Desktop, 200 % Zoom.
+- [ ] Automatisierte UI- und Regressionstests, Referenzscreenshots, technische Veröffentlichung und Liveprüfung gemäss AGENTS.md; anschliessend persönliche iPhone-Abnahme in Safari und installierter PWA. Keine endgültige Grössenfreigabe oder Geräteabnahme vorwegnehmen.
