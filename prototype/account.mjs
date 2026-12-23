@@ -1,3 +1,4 @@
+import {icon} from './ui-icons.mjs?v=20261223-tabler-recipe71';
 import {sessionStorageChoice} from './auth-session.mjs';
 import {backendConfig} from './backend-config.js';
 import {SharedHousehold, unwrap} from '../src/storage/shared-household.mjs?v=20261122-alpha';
@@ -126,7 +127,8 @@ export async function startAccount({onSnapshot, onLock, onImport}) {
     const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Kontoeinstellungen';
     back.addEventListener('click', () => { panel.hidden = true; navigation.hidden = false; open.focus(); });
     panel.append(back, heading, ...detail.childNodes);
-    const open = document.createElement('button'); open.type = 'button'; open.textContent = label + ' ›';
+    const open = document.createElement('button'); open.type = 'button'; open.textContent = label;
+    open.insertAdjacentHTML('beforeend', icon('next'));
     open.addEventListener('click', () => {
       account.querySelectorAll('.account-task').forEach(task => task.hidden = true);
       navigation.hidden = true; panel.hidden = false; heading.focus({preventScroll:true});

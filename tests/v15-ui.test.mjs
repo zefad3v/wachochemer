@@ -16,8 +16,9 @@ test('V15 meal controls live in the card shell and reserve title space',()=>{
  assert.match(css,/\.day-card-content\{bottom:90px\}/);
 });
 test('V15 glass provides Safari blur and readable fallback',()=>{
- assert.match(css,/-webkit-backdrop-filter:blur\(24px\) saturate\(165%\)/);
- assert.match(css,/@supports not[^]*?\.glass-control\{background:#304334\}/);
+ assert.match(css,/--glass-filter:blur\(16px\) saturate\(135%\)/);
+ assert.match(css,/@supports \(\(backdrop-filter:blur\(1px\)\) or \(-webkit-backdrop-filter:blur\(1px\)\)\)/);
+ assert.match(css,/\.glass-control\{[^}]*background:var\(--glass-opaque\)/);
  assert.match(css,/prefers-reduced-transparency:reduce/);
 });
 test('V15 search photos have explicit lazy async dimensions and neutral fallback',()=>{

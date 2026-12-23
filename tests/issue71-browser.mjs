@@ -7,7 +7,7 @@ import {originalNutrition} from './nutrition-fixture.mjs';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = resolve('.');
 const types = {
-  '.html':'text/html', '.mjs':'text/javascript', '.js':'text/javascript',
+  '.html':'text/html', '.mjs':'text/javascript', '.js':'text/javascript', '.svg':'image/svg+xml',
   '.css':'text/css', '.json':'application/json', '.png':'image/png', '.webp':'image/webp',
 };
 const server = createServer(async (req,res) => {
@@ -111,8 +111,7 @@ try {
     await el('day-card').click();
     await el('recipe-dialog').waitFor();
     assert.equal(await el('dialog-title').textContent(),title);
-    assert.equal(await el('dialog-actions').locator('.plan-recipe-action').count(),0);
-    assert.equal((await rect(el('dialog-bring'))).width,(await rect(el('jump-to-ingredients'))).width);
+    assert.equal(await el('dialog-actions').locator('.plan-recipe-action:visible').count(),0);
     await el('dialog-close').click();
     await weekView.click();
     assert.equal(await el('screen-week').getAttribute('data-view'),'week');
@@ -134,6 +133,7 @@ try {
     const edit = el('edit-recipe');
     const print = el('print-recipe');
     const more = el('recipe-more');
+    const favourite = el('dialog-favourite');
     const [primary,subA,subB,pencil,printer,ingredients,description,steps,nutrition] =
       await Promise.all([
         cooking,bring,plan,edit,print,el('dialog-ingredients-section'),
@@ -141,13 +141,29 @@ try {
       ].map(rect));
     assert.equal(primary.left,subA.left);
     assert.equal(primary.left,ingredients.left);
-    assert.equal(primary.right,ingredients.right);
+    assert(primary.right<=ingredients.right);
     assert(primary.bottom+8<=subA.top);
     assert(subA.height>=44 && subB.height>=44);
-    assert(pencil.width>=44 && pencil.height>=44 && pencil.right+8<=printer.left);
-    assert.equal(pencil.top,printer.top);
     const moreTarget = await rect(more);
-    assert(moreTarget.width>=44 && moreTarget.height>=44 && printer.right+8<=moreTarget.left);
+    assert(moreTarget.width>=44 && moreTarget.height>=44);
+    const favouriteTarget = await rect(favourite);
+    const titleRow = await rect(page.locator('.recipe-title-row'));
+    const titleTarget = await rect(el('dialog-title'));
+    assert(favouriteTarget.width>=44 && favouriteTarget.height>=44);
+    assert(favouriteTarget.right<=titleRow.right && favouriteTarget.left>=titleRow.left);
+    assert(titleTarget.right+8<=favouriteTarget.left+.5);
+    assert.equal(await favourite.getAttribute('aria-pressed'),'false');
+    assert.equal(await favourite.getAttribute('aria-label'),'Favorit');
+    assert.equal(await favourite.locator('svg').getAttribute('data-icon'),'favorite');
+    await favourite.focus();
+    assert(await favourite.evaluate(node=>node===document.activeElement));
+    await page.keyboard.press('Space');
+    assert.equal(await favourite.getAttribute('aria-pressed'),'true');
+    assert.equal(await favourite.getAttribute('aria-label'),'Favorit');
+    assert.equal(await favourite.locator('svg').getAttribute('data-icon'),'favorite-selected');
+    await page.keyboard.press('Space');
+    assert.equal(await favourite.getAttribute('aria-pressed'),'false');
+    assert.equal(await favourite.getAttribute('aria-label'),'Favorit');
     assert.equal(subA.width,subB.width);
     if (width>=360) {
       assert.equal(subA.top,subB.top);
@@ -155,19 +171,23 @@ try {
     } else {
       assert(subA.bottom+8<=subB.top);
     }
-    assert.equal(primary.right,subB.right);
     assert(ingredients.bottom<=description.top && description.bottom<=steps.top && steps.bottom<=nutrition.top);
     assert(await noOverflow());
     await capture('rezept');
     await more.focus();
     await page.keyboard.press('ArrowDown');
+    const menuItems = el('recipe-action-menu').getByRole('menuitem');
     const menuItem = el('recipe-action-menu').getByRole('menuitem',{name:'Rezept löschen'});
     assert.equal(await more.getAttribute('aria-expanded'),'true');
+    assert.equal(await el('recipe-action-menu').evaluate(node=>getComputedStyle(node).rowGap),'8px');
+    assert(await menuItems.first().evaluate(node=>node===document.activeElement));
+    await page.keyboard.press('End');
     assert(await menuItem.evaluate(node=>node===document.activeElement));
     await page.keyboard.press('Escape');
     assert.equal(await more.getAttribute('aria-expanded'),'false');
     assert(await more.evaluate(node=>node===document.activeElement));
     await page.keyboard.press('Enter');
+    await page.keyboard.press('End');
     await page.keyboard.press('Enter');
     const confirmation = el('recipe-delete-dialog');
     assert(await confirmation.isVisible());
@@ -178,13 +198,14 @@ try {
     await confirmation.waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement.id==='recipe-more');
     await el('dialog-nutrition').evaluate(node=>node.scrollIntoView({block:'end'}));
-    assert(await edit.isVisible());
+    assert(await more.isVisible());
     const toolbar = page.locator('.dialog-toolbar');
     assert((await rect(toolbar)).top>=0);
     await capture('rezeptabschnitte');
     await el('recipe-dialog').locator('.dialog-scroll').evaluate(node=>node.scrollTop=0);
 
     await page.evaluate(() => window.print = () => {window.recipePrinted=true;});
+    await more.click();
     await print.click();
     assert.equal(await page.evaluate(() => window.recipePrinted),true);
     assert.match(await el('recipe-print-portions').innerText(),/4 Portionen/);
@@ -199,6 +220,7 @@ try {
       assert.equal(await action.isVisible(),false);
     }
     await el('cooking-exit').click();
+    await more.click();
     await edit.click();
     await el('house-recipe-editor').waitFor();
     assert.equal(await el('house-recipe-form').locator('[name=title]').inputValue(),title);
@@ -207,6 +229,12 @@ try {
     await plan.click();
     await el('meal-editor').waitFor();
     assert.equal(await el('meal-recipe').inputValue(),'haushalt-layout');
+    const iconInventory = await page.locator('.ui-icon').evaluateAll(nodes=>nodes.map(node=>({name:node.dataset.icon,href:node.querySelector('use')?.getAttribute('href')})));
+    assert(iconInventory.length>0);
+    for(const icon of iconInventory){
+      assert(icon.name,'every icon has a semantic name');
+      assert.equal(icon.href?.startsWith('./assets/tabler/icons-3.61.0.svg#'),true,icon.name+' uses the pinned local sprite');
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' '+width+'×'+height);
     await page.close();

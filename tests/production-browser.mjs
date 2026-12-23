@@ -134,6 +134,7 @@ for(const [width,height] of [[340,740],[393,852],[844,390],[768,1024],[1280,900]
  await weekNav.click();
  for(const view of ['day','week']){
   if(await page.locator('#screen-week').getAttribute('data-view')!==view)await page.locator('button[data-view='+view+']').click();
+  assert.equal(await page.locator('#week-more').isVisible(),width<360);
   if(width<360)await page.locator('#week-more').click();
   await page.locator('#prepare-bring').click();
   assert.equal(await page.locator('#screen-shopping').isVisible(),true);
@@ -260,6 +261,7 @@ await page.locator('#portion-plus').click();
 const href=await page.locator('#dialog-bring-link').getAttribute('href');
 assert.equal(new URL(href).searchParams.get('requestedQuantity'),String(recipe.baseServings+.5));
 await page.evaluate(()=>window.print=()=>{window.printed=true;});
+await page.locator('#recipe-more').click();
 await page.locator('#print-recipe').click();
 assert.equal(await page.evaluate(()=>window.printed),true);
 const portions=await page.locator('#portion-count').textContent();

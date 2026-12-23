@@ -34,7 +34,7 @@ Dialoge fokussieren beim Öffnen Titel oder erstes sinnvolles Element und geben 
 
 - `prototype/index.html` liefert gemeinsame Dialogstruktur, Auswahlzeilen, Filter, Wochenplan und Navigation. `prototype/app.js`, `prototype/recipe-editor.mjs` und `prototype/responsive-planner.mjs` setzen Zustände und Interaktion. Gemeinsame Tokens zuerst in `prototype/styles.css` nutzen. Neue Komponenten anhand eines zweiten konkreten Einsatzes verallgemeinern.
 - Frühere Regeln für `.week-controls .icon-btn`, `.editor-head button`, `.settings-back` und `.shopping-row` definieren Masse unter 44 px. Spätere Selektoren korrigieren einzelne Stellen. Pro Ansicht die wirksame Grösse messen, bevor alte Regeln entfernt werden. Die CSS-Datei mischt Ausnahmen, feste Abstände und wiederholte Hintergrundfarben. Bei einer späteren Umsetzung wiederholte Werte je Komponente durch gemeinsame Tokens ersetzen.
-- Das Feedback in #68 zu unterschiedlichen Breiten führt zur gemeinsamen Inhaltskante und zu gleich breiten Nebenaktionen. Die Rezeptansicht braucht eine klare Hierarchie für Kochmodus, Bearbeiten/Drucken, Bring! und Wochenplan. Positionen und Löschaktion sind in #71 festgelegt. Das Navigationsbeispiel aus #68 floss in die Entscheidung zu #72 ein. Die Importvorschau und ihr Status werden in #70 geprüft. Die Einkaufsansicht wird in #73 konzipiert.
+- Das Feedback in #68 zu unterschiedlichen Breiten führt zur gemeinsamen Inhaltskante und zu gleich breiten Nebenaktionen. Die in #71 freigegebene Rezeptansicht ordnet den Kochmodus als Primäraktion ein und gruppiert Bearbeiten, Drucken, Originalrezept und Löschen im Kopfmenü. Das Navigationsbeispiel aus #68 floss in die Entscheidung zu #72 ein. Die Importvorschau und ihr Status werden in #70 geprüft. Die Einkaufsansicht wird in #73 konzipiert.
 - Die vorhandenen Browseraufnahmen zu #59 zeigen den Bestand bei [390 px](issue-59/nach-390-week.jpg), [844 px](issue-59/nach-844-week.jpg) und [1280 px](issue-59/nach-1280-week.jpg). Im Pilot konnten alle fünf Anhänge aus #68 über die GitHub-Verbindung visuell geprüft werden. Für die Platzierung der Wochenaktionen gilt die nachfolgende Entscheidung in #71.
 
 ## Layoutbeispiele zur Abnahme
@@ -76,7 +76,7 @@ Desktop · 1280 × 800, Dialog bis 900 px
 
 ## Rezeptdetail und Wochenplan zur Abnahme (#71)
 
-Das Rezeptdetail folgt der Abschnittsreihenfolge aus der Importvorschau in #75. Auf die Zutaten folgen Beschreibung, Zubereitung und Nährwerte. Der Stift für Haushaltsrezepte steht neben dem Drucksymbol in der beim Scrollen sichtbaren Kopfzeile. «Kochmodus starten» nutzt die Inhaltsbreite. Die Aktionen für Bring! und den Wochenplan teilen die nächste Zeile gleichmässig. Unter 360 px stapeln sie sich. In der Tagesansicht teilen Überschrift, Datumsleiste und Karte dieselben Seitenkanten.
+Das Rezeptdetail folgt der Abschnittsreihenfolge aus der Importvorschau in #75. Auf die Zutaten folgen Beschreibung, Zubereitung und Nährwerte. Die beim Scrollen sichtbare Kopfzeile führt links zurück und öffnet rechts die verfügbaren Rezeptaktionen. Neben dem flexiblen Rezepttitel steht das freistehende Favoritenherz. «Kochmodus starten» ist eine kompakte Primäraktion. Bring! und Einplanen teilen die nächste Zeile gleichmässig. Unter 360 px stapeln sie sich. In der Tagesansicht teilen Überschrift, Datumsleiste und Karte dieselben Seitenkanten.
 
 Der Chromium-Test `tests/issue71-browser.mjs` prüft die Aktionseinteilung, den Wechsel der Planansicht und die Rezeptaktionen bei 340 × 800, 390 × 844, 844 × 390, 768 × 1024 und 1280 × 800. Er verwendet ein synthetisches Haushaltsrezept und simuliert den Kontodienst. Mit installiertem Playwright und Chromium erzeugt der Lauf bei gesetztem `SCREENSHOTS` Aufnahmen für die vier Geräteformate.
 
@@ -86,7 +86,7 @@ PLAYWRIGHT_MODULE=/pfad/zu/playwright/index.mjs CHROMIUM_PATH=/pfad/zu/chromium 
 
 Unter der Rezeptkarte in der Tagesansicht stehen «Wochenansicht» und «Nächste Woche planen» mit den gleichen Inhaltskanten, gleich breit und mit 8 px Abstand. Beide Aktionen sind mindestens 44 px hoch. Beschriftungen dürfen umbrechen. Bei sehr schmaler Breite stehen die Aktionen untereinander. In der Wochenansicht steht «Zur Tagesansicht» oberhalb der Wochenübersicht. Einkauf und Druck bleiben im Kontext der angezeigten Woche erreichbar.
 
-Bei Haushaltsrezepten öffnet der Drei-Punkte-Button neben Bearbeiten und Drucken «Weitere Rezeptaktionen». «Rezept löschen» ist als destruktive Aktion markiert. Der Dialog nennt den Rezepttitel und fokussiert zunächst «Abbrechen». Nach Abbruch kehrt der Fokus zum Drei-Punkte-Button zurück. Der Server prüft Haushaltszugehörigkeit, Rezeptversion und die Verwendung im Plan. Verplante Rezepte bleiben erhalten und die App zeigt den Grund an.
+Der Drei-Punkte-Button «Weitere Rezeptaktionen» öffnet bei verfügbaren Aktionen das Menü. Bearbeiten und Löschen erscheinen nur für berechtigte Haushaltsrezepte, das Originalrezept nur mit gültiger Quelle. «Rezept löschen» ist als destruktive Aktion markiert. Der Dialog nennt den Rezepttitel und fokussiert zunächst «Abbrechen». Nach Abbruch kehrt der Fokus zum Drei-Punkte-Button zurück. Der Server prüft Haushaltszugehörigkeit, Rezeptversion und die Verwendung im Plan. Verplante Rezepte bleiben erhalten und die App zeigt den Grund an.
 
 Die Geräteabnahme unter iOS ist offen.
 
@@ -104,36 +104,49 @@ Die [Referenzkandidaten zu #71 und #72](ui-reference/README.md) verwenden synthe
 
 ## Freigegebene Zielvorgaben für die nächste UI-Iteration (#69, #71, #72)
 
-Produktentscheidung vom 23. Dezember 2026, am selben Tag präzisiert. Die aktuelle Symbolvorgabe (1.5 px, grösste Symbole 28 px) ersetzt ausdrücklich die frühere Freigabe von 2 px und 26 px für die Hauptnavigation. Dieser Abschnitt beschreibt den nächsten Umsetzungsstand, nicht die bereits veröffentlichte Oberfläche. Bei Widersprüchen mit den oben dokumentierten Bestandsregeln zur Rezeptansicht gelten für die nächste Umsetzung die folgenden Entscheidungen.
+Produktentscheidung vom 23. Dezember 2026, am selben Tag präzisiert. Die aktuelle Symbolvorgabe (1.5 px, grösste Symbole 28 px) ersetzt ausdrücklich die frühere Freigabe von 2 px und 26 px für die Hauptnavigation. Die Implementierung setzt diese Regeln für Rezeptdetail und Bedienicons um. Die Komponentenmasse bleiben bis zur persönlichen visuellen Abnahme vorläufig.
 
 ### Symbolsystem
 
 - Tabler Icons (kostenfreie MIT-lizenzierte SVGs) ist die gemeinsame Symbolbibliothek. Keine kostenpflichtigen Pakete erforderlich. Quelle: https://github.com/tabler/tabler-icons und https://tabler.io/icons. Nur benötigte Original-SVGs beziehungsweise deren Pfade lokal und versionsgebunden einbinden, MIT-Lizenzhinweis mitliefern, keine externe CDN-Abhängigkeit und keine vollständige Icon-Bibliothek laden. Ein zentraler Symbolbestand mit eindeutigen Namen; gleiche Funktion verwendet dasselbe Symbol.
 - Einheitlicher Outline-Stil mit freigegebener Strichstärke 1.5 px als visuelle Zielvorgabe im 24 × 24 SVG-Raster. Strichstärke zentral steuern und die tatsächliche Darstellung auch bei abweichender Symbolgrösse prüfen; unbeabsichtigte Verdickung durch Skalierung vermeiden. Gefüllte Variante gezielt zur Zustandsanzeige (Favorit). Icons ohne sichtbare Beschriftung haben einen zugänglichen Namen; dekorative Symbole werden für Screenreader ausgeblendet.
 - 24 px ist ein vorläufiges Ausgangsmass, kein universell freigegebenes Endmass. Je nach Komponentengrösse und visueller Hierarchie anpassen. Startwerte zur visuellen Abnahme: Standardaktion 24 px, grösste Symbole (insbesondere Hauptnavigation) 28 px; kleinere Inline-Symbole nach Komponente. Schwebende Schaltflächen 48 × 48 px, Navigation 54 × 54 px. Die bestehende Mindest-Touchfläche 44 × 44 CSS-Pixel und 8 px Abstand bleiben verbindlich. Keine kleinere Touchfläche wegen eines kleineren Symbols. Abweichungen anhand realer Ansichten begründen. Fabian beurteilt die endgültigen Symbol- und Komponentengrössen nach Implementierung auf dem iPhone; 28 px bleibt bis dahin anpassbar.
-- Initiale Symbolzuordnung für die Umsetzung (konkrete Basisauswahl, keine abschliessende Freigabe jedes Einzelicons):
+- Die aus [Tabler Icons 3.61.0](https://github.com/tabler/tabler-icons/tree/v3.61.0) übernommenen SVG-Pfade liegen in der [lokalen Symbolsammlung](../prototype/assets/tabler/icons-3.61.0.svg). Die Sammlung enthält semantische Symbol-IDs für HTML und die dynamisch erzeugten Bedienelemente. Der [originale MIT-Lizenzhinweis](../prototype/assets/tabler/LICENSE) liegt daneben. Die CSS-Strichstärke wird über `--icon-stroke` gesetzt. Die Outline-Pfade halten sie durch `vector-effect="non-scaling-stroke"` auch bei 16 oder 28 px Symbolgrösse konstant.
+- App-Marke, Favicon und PWA-Bildzeichen verwenden die vorhandenen PNGs. Der Einkaufsbeutel bezeichnet in der App die Einkaufsfunktion und wird auch mit der Beschriftung «Bring!» verwendet. Die Bring!-Markenelemente auf öffentlichen Rezeptseiten stammen weiterhin vom bestehenden Bring!-Widget. Native Schalter, Auswahllisten, Aufklappmarker und dekorative Statuspunkte behalten ihre eigenen Darstellungen.
 
-| Funktion | Tabler-Name |
-| --- | --- |
-| Wochenplan | `calendar-week` |
-| Kochbuch | `book` |
-| Kochmodus | `chef-hat` |
-| Mahlzeit | `tools-kitchen-2` |
-| Einkauf / Bring! | `shopping-bag` |
-| Favorit | `heart` (Outline / Filled) |
-| Dauer | `clock` |
-| Personen | `users` |
-| Suppe | `soup` |
-| Salat | `salad` |
-
-Weitere für die vorhandene Oberfläche erforderliche Symbole bei der Implementierung inventarisieren und in diesem Katalog ergänzen. Keine neuen Funktionen allein aufgrund verfügbarer Symbole.
+| Funktion | Symbol-ID | Tabler-Name |
+| --- | --- | --- |
+| Wochenplan | `weekly-plan` | `calendar-week` |
+| Kochbuch | `cookbook` | `book` |
+| Kochmodus starten | `cook-mode` | `chef-hat` |
+| Einkauf / Bring! | `shopping` | `shopping-bag` |
+| Favorit / Favorit gesetzt | `favorite` / `favorite-selected` | `heart` (Outline / Filled) |
+| Dauer | `duration` | `clock` |
+| Portionen | `portions` | `users` |
+| Weitere Aktionen | `more-actions` | `dots` |
+| Einstellungen / Portionsoptionen | `settings` | `settings` |
+| Drucken | `print` | `printer` |
+| Vorherige Woche | `previous` | `chevron-left` |
+| Nächste Woche / Kontoeinstellung öffnen | `next` | `chevron-right` |
+| Zurück | `back` | `arrow-left` |
+| Menü oder Rezept bearbeiten | `edit` | `pencil` |
+| Suche | `search` | `search` |
+| Schliessen / Eingabe, Auswahl oder Zusatzartikel entfernen | `close` | `x` |
+| Rezept erfassen / Menge erhöhen | `add` | `plus` |
+| Menge verringern | `subtract` | `minus` |
+| Rezept wechseln | `switch-recipe` | `refresh` |
+| Fotografieren | `camera` | `camera` |
+| Mediathek | `photo-library` | `photo` |
+| Rezept oder importiertes Foto löschen | `delete` | `trash` |
+| Rezeptauswahl markiert | `selected` | `check` |
+| Originalrezept öffnen | `external-link` | `external-link` |
 
 ### Rezeptdetail
 
 - Zurück links oben, Drei-Punkte-Menü rechts oben. Menü bündelt Bearbeiten, Drucken, Originalrezept und Löschen, sofern jeweils verfügbar/berechtigt. Bestehende Löschbestätigung und serverseitigen Schutz erhalten.
 - Favorit rechts auf Höhe des Rezepttitels, ausschliesslich das Herzsymbol sichtbar; keine sichtbare Buttonfläche, kein Rahmen, kein Schatten, kein Glass-Hintergrund. Bedienbares Steuerelement mit unsichtbarer Touchfläche mindestens 44 × 44 px, zugänglichem Namen, `aria-pressed`, sichtbarem Tastaturfokus und klar erkennbarer gefüllter/ungefüllter Darstellung.
 - Kochmodus bleibt direkt als Primäraktion erreichbar. Bring! und Einplanen sind kompakte gleichrangige Aktionen gleicher Breite; bei zu wenig Platz stapeln. Keine Änderung am bestehenden Bring!-Backend oder Transferverfahren. Lange Titel dürfen das Herz nicht verdrängen.
-- Vorläufige Grössen und Abstände auf die tatsächlichen Komponenten abstimmen. Referenzbilder und iPhone-Checkliste in #69/#71 aktualisieren; die visuelle Geräteabnahme bleibt offen.
+- Zutaten, Beschreibung, Zubereitung und Nährwerte verwenden einheitliche Abschnittstitel von 20 px. Der normale Rezepttext misst 16 px. Der Kochmodus behält grössere Zutaten und Zubereitungsschritte. Kontur, Fläche, Transparenz, Weichzeichner, Schatten und Zustände der schwebenden Schaltflächen kommen aus den gemeinsamen CSS-Tokens. Ohne Weichzeichner oder bei reduzierter Transparenz liefert die deckende Fläche den Kontrast. Vorläufige Grössen und Abstände auf die tatsächlichen Komponenten abstimmen. Referenzbilder und iPhone-Checkliste in #69/#71 aktualisieren; die visuelle Geräteabnahme bleibt offen.
 
 ### Abnahme der nächsten Iteration
 
