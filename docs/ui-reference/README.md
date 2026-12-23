@@ -1,5 +1,7 @@
 # Visuelle Referenzkandidaten für #71 und #72
 
+Die [Referenzkandidaten vom 23. Dezember 2026](2026-12-23-tabler/README.md) zeigen die Tabler-Symbole und die neue Rezeptansicht. Die nachfolgenden Aufnahmen zeigen den Stand vom 17. Dezember 2026.
+
 **Freigabestatus aller Bilder: zur Abnahme vorgelegt.** Erst nach gemeinsamer Abnahme in #69 gelten die Bilder als Soll-Referenzen.
 
 - Aufnahme am 17.12.2026 vom App-Stand `a18c3f4b53c5d2f42e4d52d60284baacfd69726f`. Der umbasierte PR-Commit `e961ebeb1abfb11ee24f2a0aed94249dd025a3e7` hat denselben Git-Dateibaum (`b1d73a432d617b7361afcfca10ff5bd9a869b8ff`).
