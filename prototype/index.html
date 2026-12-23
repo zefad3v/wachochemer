@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="description" content="Wa chochemer hilft deinem Haushalt, Mahlzeiten zu planen, Rezepte zu sammeln und den Einkauf vorzubereiten.">
   <title>Wa chochemer</title>
-  <link rel="stylesheet" href="./styles.css?v=20261218-shopping73">
-  <script src="./app.js?v=20261218-shopping73" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261223-tabler-recipe71">
+  <script src="./app.js?v=20261223-tabler-recipe71" type="module"></script>
 </head>
 <body>
 <section id="account-startup" class="account-gate" aria-labelledby="account-startup-title">
@@ -35,19 +35,17 @@
       <div class="brand">Wa chochemer</div>
     </div>
     <nav class="desktop-nav primary-nav" aria-label="Hauptnavigation">
-      <button type="button" data-tab="week" class="nav-action" aria-label="Wochenplan" title="Wochenplan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18m-12 4h6m-6 4h4"/></svg></button>
-      <button type="button" data-tab="archive" class="nav-action" aria-label="Kochbuch" title="Kochbuch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.8 6-1.8 9 0 3-1.8 6-1.8 9 0v14c-3-1.8-6-1.8-9 0-3-1.8-6-1.8-9 0zM12 5.5v14"/></svg></button>
+      <button type="button" data-tab="week" class="nav-action glass-control" aria-label="Wochenplan" title="Wochenplan" aria-current="page"><svg class="ui-icon" data-icon="weekly-plan" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#weekly-plan"></use></svg></button>
+      <button type="button" data-tab="archive" class="nav-action glass-control" aria-label="Kochbuch" title="Kochbuch"><svg class="ui-icon" data-icon="cookbook" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#cookbook"></use></svg></button>
     </nav>
     <div id="week-actions">
-      <button type="button" id="week-more" aria-label="Wochenaktionen" aria-expanded="false" aria-controls="week-action-buttons">⋯</button>
+      <button type="button" id="week-more" aria-label="Wochenaktionen" aria-expanded="false" aria-controls="week-action-buttons"><svg class="ui-icon" data-icon="more-actions" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#more-actions"></use></svg></button>
       <div id="week-action-buttons">
-        <button type="button" id="prepare-bring" aria-label="Einkauf" title="Einkauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 12h11l3-9H6 M9 20h1m7 0h1"/></svg></button>
-        <button type="button" id="print-week" aria-label="Drucken" title="Drucken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5 M7 17H3V9h18v8h-4 M7 14h10v7H7z"/></svg></button>
+        <button type="button" id="prepare-bring" aria-label="Einkauf" title="Einkauf"><svg class="ui-icon" data-icon="shopping" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#shopping"></use></svg></button>
+        <button type="button" id="print-week" aria-label="Drucken" title="Drucken"><svg class="ui-icon" data-icon="print" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#print"></use></svg></button>
       </div>
     </div>
-    <button type="button" data-tab="settings" class="header-settings" aria-label="Einstellungen" title="Einstellungen">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9.9 3h4.2l.7 2.2 1.4.8 2.3-.5 2.1 3.6-1.6 1.7v1.6l1.6 1.7-2.1 3.6-2.3-.5-1.4.8-.7 2.2H9.9l-.7-2.2-1.4-.8-2.3.5-2.1-3.6L5 12.4v-1.6L3.4 9.1l2.1-3.6 2.3.5 1.4-.8z"/></svg>
-    </button>
+    <button type="button" data-tab="settings" class="header-settings" aria-label="Einstellungen" title="Einstellungen"><svg class="ui-icon" data-icon="settings" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#settings"></use></svg></button>
   </header>
   <main id="main">
     <section class="screen active" id="screen-week" aria-labelledby="week-title">
@@ -64,12 +62,12 @@
           <button id="plan-restore" type="button" hidden>Sicherung wiederherstellen</button>
         </details>
         <div class="week-navigation" role="group" aria-label="Wochenwechsel">
-          <button type="button" class="round-action" id="week-prev" aria-label="Vorherige Woche"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button type="button" class="round-action" id="week-prev" aria-label="Vorherige Woche"><svg class="ui-icon" data-icon="previous" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#previous"></use></svg></button>
           <nav id="week-strip" class="week-strip" aria-label="Tagesauswahl"></nav>
           <span id="week-range" tabindex="-1" aria-live="polite"></span>
-          <button type="button" class="round-action" id="week-next" aria-label="Nächste Woche"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" class="round-action" id="week-next" aria-label="Nächste Woche"><svg class="ui-icon" data-icon="next" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#next"></use></svg></button>
         </div>
-        <button type="button" class="planner-action" id="show-day-view" data-view="day" hidden><span aria-hidden="true">‹ </span>Zur Tagesansicht</button>
+        <button type="button" class="planner-action" id="show-day-view" data-view="day" hidden><svg class="ui-icon" data-icon="back" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#back"></use></svg>Zur Tagesansicht</button>
       </div>
 
       <div class="planner-layout">
@@ -77,7 +75,7 @@
         <section class="day-detail" aria-label="Ausgewählter Tag">
           <div class="day-card-shell">
             <button type="button" id="day-card" class="day-card"></button>
-            <button type="button" id="day-edit" aria-label="Menü bearbeiten">✎</button>
+            <button type="button" id="day-edit" class="glass-control" aria-label="Menü bearbeiten"><svg class="ui-icon" data-icon="edit" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#edit"></use></svg></button>
             <div id="meal-pages" class="meal-pages" role="group" aria-label="Mahlzeit für ausgewählten Tag">
               <button id="choose-lunch" type="button" data-meal-page="lunch" aria-pressed="false" aria-label="Mittagessen anzeigen"><span class="meal-dot"></span><span>Mittagessen</span></button>
               <button id="choose-dinner" type="button" data-meal-page="dinner" aria-pressed="true" aria-label="Abendessen anzeigen"><span class="meal-dot"></span><span>Abendessen</span></button>
@@ -93,7 +91,7 @@
     </section>
     <section class="screen" id="screen-archive" aria-labelledby="archive-title">
       <div class="section-title"><h1 id="archive-title">Kochbuch</h1></div>
-      <div class="archive-search-row"><div class="search-field"><span aria-hidden="true">⌕</span><input type="search" id="recipe-search" placeholder="Rezepte suchen …" autocomplete="off" aria-label="Rezepte suchen"><button type="button" id="recipe-search-clear" aria-label="Suche leeren" title="Suche leeren" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button id="new-house-recipe" class="archive-add" type="button" aria-label="Rezept erfassen" title="Rezept erfassen" hidden>+</button></div><p id="archive-status" role="status" aria-live="polite"></p>
+      <div class="archive-search-row"><div class="search-field"><svg class="ui-icon" data-icon="search" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#search"></use></svg><input type="search" id="recipe-search" placeholder="Rezepte suchen …" autocomplete="off" aria-label="Rezepte suchen"><button type="button" id="recipe-search-clear" aria-label="Suche leeren" title="Suche leeren" hidden><svg class="ui-icon" data-icon="close" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#close"></use></svg></button></div><button id="new-house-recipe" class="archive-add" type="button" aria-label="Rezept erfassen" title="Rezept erfassen" hidden><svg class="ui-icon" data-icon="add" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#add"></use></svg></button></div><p id="archive-status" role="status" aria-live="polite"></p>
       <div class="filter-row" id="recipe-filters" aria-label="Rezeptfilter"></div>
       <div class="archive-options"><label>Dauer<select id="archive-duration"><option value="all">Alle Rezepte</option><option value="quick">Bis 30 Minuten</option></select></label>
       <label>Sortierung<select id="archive-sort"><option value="title">Name A bis Z</option><option value="title-desc">Name Z bis A</option><option value="time">Kürzeste Dauer</option></select></label></div>
@@ -101,7 +99,7 @@
     </section>
     <section class="screen" id="screen-shopping" aria-labelledby="shopping-title">
       <div class="section-title shopping-heading">
-        <button type="button" id="shopping-back" class="settings-back">‹ Zurück zum Wochenplan</button>
+        <button type="button" id="shopping-back" class="settings-back"><svg class="ui-icon" data-icon="back" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#back"></use></svg>Zurück zum Wochenplan</button>
         <h1 id="shopping-title">Einkauf</h1>
       </div>
       <details class="shopping-period shopping-card">
@@ -169,25 +167,25 @@
           <div class="household-row">
             <label for="household-adults">Erwachsene</label>
             <div class="household-stepper">
-              <button type="button" data-count="adults" data-step="-1" aria-label="Eine erwachsene Person weniger">−</button>
+              <button type="button" data-count="adults" data-step="-1" aria-label="Eine erwachsene Person weniger"><svg class="ui-icon" data-icon="subtract" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#subtract"></use></svg></button>
               <input id="household-adults" type="number" inputmode="numeric" min="0" max="100" step="1" required>
-              <button type="button" data-count="adults" data-step="1" aria-label="Eine erwachsene Person mehr">+</button>
+              <button type="button" data-count="adults" data-step="1" aria-label="Eine erwachsene Person mehr"><svg class="ui-icon" data-icon="add" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#add"></use></svg></button>
             </div>
           </div>
           <div class="household-row">
             <label for="household-children">Kinder</label>
             <div class="household-stepper">
-              <button type="button" data-count="children" data-step="-1" aria-label="Ein Kind weniger">−</button>
+              <button type="button" data-count="children" data-step="-1" aria-label="Ein Kind weniger"><svg class="ui-icon" data-icon="subtract" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#subtract"></use></svg></button>
               <input id="household-children" type="number" inputmode="numeric" min="0" max="100" step="1" required>
-              <button type="button" data-count="children" data-step="1" aria-label="Ein Kind mehr">+</button>
+              <button type="button" data-count="children" data-step="1" aria-label="Ein Kind mehr"><svg class="ui-icon" data-icon="add" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#add"></use></svg></button>
             </div>
           </div>
           <div class="household-row">
             <label for="household-babies">Babys</label>
             <div class="household-stepper">
-              <button type="button" data-count="babies" data-step="-1" aria-label="Ein Baby weniger">−</button>
+              <button type="button" data-count="babies" data-step="-1" aria-label="Ein Baby weniger"><svg class="ui-icon" data-icon="subtract" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#subtract"></use></svg></button>
               <input id="household-babies" type="number" inputmode="numeric" min="0" max="100" step="1" required>
-              <button type="button" data-count="babies" data-step="1" aria-label="Ein Baby mehr">+</button>
+              <button type="button" data-count="babies" data-step="1" aria-label="Ein Baby mehr"><svg class="ui-icon" data-icon="add" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#add"></use></svg></button>
             </div>
           </div>
         </fieldset>
@@ -212,12 +210,12 @@
     </section>
   </main>
   <nav class="bottom-nav primary-nav" aria-label="Hauptnavigation">
-    <button type="button" data-tab="week" class="nav-action" aria-label="Wochenplan" title="Wochenplan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 10h18m-12 4h6m-6 4h4"/></svg></button>
-    <button type="button" data-tab="archive" class="nav-action" aria-label="Kochbuch" title="Kochbuch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.8 6-1.8 9 0 3-1.8 6-1.8 9 0v14c-3-1.8-6-1.8-9 0-3-1.8-6-1.8-9 0zM12 5.5v14"/></svg></button>
+    <button type="button" data-tab="week" class="nav-action glass-control" aria-label="Wochenplan" title="Wochenplan" aria-current="page"><svg class="ui-icon" data-icon="weekly-plan" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#weekly-plan"></use></svg></button>
+    <button type="button" data-tab="archive" class="nav-action glass-control" aria-label="Kochbuch" title="Kochbuch"><svg class="ui-icon" data-icon="cookbook" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#cookbook"></use></svg></button>
   </nav>
   <dialog id="meal-editor" class="meal-editor" aria-labelledby="meal-editor-title">
     <form id="meal-form" novalidate class="meal-form">
-      <div class="editor-head"><h2 id="meal-editor-title" tabindex="-1">Menü planen</h2><button type="button" id="meal-editor-close" aria-label="Schliessen">✕</button></div>
+      <div class="editor-head"><h2 id="meal-editor-title" tabindex="-1">Menü planen</h2><button type="button" id="meal-editor-close" aria-label="Schliessen"><svg class="ui-icon" data-icon="close" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#close"></use></svg></button></div>
       <div class="meal-date-row">
         <label class="editor-date-label" for="meal-date">Datum
           <input id="meal-date" type="date" required>
@@ -234,8 +232,8 @@
         <div id="meal-recipe-line" class="meal-picker">
           <div id="meal-recipe-summary" class="meal-recipe-summary" hidden>
             <output id="meal-recipe-selected" aria-live="polite"></output>
-            <button type="button" class="round-action" id="meal-recipe-clear" aria-label="Rezeptauswahl leeren" title="Rezeptauswahl leeren"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-            <button type="button" class="round-action" id="meal-recipe-change" aria-controls="meal-recipe-search-panel" aria-label="Rezept wechseln" title="Rezept wechseln" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 11.6-3L20 9M4 15l2.9 3A7 7 0 0 0 18.5 15"/></svg></button>
+            <button type="button" class="round-action" id="meal-recipe-clear" aria-label="Rezeptauswahl leeren" title="Rezeptauswahl leeren"><svg class="ui-icon" data-icon="close" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#close"></use></svg></button>
+            <button type="button" class="round-action" id="meal-recipe-change" aria-controls="meal-recipe-search-panel" aria-label="Rezept wechseln" title="Rezept wechseln" aria-expanded="false"><svg class="ui-icon" data-icon="switch-recipe" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#switch-recipe"></use></svg></button>
           </div>
           <div id="meal-recipe-search-panel" class="meal-picker">
             <input id="meal-recipe-search" type="search" autocomplete="off" placeholder="Rezept suchen …" aria-label="Rezept suchen">
@@ -249,16 +247,16 @@
           <p id="meal-portion-note" role="status"></p>
           <label for="meal-need">Portionen für diese Mahlzeit</label>
           <div class="portion-stepper">
-            <button type="button" id="meal-minus" aria-label="Eine halbe Portion weniger">−</button>
+            <button type="button" id="meal-minus" aria-label="Eine halbe Portion weniger"><svg class="ui-icon" data-icon="subtract" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#subtract"></use></svg></button>
             <input id="meal-need" type="text" inputmode="decimal" autocomplete="off" aria-label="Portionen für die Mahlzeit" placeholder="z. B. 2.5">
-            <button type="button" id="meal-plus" aria-label="Eine halbe Portion mehr">+</button>
+            <button type="button" id="meal-plus" aria-label="Eine halbe Portion mehr"><svg class="ui-icon" data-icon="add" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#add"></use></svg></button>
           </div>
           <label class="meal-extra-switch"><input id="meal-extra-enabled" type="checkbox" role="switch"> Zusätzlich für später kochen</label>
           <label id="meal-extra-line" hidden>Zusätzliche Portionen<input id="meal-extra" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="Zusätzliche Portionen"></label>
           <output id="meal-total" aria-live="polite"></output>
         </div>
         <details id="meal-advanced">
-          <summary aria-label="Portionsoptionen" title="Portionsoptionen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M9.9 3h4.2l.7 2.2 1.4.8 2.3-.5 2.1 3.6-1.6 1.7v1.6l1.6 1.7-2.1 3.6-2.3-.5-1.4.8-.7 2.2H9.9l-.7-2.2-1.4-.8-2.3.5-2.1-3.6L5 12.4v-1.6L3.4 9.1l2.1-3.6 2.3.5 1.4-.8z"/></svg></summary>
+          <summary aria-label="Portionsoptionen" title="Portionsoptionen"><svg class="ui-icon" data-icon="settings" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#settings"></use></svg></summary>
           <div class="portion-options editor-fields">
             <label id="meal-servings-line">Kochmenge (Portionen)<input id="meal-servings" type="text" required inputmode="decimal" autocomplete="off" value="1"></label>
             <label id="meal-consumed-line">Verzehr bei dieser Mahlzeit<input id="meal-consumed" type="text" required inputmode="decimal" autocomplete="off"></label>
@@ -284,7 +282,7 @@
   </dialog>
   <dialog id="house-recipe-editor" class="meal-editor" tabindex="-1" autofocus aria-labelledby="house-editor-title">
     <div class="meal-form">
-      <header class="editor-head"><h2 id="house-editor-title">Rezept erfassen</h2><button type="button" id="house-editor-close" aria-label="Schliessen">×</button></header>
+      <header class="editor-head"><h2 id="house-editor-title">Rezept erfassen</h2><button type="button" id="house-editor-close" aria-label="Schliessen"><svg class="ui-icon" data-icon="close" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#close"></use></svg></button></header>
       <div id="house-editor-input" class="editor-fields">
         <div id="house-import">
           <div class="import-modes" role="group" aria-label="Erfassungsart">
@@ -304,8 +302,8 @@
             <input id="import-camera" type="file" accept="image/*" capture="environment" hidden>
             <input id="import-files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden>
             <div class="import-pickers">
-              <button type="button" id="pick-camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg>Fotografieren</button>
-              <button type="button" id="pick-files"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="15" height="14" rx="2"/><path d="m7 5 12-2 2 13M4 17l4-4 3 3 2-2 5 5"/><circle cx="13" cy="11" r="1"/></svg>Mediathek</button>
+              <button type="button" id="pick-camera"><svg class="ui-icon" data-icon="camera" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#camera"></use></svg>Fotografieren</button>
+              <button type="button" id="pick-files"><svg class="ui-icon" data-icon="photo-library" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#photo-library"></use></svg>Mediathek</button>
             </div>
             <ol id="import-page-list" aria-label="Ausgewählte Rezeptseiten"></ol>
             <small><span id="import-count"></span> Fotos werden automatisch optimiert und beim Import an OpenAI gesendet.</small>
@@ -404,28 +402,36 @@
   <dialog id="recipe-dialog" class="recipe-dialog" tabindex="-1" autofocus aria-labelledby="dialog-title">
     <div class="dialog-scroll">
       <header class="dialog-toolbar">
-        <button type="button" id="cooking-exit" hidden>← Zurück zum Rezept</button>
-        <button type="button" id="dialog-close" class="back-btn" aria-label="Rezept schliessen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-        <div class="recipe-toolbar-actions">
-          <button type="button" id="edit-recipe" class="round-action" title="Rezept bearbeiten" aria-label="Rezept bearbeiten" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 16-1 5 5-1L21 7l-4-4L4 16Zm10-10 4 4"/></svg></button>
-          <button type="button" id="print-recipe" class="round-action" title="Rezept drucken" aria-label="Rezept drucken" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM7 11h1"/></svg></button>
-          <div id="recipe-more-actions" hidden>
-            <button type="button" class="round-action" id="recipe-more" aria-label="Weitere Rezeptaktionen" title="Weitere Rezeptaktionen" aria-expanded="false" aria-haspopup="menu" aria-controls="recipe-action-menu">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
-            </button>
-            <div id="recipe-action-menu" role="menu" aria-labelledby="recipe-more" hidden>
-              <button type="button" id="recipe-delete" class="danger-action" role="menuitem" tabindex="-1">Rezept löschen</button>
-            </div>
+        <button type="button" id="cooking-exit" hidden><svg class="ui-icon" data-icon="back" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#back"></use></svg>Zurück zum Rezept</button>
+        <button type="button" id="dialog-close" class="glass-control" aria-label="Rezept schliessen"><svg class="ui-icon" data-icon="back" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#back"></use></svg></button>
+        <div id="recipe-more-actions" hidden>
+          <button type="button" class="glass-control" id="recipe-more" aria-label="Weitere Rezeptaktionen" title="Weitere Rezeptaktionen" aria-expanded="false" aria-haspopup="menu" aria-controls="recipe-action-menu">
+            <svg class="ui-icon" data-icon="more-actions" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#more-actions"></use></svg>
+          </button>
+          <div id="recipe-action-menu" role="menu" aria-labelledby="recipe-more" hidden>
+            <button type="button" id="edit-recipe" role="menuitem" tabindex="-1" hidden><svg class="ui-icon" data-icon="edit" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#edit"></use></svg>Rezept bearbeiten</button>
+            <button type="button" id="print-recipe" role="menuitem" tabindex="-1" hidden><svg class="ui-icon" data-icon="print" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#print"></use></svg>Rezept drucken</button>
+            <a id="dialog-source" role="menuitem" tabindex="-1" target="_blank" rel="noopener noreferrer" hidden><svg class="ui-icon" data-icon="external-link" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#external-link"></use></svg>Originalrezept öffnen</a>
+            <button type="button" id="recipe-delete" class="danger-action" role="menuitem" tabindex="-1" hidden><svg class="ui-icon" data-icon="delete" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#delete"></use></svg>Rezept löschen</button>
           </div>
-          <button type="button" id="dialog-favourite" class="fav-btn" aria-label="Favorit umschalten">♡</button>
         </div>
       </header>
       <div class="dialog-hero" id="dialog-hero" hidden><img id="dialog-image" alt="" decoding="async"></div>
       <div class="dialog-body">
         <span class="eyebrow" id="dialog-category"></span>
-        <h2 id="dialog-title"></h2>
+        <div class="recipe-title-row">
+          <h2 id="dialog-title"></h2>
+          <button type="button" id="dialog-favourite" aria-label="Favorit" aria-pressed="false"><svg class="ui-icon" data-icon="favorite" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#favorite"></use></svg></button>
+        </div>
         <div class="detail-meta" id="dialog-meta"></div>
-        <div class="detail-actions" id="dialog-actions"></div>
+        <div class="detail-actions" id="dialog-actions">
+          <button class="main-action" type="button" id="jump-to-ingredients"><svg class="ui-icon" data-icon="cook-mode" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#cook-mode"></use></svg>Kochmodus starten</button>
+          <div class="recipe-secondary-actions">
+            <button class="bring-action" type="button" id="dialog-bring" aria-expanded="false" aria-controls="dialog-bring-options"><svg class="ui-icon" data-icon="shopping" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#shopping"></use></svg>Bring!</button>
+            <button class="plan-recipe-action" type="button" id="plan-recipe">Zum Wochenplan hinzufügen</button>
+          </div>
+        </div>
+        <p id="dialog-unavailable" class="notice" hidden></p>
         <div id="dialog-bring-options" class="bring-options" hidden>
           <p id="dialog-bring-notice"></p>
           <a class="bring-action" id="dialog-bring-link" target="_blank" rel="noopener noreferrer">Rezept in Bring! öffnen</a>
@@ -434,13 +440,12 @@
           <p id="recipe-bring-status" class="shopping-status" role="status"></p>
           <a class="bring-action" id="dialog-bring-web" href="https://web.getbring.com/" target="_blank" rel="noopener noreferrer">Bring! öffnen</a>
         </div>
-        <div id="dialog-portion-picker" class="portion-picker" role="group" aria-label="Portionenzahl"><button type="button" id="portion-minus" aria-label="Eine halbe Portion weniger">−</button><output id="portion-count" aria-live="polite">3 Portionen</output><button type="button" id="portion-plus" aria-label="Eine halbe Portion mehr">+</button></div>
+        <div id="dialog-portion-picker" class="portion-picker" role="group" aria-label="Portionenzahl"><button type="button" id="portion-minus" aria-label="Eine halbe Portion weniger"><svg class="ui-icon" data-icon="subtract" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#subtract"></use></svg></button><output id="portion-count" aria-live="polite">3 Portionen</output><button type="button" id="portion-plus" aria-label="Eine halbe Portion mehr"><svg class="ui-icon" data-icon="add" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="./assets/tabler/icons-3.61.0.svg#add"></use></svg></button></div>
         <p id="portion-session-note" hidden>Nur für diese Zubereitung</p>
         <details class="detail-section" id="dialog-ingredients-section" open><summary id="ingredients-summary">Zutaten</summary><ul class="detail-ingredients" id="dialog-ingredients"></ul></details>
         <section class="detail-section" id="dialog-description-section" hidden>
           <h3>Beschreibung</h3><p id="dialog-description"></p>
         </section>
-        <a id="dialog-source" target="_blank" rel="noopener noreferrer" hidden>Originalrezept öffnen</a>
         <section class="detail-section" id="dialog-instructions-section"><h3>Zubereitung</h3><ol id="dialog-instructions"></ol></section>
         <details id="dialog-nutrition" class="detail-section nutrition-section" hidden>
           <summary>Nährwerte</summary>

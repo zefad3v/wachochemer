@@ -1,3 +1,4 @@
+import {icon} from './ui-icons.mjs?v=20261223-tabler-recipe71';
 import {nutritionEditor,renderNutrition} from './recipe-nutrition.mjs';
 import {maxPages,preparePage} from './import-pages.mjs?v=20261214-import61';
 import {compressRecipeImage,compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261215-gerichtfoto';
@@ -173,7 +174,7 @@ export function recipeEditor({account,household,findRow,householdRows,onSaved}) 
       }
       const remove=document.createElement('button');
       remove.type='button';remove.setAttribute('aria-label',name+' entfernen');
-      remove.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
+      remove.innerHTML=icon('delete');
       remove.onclick=()=>{pages.splice(index,1);renderPages();feedback(importStatus);};
       li.append(remove);return li;
     }));
