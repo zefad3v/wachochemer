@@ -232,6 +232,7 @@ try{
 
   await go('archive');
   await card.click();
+  await el('recipe-more').click();
   await page.getByRole('button',{name:'Rezept bearbeiten',exact:true}).click();
   assert.equal(await el('house-photo-thumb').getAttribute('src'),savedImage);
   assert.equal(await el('page-crop').isVisible(),false);

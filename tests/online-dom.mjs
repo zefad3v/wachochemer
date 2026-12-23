@@ -302,7 +302,10 @@ await click('house-editor-close');w.document.querySelector('[data-tab=week]').cl
   assert.equal(el('archive-status').textContent,'Rezept gelöscht.');
   assert.equal(w.document.activeElement,el('recipe-search'));
   el('recipe-grid').querySelector('[data-recipe]').click();
-  assert.equal(el('recipe-more-actions').hidden,true);
+  assert.equal(el('recipe-more-actions').hidden,false);
+  assert.equal(el('print-recipe').hidden,false);
+  assert.equal(el('edit-recipe').hidden,true);
+  assert.equal(el('recipe-delete').hidden,true);
   await click('dialog-close');
   w.document.querySelector('[data-tab=week]').click();
 }

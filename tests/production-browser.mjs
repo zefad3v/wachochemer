@@ -260,6 +260,7 @@ await page.locator('#portion-plus').click();
 const href=await page.locator('#dialog-bring-link').getAttribute('href');
 assert.equal(new URL(href).searchParams.get('requestedQuantity'),String(recipe.baseServings+.5));
 await page.evaluate(()=>window.print=()=>{window.printed=true;});
+await page.locator('#recipe-more').click();
 await page.locator('#print-recipe').click();
 assert.equal(await page.evaluate(()=>window.printed),true);
 const portions=await page.locator('#portion-count').textContent();

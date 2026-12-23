@@ -29,7 +29,7 @@ try{
  check(await page.locator('#recipe-dialog').evaluate(el=>el===document.activeElement),'dialog receives focus without title outline');
  check(await page.locator('.dialog-scroll').evaluate(el=>el.scrollTop===0),'opens at scroll start');
  check(await page.locator('#dialog-hero').evaluate(el=>el.offsetHeight===0),'missing photo has no empty hero');
- check(!await page.locator('.plan-recipe-action').count(),'planned recipe hides redundant plan button');
+ check(!await page.locator('.plan-recipe-action:visible').count(),'planned recipe hides redundant plan button');
  const storage=await page.evaluate(()=>JSON.stringify({...localStorage}));
  await page.locator('#portion-plus').click();
  check((await page.locator('#portion-count').innerText()).includes('4.25'),'planned portions can increase by 0.5');
