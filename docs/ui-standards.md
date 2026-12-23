@@ -104,13 +104,13 @@ Die [Referenzkandidaten zu #71 und #72](ui-reference/README.md) verwenden synthe
 
 ## Freigegebene Zielvorgaben für die nächste UI-Iteration (#69, #71, #72)
 
-Produktentscheidung vom 23. Dezember 2026. Dieser Abschnitt beschreibt den nächsten Umsetzungsstand, nicht die bereits veröffentlichte Oberfläche. Bei Widersprüchen mit den oben dokumentierten Bestandsregeln zur Rezeptansicht gelten für die nächste Umsetzung die folgenden Entscheidungen.
+Produktentscheidung vom 23. Dezember 2026, am selben Tag präzisiert. Die aktuelle Symbolvorgabe (1.5 px, grösste Symbole 28 px) ersetzt ausdrücklich die frühere Freigabe von 2 px und 26 px für die Hauptnavigation. Dieser Abschnitt beschreibt den nächsten Umsetzungsstand, nicht die bereits veröffentlichte Oberfläche. Bei Widersprüchen mit den oben dokumentierten Bestandsregeln zur Rezeptansicht gelten für die nächste Umsetzung die folgenden Entscheidungen.
 
 ### Symbolsystem
 
 - Tabler Icons (kostenfreie MIT-lizenzierte SVGs) ist die gemeinsame Symbolbibliothek. Keine kostenpflichtigen Pakete erforderlich. Quelle: https://github.com/tabler/tabler-icons und https://tabler.io/icons. Nur benötigte Original-SVGs beziehungsweise deren Pfade lokal und versionsgebunden einbinden, MIT-Lizenzhinweis mitliefern, keine externe CDN-Abhängigkeit und keine vollständige Icon-Bibliothek laden. Ein zentraler Symbolbestand mit eindeutigen Namen; gleiche Funktion verwendet dasselbe Symbol.
-- Einheitlicher Outline-Stil mit freigegebener Strichstärke 2 im 24 × 24 SVG-Raster. Gefüllte Variante gezielt zur Zustandsanzeige (Favorit). Icons ohne sichtbare Beschriftung haben einen zugänglichen Namen; dekorative Symbole werden für Screenreader ausgeblendet.
-- 24 px ist ein vorläufiges Ausgangsmass, kein universell freigegebenes Endmass. Je nach Komponentengrösse und visueller Hierarchie anpassen. Startwerte zur visuellen Abnahme: Standardaktion 24 px, Hauptnavigation 26 px; schwebende Schaltflächen 48 × 48 px, Navigation 54 × 54 px. Die bestehende Mindest-Touchfläche 44 × 44 CSS-Pixel und 8 px Abstand bleiben verbindlich. Keine kleinere Touchfläche wegen eines kleineren Symbols. Abweichungen anhand realer Ansichten begründen. Fabian beurteilt die endgültigen Symbol- und Komponentengrössen nach Implementierung auf dem iPhone.
+- Einheitlicher Outline-Stil mit freigegebener Strichstärke 1.5 px als visuelle Zielvorgabe im 24 × 24 SVG-Raster. Strichstärke zentral steuern und die tatsächliche Darstellung auch bei abweichender Symbolgrösse prüfen; unbeabsichtigte Verdickung durch Skalierung vermeiden. Gefüllte Variante gezielt zur Zustandsanzeige (Favorit). Icons ohne sichtbare Beschriftung haben einen zugänglichen Namen; dekorative Symbole werden für Screenreader ausgeblendet.
+- 24 px ist ein vorläufiges Ausgangsmass, kein universell freigegebenes Endmass. Je nach Komponentengrösse und visueller Hierarchie anpassen. Startwerte zur visuellen Abnahme: Standardaktion 24 px, grösste Symbole (insbesondere Hauptnavigation) 28 px; kleinere Inline-Symbole nach Komponente. Schwebende Schaltflächen 48 × 48 px, Navigation 54 × 54 px. Die bestehende Mindest-Touchfläche 44 × 44 CSS-Pixel und 8 px Abstand bleiben verbindlich. Keine kleinere Touchfläche wegen eines kleineren Symbols. Abweichungen anhand realer Ansichten begründen. Fabian beurteilt die endgültigen Symbol- und Komponentengrössen nach Implementierung auf dem iPhone; 28 px bleibt bis dahin anpassbar.
 - Initiale Symbolzuordnung für die Umsetzung (konkrete Basisauswahl, keine abschliessende Freigabe jedes Einzelicons):
 
 | Funktion | Tabler-Name |
@@ -136,6 +136,8 @@ Weitere für die vorhandene Oberfläche erforderliche Symbole bei der Implementi
 - Vorläufige Grössen und Abstände auf die tatsächlichen Komponenten abstimmen. Referenzbilder und iPhone-Checkliste in #69/#71 aktualisieren; die visuelle Geräteabnahme bleibt offen.
 
 ### Abnahme der nächsten Iteration
+
+Stand 23. Dezember 2026: Die persönliche Geräteabnahme ist derzeit nicht möglich. Alle folgenden Schritte bleiben offen, bis die Umsetzung und die jeweils erforderliche Prüfung tatsächlich erfolgt sind. Die ausstehende visuelle Abnahme blockiert die freigegebene technische Umsetzung und Veröffentlichung nicht, sofern alle erforderlichen automatisierten Prüfungen erfolgreich sind und keine sicherheitsrelevante Geräteprüfung fehlt.
 
 - [ ] Herz rechts beim Rezepttitel: sichtbar nur als Symbol, Favoritenstatus umschaltbar, auch mit langem Titel; Touchfläche und Fokus geprüft.
 - [ ] Drei-Punkte-Menü: verfügbare Aktionen, Löschschutz, Rückfokus; Kochmodus, Bring! und Einplanen bleiben funktional erreichbar.
