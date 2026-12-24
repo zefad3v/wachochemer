@@ -148,6 +148,28 @@ Produktentscheidung vom 23. Dezember 2026, am selben Tag präzisiert. Die aktuel
 - Kochmodus bleibt direkt als Primäraktion erreichbar. Bring! und Einplanen sind kompakte gleichrangige Aktionen gleicher Breite; bei zu wenig Platz stapeln. Keine Änderung am bestehenden Bring!-Backend oder Transferverfahren. Lange Titel dürfen das Herz nicht verdrängen.
 - Zutaten, Beschreibung, Zubereitung und Nährwerte verwenden einheitliche Abschnittstitel von 20 px. Der normale Rezepttext misst 16 px. Der Kochmodus behält grössere Zutaten und Zubereitungsschritte. Kontur, Fläche, Transparenz, Weichzeichner, Schatten und Zustände der schwebenden Schaltflächen kommen aus den gemeinsamen CSS-Tokens. Ohne Weichzeichner oder bei reduzierter Transparenz liefert die deckende Fläche den Kontrast. Vorläufige Grössen und Abstände auf die tatsächlichen Komponenten abstimmen. Referenzbilder und iPhone-Checkliste in #69/#71 aktualisieren; die visuelle Geräteabnahme bleibt offen.
 
+### Liquid Glass: freigegebene Zielwerte (24. Dezember 2026, #69/#72)
+
+Fabian hat im interaktiven Einstellmodell folgende Werte ausgewählt. Sie ersetzen die bisherigen provisorischen Glaseinstellungen als Ziel für die nächste UI-Iteration; sie beschreiben noch nicht den veröffentlichten Stand.
+
+| Parameter | Zielwert |
+| --- | --- |
+| Deckkraft der Glasfläche (Alpha der Tönung) | 50 % |
+| Hintergrund-Weichzeichner (backdrop-filter) | 2 px |
+| Hintergrund-Farbsättigung | 140 % |
+| Deckkraft der Glaskontur | 5 % |
+| Deckkraft des Lichtreflexes | 10 % |
+| Deckkraft des äusseren Schattens | 75 % |
+| Radius der Hauptnavigation | 27 px |
+| Deckkraft der aktiven Glasfläche (Alpha der aktiven Tönung) | 30 % |
+
+- Gemeinsame, zentral definierte CSS-Tokens für Glasschaltflächen und Kochbuch-Glasflächen verwenden. Die Werte beziehen sich auf die jeweiligen Farben/Filter, nicht auf die globale `opacity` des Bedienelements; Symbole und Texte bleiben vollständig sichtbar. Der Glasfilter kombiniert `blur(2px) saturate(140%)`. Schattenwert ist der Alpha-Wert des äusseren dunklen Schattens, Lichtreflex der Alpha-Wert des separaten Highlights.
+- Die Hauptnavigation (Variante A, zwei reine Symbole) behält in aktivem und inaktivem Zustand dieselbe Form und Grösse. Radius 27 px entspricht bei der vorläufigen Grösse 54 × 54 px einem Kreis. Bei kompakter 48 × 48 px Darstellung Radius auf maximal die halbe Kantenlänge begrenzen, ohne zustandsbedingten Formwechsel. Aktiver Zustand erhält eine unterscheidbare Tönung und bleibt auch ohne Farbe erkennbar; `aria-current`, Kontrast und Fokus beibehalten. Kein deckender aktiver Button als Standard.
+- Das Einstellmodell verwendete als Beispiel eine dunkle grüne Tönung (RGB 25/48/34), eine hellere aktive Tönung (RGB 167/205/129), einen hellen Rand, einen weissen Reflex und einen schwarzen Schlagschatten (0 6px 15px). Diese Modellfarben und Schattengeometrie sind Ausgangspunkte, keine zusätzlich separat freigegebenen Farbwerte. Die endgültige Auswahl auf echten Hintergründen prüfen.
+- Die gespeicherten Parameter sind Gestaltungs-Zielwerte, kein Nachweis der Lesbarkeit. Auf hellen und dunklen Rezeptfotos, gleichförmigen Flächen und in der tatsächlichen Navigation prüfen; Textkontrast mindestens 4.5:1 (grosse Schrift 3:1), erforderliche Bedienindikatoren und Fokus mindestens 3:1. Bei fehlendem Backdrop-Filter oder reduzierter Transparenz eine ausreichend deckende Alternative verwenden, insbesondere bei nicht unterstützten Safari-Versionen. Keine fehlerkaschierende Änderung der Zielwerte; notwendige Abweichungen begründen und zur visuellen Abnahme vorlegen.
+- Favoritenherz am Rezepttitel bleibt ausdrücklich ohne sichtbare Buttonfläche oder Glasschatten. Mindest-Touchflächen, Abstände und Tabler-Symbolvorgaben unverändert. Keine globale Übernahme des 27-px-Radius für Karten, Dialoge oder alle anderen Komponenten.
+- Vor Veröffentlichung relevante technische Prüfungen gemäss AGENTS.md; Referenzbilder erst nach Umsetzung und persönliche iPhone-Abnahme in Safari und installierter PWA offen. Die übrigen Fragen zu Dialog/Seite, Portionen-Pille und kompakten Rezeptaktionen bleiben separat offen (#71).
+
 ### Abnahme der nächsten Iteration
 
 Stand 23. Dezember 2026: Die persönliche Geräteabnahme ist derzeit nicht möglich. Alle folgenden Schritte bleiben offen, bis die Umsetzung und die jeweils erforderliche Prüfung tatsächlich erfolgt sind. Die ausstehende visuelle Abnahme blockiert die freigegebene technische Umsetzung und Veröffentlichung nicht, sofern alle erforderlichen automatisierten Prüfungen erfolgreich sind und keine sicherheitsrelevante Geräteprüfung fehlt.
