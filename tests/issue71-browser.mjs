@@ -23,6 +23,8 @@ const server = createServer(async (req,res) => {
 });
 
 const title = 'Rosenkohl-Spaghetti mit geröstetem Knoblauch und Zitrone';
+const sprite = await readFile(resolve(root,'prototype/assets/tabler/icons-3.61.0.svg'),'utf8');
+const spriteIds = new Set([...sprite.matchAll(/<symbol\s+id="([^"]+)"/g)].map(match=>match[1]));
 const recipeRows = [{
   id:'layout', revision:1,
   draft:{
@@ -42,7 +44,7 @@ const account = `
     onSnapshot({
       householdId:'fixture', recipeRows:${JSON.stringify(recipeRows)},
       plan:{version:2,entries:{
-        '2026-12-16|dinner':{type:'recipe',recipeId:'haushalt-layout',cookedServings:4,consumedServings:4}
+        '2026-12-31|dinner':{type:'recipe',recipeId:'haushalt-layout',cookedServings:4,consumedServings:4}
       }}, revisions:{},
       household:{adults:2,children:0,babies:0,adultsShare:1,childrenShare:1,babiesShare:0}
     });
@@ -60,10 +62,16 @@ const profiles = [
 ];
 const shots = process.env.SCREENSHOTS;
 if (shots) await mkdir(shots,{recursive:true});
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true});
+const browser = await chromium.launch({
+  executablePath:process.env.CHROMIUM_PATH,headless:true,
+  ...(process.env.APP_BASE_URL&&process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{}),
+});
 
 try {
   await new Promise(done => server.listen(0,'127.0.0.1',done));
+  const localBase = 'http://127.0.0.1:'+server.address().port+'/prototype/';
+  const appBase = process.env.APP_BASE_URL ? (process.env.APP_BASE_URL.endsWith('/')?process.env.APP_BASE_URL:process.env.APP_BASE_URL+'/') : localBase;
+  const appOrigin = new URL(appBase).origin;
   for (const [name,width,height] of profiles) {
     const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
     const errors = [];
@@ -79,10 +87,16 @@ try {
     const noOverflow = () => page.evaluate(() =>
       document.documentElement.scrollWidth <= innerWidth &&
       document.querySelector('.dialog-scroll').scrollWidth <= document.querySelector('.dialog-scroll').clientWidth);
-    await page.clock.setFixedTime(new Date(2026,11,16,12));
-    await page.route('**/account.mjs*', route => route.fulfill({contentType:'text/javascript',body:account}));
-    await page.goto('http://127.0.0.1:'+server.address().port+'/prototype/');
-    await el('help-close').click();
+    await page.clock.setFixedTime(new Date(2026,11,31,12));
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== appOrigin) return route.abort();
+      if (url.pathname.endsWith('/account.mjs')) return route.fulfill({contentType:'text/javascript',body:account});
+      return route.continue();
+    });
+    await page.goto(appBase);
+    await el('app').waitFor({state:'visible'});
+    if (await el('help-dialog').isVisible()) await el('help-close').click();
 
     if (await el('screen-week').getAttribute('data-view') !== 'day') {
       await page.locator('button[data-view=day]').click();
@@ -111,7 +125,7 @@ try {
     await el('day-card').click();
     await el('recipe-dialog').waitFor();
     assert.equal(await el('dialog-title').textContent(),title);
-    assert.equal(await el('dialog-actions').locator('.plan-recipe-action:visible').count(),0);
+    assert.equal(await el('plan-recipe').isVisible(),false);
     await el('dialog-close').click();
     await weekView.click();
     assert.equal(await el('screen-week').getAttribute('data-view'),'week');
@@ -121,6 +135,35 @@ try {
     await nextWeek.click();
     assert.equal(await el('screen-week').getAttribute('data-view'),'week');
     assert.equal(await el('week-overview').locator('.day-select').count(),7);
+    const checkDisplayedWeek = async (startDay,offset=0) => {
+      const expected = await page.evaluate(({start,weekOffset}) => {
+        const date = new Date(2026,11,31,12);
+        date.setDate(date.getDate()-(date.getDay()-start+7)%7+weekOffset*7);
+        return Array.from({length:7},(_,i)=>{
+          const day = new Date(date); day.setDate(day.getDate()+i);
+          return new Intl.DateTimeFormat('de-CH',{weekday:'long'}).format(day)+', '+
+            new Intl.DateTimeFormat('de-CH',{day:'numeric',month:'short'}).format(day);
+        });
+      },{start:startDay,weekOffset:offset});
+      const actual = await el('week-strip').locator('button[data-day]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label').split(', ').slice(0,2).join(', ')));
+      assert.deepEqual(actual,expected,'configured start '+startDay+' renders seven consecutive local days');
+    };
+    for (const startDay of [0,1,2,3,4,5,6]) {
+      await el('start-day').evaluate((node,value)=>{node.value=String(value);node.dispatchEvent(new Event('change',{bubbles:true}))},startDay);
+      await checkDisplayedWeek(startDay);
+    }
+    await el('start-day').evaluate(node=>{node.value='4';node.dispatchEvent(new Event('change',{bubbles:true}))});
+    await el('week-prev').click();
+    await el('week-prev').click();
+    const browsedWeek = await el('week-strip').locator('button[data-day]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')));
+    await el('show-day-view').click();
+    await el('plan-next-week').click();
+    const afterRelativeNext = await el('week-strip').locator('button[data-day]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')));
+    assert.notDeepEqual(afterRelativeNext,browsedWeek);
+    await checkDisplayedWeek(4,-1);
+    await el('show-day-view').click();
+    await el('plan-next-week').click();
+    await checkDisplayedWeek(4,0);
     assert(await noOverflow());
     await capture('wochenansicht');
 
@@ -139,11 +182,11 @@ try {
         cooking,bring,plan,edit,print,el('dialog-ingredients-section'),
         el('dialog-description-section'),el('dialog-instructions-section'),el('dialog-nutrition'),
       ].map(rect));
-    assert.equal(primary.left,subA.left);
     assert.equal(primary.left,ingredients.left);
-    assert(primary.right<=ingredients.right);
-    assert(primary.bottom+8<=subA.top);
-    assert(subA.height>=44 && subB.height>=44);
+    assert(primary.right<=ingredients.right && primary.height>=44);
+    assert(subA.width>=44 && subA.height>=44);
+    assert(subB.width>=44 && subB.height>=44);
+    assert.equal(await plan.isVisible(),true);
     const moreTarget = await rect(more);
     assert(moreTarget.width>=44 && moreTarget.height>=44);
     const favouriteTarget = await rect(favourite);
@@ -165,12 +208,8 @@ try {
     assert.equal(await favourite.getAttribute('aria-pressed'),'false');
     assert.equal(await favourite.getAttribute('aria-label'),'Favorit');
     assert.equal(subA.width,subB.width);
-    if (width>=360) {
-      assert.equal(subA.top,subB.top);
-      assert(subA.right+8<=subB.left);
-    } else {
-      assert(subA.bottom+8<=subB.top);
-    }
+    assert.equal(subA.top,subB.top);
+    assert(subA.right+8<=subB.left);
     assert(ingredients.bottom<=description.top && description.bottom<=steps.top && steps.bottom<=nutrition.top);
     assert(await noOverflow());
     await capture('rezept');
@@ -181,8 +220,10 @@ try {
     assert.equal(await more.getAttribute('aria-expanded'),'true');
     assert.equal(await el('recipe-action-menu').evaluate(node=>getComputedStyle(node).rowGap),'8px');
     assert(await menuItems.first().evaluate(node=>node===document.activeElement));
+    assert(await menuItems.evaluateAll(nodes=>nodes.filter(node=>!node.hidden).every(node=>!node.textContent.trim()&&node.querySelector('svg.ui-icon'))));
     await page.keyboard.press('End');
     assert(await menuItem.evaluate(node=>node===document.activeElement));
+    assert.notEqual(await menuItem.evaluate(node=>getComputedStyle(node).backgroundColor),'rgb(75, 40, 36)');
     await page.keyboard.press('Escape');
     assert.equal(await more.getAttribute('aria-expanded'),'false');
     assert(await more.evaluate(node=>node===document.activeElement));
@@ -225,7 +266,7 @@ try {
     await el('house-recipe-editor').waitFor();
     assert.equal(await el('house-recipe-form').locator('[name=title]').inputValue(),title);
     await el('house-editor-close').click();
-    await archiveCard.click();
+    await el('recipe-dialog').waitFor();
     await plan.click();
     await el('meal-editor').waitFor();
     assert.equal(await el('meal-recipe').inputValue(),'haushalt-layout');
@@ -233,12 +274,34 @@ try {
     assert(iconInventory.length>0);
     for(const icon of iconInventory){
       assert(icon.name,'every icon has a semantic name');
-      assert.equal(icon.href?.startsWith('./assets/tabler/icons-3.61.0.svg#'),true,icon.name+' uses the pinned local sprite');
+      assert.equal(icon.href?.startsWith('./assets/tabler/icons-3.61.0.svg'),true,icon.name+' uses the pinned local sprite');
+      const symbol=icon.href?.split('#')[1];
+      assert(spriteIds.has(symbol),icon.name+' exists in the pinned local sprite catalog');
     }
     assert.deepEqual(errors,[]);
     console.log('PASS '+name+' '+width+'×'+height);
     await page.close();
   }
+  const touchContext = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  const touchPage = await touchContext.newPage();
+  await touchPage.clock.setFixedTime(new Date(2026,11,31,12));
+  await touchPage.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!==appOrigin)return route.abort();
+    if(url.pathname.endsWith('/account.mjs'))return route.fulfill({contentType:'text/javascript',body:account});
+    return route.continue();
+  });
+  await touchPage.goto(appBase);
+  await touchPage.locator('#app').waitFor({state:'visible'});
+  if(await touchPage.locator('#help-dialog').isVisible())await touchPage.locator('#help-close').click();
+  await touchPage.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Kochbuch'}).tap();
+  await touchPage.locator('.archive-card').filter({hasText:title}).tap();
+  const touchMore=touchPage.locator('#recipe-more');
+  await touchMore.tap();
+  assert.equal(await touchMore.getAttribute('aria-expanded'),'true');
+  await touchMore.tap();
+  assert.equal(await touchMore.getAttribute('aria-expanded'),'false');
+  await touchContext.close();
 } finally {
   await browser.close();
   server.close();

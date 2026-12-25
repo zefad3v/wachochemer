@@ -40,6 +40,6 @@ test('legacy warnings are collapsed instead of stretching the main screen',()=>{
  assert.match(app,/function updatePlanNotice\(error=null\)/);
  assert.match(app,/details\.hidden=!error&&issues\.length===0/);
  assert.match(app,/const button=event\.target\.closest\("\[data-review-key\]"\)/);
- assert.match(app,/openMealEditor\(date,meal\)/);
+ assert.match(app,/openMealEditor\(date,meal,null,button\)/);
  assert.match(css,/\.plan-review\[hidden\]\{display:none!important\}/);
 });
