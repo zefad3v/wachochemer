@@ -13,6 +13,14 @@
     <path d="M7.01 17h.005" vector-effect="non-scaling-stroke"/>
     <path d="M10.01 17h.005" vector-effect="non-scaling-stroke"/>
   </symbol>
+  <symbol id="plan-recipe" viewBox="0 0 24 24">
+    <path d="M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5" vector-effect="non-scaling-stroke"/>
+    <path d="M16 3v4" vector-effect="non-scaling-stroke"/>
+    <path d="M8 3v4" vector-effect="non-scaling-stroke"/>
+    <path d="M4 11h16" vector-effect="non-scaling-stroke"/>
+    <path d="M16 19h6" vector-effect="non-scaling-stroke"/>
+    <path d="M19 16v6" vector-effect="non-scaling-stroke"/>
+  </symbol>
   <symbol id="cookbook" viewBox="0 0 24 24">
     <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" vector-effect="non-scaling-stroke"/>
     <path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" vector-effect="non-scaling-stroke"/>

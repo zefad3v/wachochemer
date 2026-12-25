@@ -1,4 +1,4 @@
-import {icon} from './ui-icons.mjs?v=20261223-tabler-recipe71';
+import {icon} from './ui-icons.mjs?v=20261225-ui-iteration';
 import {sessionStorageChoice} from './auth-session.mjs';
 import {backendConfig} from './backend-config.js';
 import {SharedHousehold, unwrap} from '../src/storage/shared-household.mjs?v=20261122-alpha';
@@ -108,12 +108,13 @@ const settings = `
   </details>
 </section>`;
 
-export async function startAccount({onSnapshot, onLock, onImport}) {
+export async function startAccount({onSnapshot, onLock, onImport, onOpenTask, onBack}) {
   document.body.insertAdjacentHTML('afterbegin', html);
   document.querySelector('#household-form').insertAdjacentHTML('afterend', settings);
   document.querySelector('.settings-note').textContent = 'Dein Haushalt und der Wochenplan werden online gespeichert. Die Anzeigeeinstellungen gelten für diesen Browser.';
   // Account tasks get separate panels, with a stable full-width navigation list.
   const account = document.getElementById('account-settings');
+  const settingsPage = document.getElementById('screen-settings');
   const navigation = document.createElement('nav');
   navigation.className = 'account-navigation';
   navigation.setAttribute('aria-label', 'Kontoeinstellungen');
@@ -124,14 +125,35 @@ export async function startAccount({onSnapshot, onLock, onImport}) {
     const panel = document.createElement('section');
     panel.className = 'account-task'; panel.hidden = true;
     const heading = document.createElement('h3'); heading.textContent = label; heading.tabIndex = -1;
-    const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Kontoeinstellungen';
-    back.addEventListener('click', () => { panel.hidden = true; navigation.hidden = false; open.focus(); });
+    const back = document.createElement('button'); back.type = 'button';
+    back.className = 'glass-control page-back';
+    back.setAttribute('aria-label', 'Zurück zu den Kontoeinstellungen');
+    back.title = 'Zurück zu den Kontoeinstellungen';
+    back.innerHTML = icon('back');
+    const close = () => {
+      panel.hidden = true;
+      navigation.hidden = false;
+      account.classList.remove('account-task-open');
+      settingsPage.classList.remove('account-task-open');
+    };
+    back.addEventListener('click', () => {
+      if (onBack) onBack();
+      else { close(); open.focus({preventScroll:true}); }
+    });
     panel.append(back, heading, ...detail.childNodes);
     const open = document.createElement('button'); open.type = 'button'; open.textContent = label;
     open.insertAdjacentHTML('beforeend', icon('next'));
     open.addEventListener('click', () => {
+      if (!panel.hidden || document.getElementById('app').hidden) return;
+      onOpenTask?.({name:'account-task',origin:open,canClose:()=>!busy,close});
       account.querySelectorAll('.account-task').forEach(task => task.hidden = true);
-      navigation.hidden = true; panel.hidden = false; heading.focus({preventScroll:true});
+      navigation.hidden = true;
+      account.classList.add('account-task-open');
+      settingsPage.classList.add('account-task-open');
+      panel.hidden = false;
+      document.querySelector('main').scrollTop = 0;
+      if (window.scrollY) window.scrollTo({top:0,behavior:'instant'});
+      heading.focus({preventScroll:true});
     });
     navigation.append(open); detail.replaceWith(panel);
   }
