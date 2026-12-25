@@ -25,7 +25,8 @@ test('meal editor shows leftover reminder and does not claim failed persistence'
 
 test('settings returns to previous tab and archive layout remains stable during search',()=>{
  assert.match(html,/id="settings-back"/);
- assert.match(js,/if\(tab==="settings"&&state\.tab==="settings"\)tab=state\.returnTab/);
+ assert.match(js,/function openTabPage\(tab,origin,canClose\)/);
+ assert.match(js,/close:\(\)=>showTab\(previous,\{preserveView:true\}\)/);
  assert.match(js,/grid\.classList\.remove\("search-results"\)/);
  assert.match(js,/byId\("settings-back"\)\.addEventListener/);
 });

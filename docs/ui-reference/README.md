@@ -1,6 +1,6 @@
 # Visuelle Referenzkandidaten für #71 und #72
 
-Die [Referenzkandidaten vom 23. Dezember 2026](2026-12-23-tabler/README.md) zeigen die Tabler-Symbole und die neue Rezeptansicht. Die nachfolgenden Aufnahmen zeigen den Stand vom 17. Dezember 2026.
+Die [Referenzkandidaten vom 25. Dezember 2026](2026-12-25-actions/README.md) zeigen die gemeinsame Iteration nach Gerätefeedback und enthalten die Checkliste für das iPhone. Die [Referenzkandidaten vom 23. Dezember 2026](2026-12-23-tabler/README.md) zeigen die Tabler-Symbole und die neue Rezeptansicht. Die nachfolgenden Aufnahmen zeigen den Stand vom 17. Dezember 2026.
 
 **Freigabestatus aller Bilder: zur Abnahme vorgelegt.** Erst nach gemeinsamer Abnahme in #69 gelten die Bilder als Soll-Referenzen.
 

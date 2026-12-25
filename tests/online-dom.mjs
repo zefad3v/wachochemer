@@ -317,7 +317,7 @@ const taskPanel=el('account-settings').querySelector('.account-task');
 taskPanel.dispatchEvent(Object.assign(new w.Event('touchstart',{bubbles:true}),{touches:[{clientX:20,clientY:250}]}));
 taskPanel.dispatchEvent(Object.assign(new w.Event('touchend',{bubbles:true}),{changedTouches:[{clientX:150,clientY:255}]}));
 assert.equal(el('account-settings').querySelector('.account-task').hidden,true);
-// The shortcut targets next calendar week regardless of the browsed week and performs no writes.
+// The shortcut advances one week from the currently browsed week and performs no writes.
 const beforeShortcut=JSON.stringify(data);
 await click('week-prev');await click('week-prev');
 w.document.querySelector('button[data-view=day]').click();
@@ -339,9 +339,12 @@ assert.equal(scrolls.at(-1).top,0);
 await click('plan-next-week');
 assert.equal(el('day-week-actions').hidden,true);
 const targetRange=el('week-range').textContent;
-const nextThursday=new Date();
-nextThursday.setDate(nextThursday.getDate()+((4-nextThursday.getDay()+7)%7||7));
-assert.equal(el('week-strip').querySelector('[data-day="0"] strong').textContent,String(nextThursday.getDate()));
+function expectedFirstDay(offset){
+ const date=new Date();date.setHours(12,0,0,0);
+ date.setDate(date.getDate()-(date.getDay()-4+7)%7+offset*7);
+ return date;
+}
+assert.equal(el('week-strip').querySelector('[data-day="0"] strong').textContent,String(expectedFirstDay(-1).getDate()));
 assert.equal(el('screen-week').dataset.view,'week');
 assert.equal(el('week-strip').querySelector('[data-day="0"]').getAttribute('aria-pressed'),'true');
 assert.equal(w.document.activeElement,el('week-range'));
@@ -349,7 +352,8 @@ await click('week-next');
 w.document.querySelector('button[data-view=day]').click();
 assert.equal(el('day-week-actions').hidden,false);
 await click('plan-next-week');
-assert.equal(el('week-range').textContent,targetRange);
+assert.notEqual(el('week-range').textContent,targetRange);
+assert.equal(el('week-strip').querySelector('[data-day="0"] strong').textContent,String(expectedFirstDay(1).getDate()));
 assert.equal(JSON.stringify(data),beforeShortcut);
 w.document.querySelector('[data-tab=settings]').click();
 fill('household-adults','2');fill('household-children','1');await submit('household-form');

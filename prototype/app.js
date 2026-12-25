@@ -1,6 +1,6 @@
 "use strict";
-import {icon} from './ui-icons.mjs?v=20261223-tabler-recipe71';
-import {cloudEnabled,startAccount} from "./account.mjs?v=20261223-tabler-recipe71";
+import {icon} from './ui-icons.mjs?v=20261225-ui-iteration';
+import {cloudEnabled,startAccount} from "./account.mjs?v=20261225-ui-iteration";
 import {fetchArchiveData,archiveEntries,filterArchive} from "./catalog.mjs";
 import {displayClass,viewForClass,moveDay,swipeDirection} from "./responsive-planner.mjs";
 import {addDays,parseDay,mealKey,mealFor,datesBetween,shoppingWindow} from "./planner.mjs?v=20261218-shopping73";
@@ -10,7 +10,9 @@ import {loadPlan,storePlan,restorePlan} from "../src/storage/meal-plan.mjs";
 import {buildTransferManifest,buildShoppingExportItems,prepareRecipeImport,recipeImportUrl} from "../src/integrations/bring.mjs?v=20261218-shopping73";
 import {bindBringTransfer} from "./bring-transfer.mjs";
 import {householdRecipe,setRecipeSourceLink} from './household-recipes.mjs?v=20261216-import70';
-import {recipeEditor} from './recipe-editor.mjs?v=20261223-tabler-recipe71';
+import {recipeEditor} from './recipe-editor.mjs?v=20261225-ui-iteration';
+import {bindStepper} from './stepper.mjs?v=20261225-ui-iteration';
+import {backNavigation} from './back-navigation.mjs?v=20261225-ui-iteration';
 import {renderNutrition} from './recipe-nutrition.mjs';
 import {mealLabels,mealKeyLabel,planDateLabel,unitLabels} from "../locales/format-de-CH.mjs?v=20261203-can";
 let publicRecipes=[],publicNames={},editor;
@@ -22,7 +24,7 @@ import {recipeImages,imageFor} from "./recipe-images.mjs?v=20261119-photos";
 const archiveImages=recipeImages;
 
 const state={
- tab:"week",returnTab:"week",current:0,weekOffset:0,startDay:4,activeRecipeId:null,plannedServings:null,recipeViewServings:null,servings:{},
+ tab:"week",current:0,weekOffset:0,startDay:4,activeRecipeId:null,plannedServings:null,recipeViewServings:null,servings:{},
  recipes:{},names:{},archiveEntries:[],archiveStatus:"loading",favorites:new Set(),filter:"all",query:"",sort:"title",duration:"all",
  plan:{version:2,entries:{}},editingDate:null,shopping:null,extras:[],selectedMeal:null
 };
@@ -44,6 +46,43 @@ const savedExtras=readSaved("wachochemer:shoppingExtras",[]);
 state.extras=!cloudEnabled&&Array.isArray(savedExtras)?savedExtras.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string").slice(0,200):[];
 const byId=id=>document.getElementById(id);
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const navigation=backNavigation(window,views=>byId("app").classList.toggle("is-subpage",views.some(view=>view.page)));
+if("scrollRestoration" in window.history)window.history.scrollRestoration="manual";
+
+function position(){
+ return {main:byId("main").scrollTop,document:window.scrollY};
+}
+function restorePosition(scroll){
+ byId("main").scrollTop=scroll.main;
+ if(window.scrollY!==scroll.document)window.scrollTo({top:scroll.document,behavior:"instant"});
+}
+function restoreFocus(origin){
+ const visible=element=>element?.isConnected&&!element.closest("[hidden]")&&
+  (element.getClientRects().length || !document.documentElement.clientWidth);
+ if(visible(origin)){
+  origin.focus({preventScroll:true});
+  return;
+ }
+ const attribute=["data-recipe","data-edit-day","data-review-key"].find(name=>origin?.hasAttribute(name));
+ const replacement=attribute&&[...document.querySelectorAll("["+attribute+"]")]
+  .find(element=>element.getAttribute(attribute)===origin.getAttribute(attribute)&&visible(element));
+ const fallback=origin?.id==="prepare-bring"?byId("week-more"):
+  state.tab==="archive"?byId("recipe-search"):byId("day-card");
+ (replacement||fallback)?.focus({preventScroll:true});
+}
+function enterView({name,origin,close,canClose,page=true}){
+ const scroll=position();
+ navigation.open({name,page,canClose,close:restore=>{
+  close?.();
+  if(restore){restorePosition(scroll);restoreFocus(origin);}
+ }});
+}
+function enterDialog({dialog,origin,page=false,canClose,onClose}){
+ enterView({name:dialog.id,origin,page,canClose,close:()=>{
+  if(dialog.open)dialog.close();
+  onClose?.();
+ }});
+}
 function moneyLike(n){return Number(n).toLocaleString("de-CH",{maximumFractionDigits:2})}
 function scaledQuantity(quantity,unit,factor){
  if(quantity===null)return null;
@@ -107,35 +146,30 @@ const displayedMeal=()=>{
  if(calendarDay!==localToday()){calendarDay=localToday();state.selectedMeal=null}
  return state.selectedMeal||mealForTime();
 };
-function showTab(tab){
- if(state.tab==="settings" && (tab!=="settings" || state.returnTab) && householdDirty){
-  if(!confirm("Ungespeicherte Änderungen am Haushalt verwerfen?"))return;
-  householdDirty=false;
-  if(state.household){
-   for(const field of ["adults","children","babies","adultsShare","childrenShare","babiesShare"])
-    byId("household-"+field).value=state.household[field];
-   byId("household-form").dispatchEvent(new Event("household-refresh"));
-  }
- }
- if(tab==="settings"&&state.tab==="settings")tab=state.returnTab||"week";
- else if(tab==="settings")state.returnTab=state.tab;
- byId("screen-archive").classList.remove("search-hidden");
+function showTab(tab,{preserveView=false}={}){
+ if(!preserveView)byId("screen-archive").classList.remove("search-hidden");
  state.tab=tab;
  byId("app").dataset.tab=tab;
  byId("week-actions").hidden=tab!=="week";
  byId("week-more").setAttribute("aria-expanded","false");
  byId("mobile-page-title").textContent=({week:"Wochenplan",archive:"Kochbuch",shopping:"Einkauf",settings:"Einstellungen"})[tab];
  document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+tab));
- document.querySelectorAll("[data-tab]").forEach(el=>{
+ document.querySelectorAll("button[data-tab]").forEach(el=>{
    const yes=el.dataset.tab===tab;
    el.classList.toggle("active",yes);
    if(yes)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
  });
- if(tab==="week")renderPlanner();
- if(tab==="archive")renderArchive();
+ if(tab==="week"&&!preserveView)renderPlanner();
+ if(tab==="archive"&&!preserveView)renderArchive();
  if(tab==="shopping")renderShopping();
- byId("main").scrollTop=0;
- window.scrollTo({top:0,behavior:"instant"});
+ if(!preserveView)restorePosition({main:0,document:0});
+}
+function openTabPage(tab,origin,canClose){
+ const previous=state.tab;
+ if(previous===tab)return;
+ enterView({name:tab,origin,canClose,close:()=>showTab(previous,{preserveView:true})});
+ showTab(tab);
+ byId(tab+"-title").focus({preventScroll:true});
 }
 function weekLabel(){
  const days=weekDays();
@@ -244,7 +278,7 @@ function renderArchive(){
      (state.favorites.has(item.id)?' '+icon('favorite-selected'):'')+'</small></span></button>').join(""):'<p>Keine Rezepte gefunden.</p>');
  grid.querySelectorAll("[data-recipe]").forEach(btn=>btn.addEventListener("click",()=>{
   const item=state.archiveEntries.find(recipe=>recipe.id===btn.dataset.recipe);
-  if(item)openRecipe(item);
+  if(item)openRecipe(item,btn);
  }));
  document.querySelectorAll(".filter-chip").forEach(btn=>btn.classList.toggle("active",btn.dataset.filter===state.filter));
 }
@@ -268,6 +302,39 @@ function updatePlanNotice(error=null){
 }
 let account;
 let householdDirty=false,settingsRevision=null,sessionEpoch=0;
+let refreshMealStepper,refreshRecipeStepper;
+const mealDrafts=new Map();
+let mealDraftKey,mealBaseline;
+function mealFormValues(){
+ return Object.fromEntries([...byId("meal-form").querySelectorAll("input[id],select[id]")].map(input=>
+  [input.id,input.type==="checkbox"?input.checked:input.value]));
+}
+function mealDraftSnapshot(){
+ return {fields:mealFormValues(),advanced:byId("meal-advanced").open,choosing:choosingMealRecipe,
+  editingDate:state.editingDate,revisions:state.editorRevisions};
+}
+function preserveMealDraft(){
+ const snapshot=mealDraftSnapshot();
+ if(JSON.stringify(snapshot.fields)!==mealBaseline)mealDrafts.set(mealDraftKey,snapshot);
+ else mealDrafts.delete(mealDraftKey);
+}
+function restoreMealDraft(draft){
+ for(const [id,value] of Object.entries(draft.fields)){
+  const input=byId(id);
+  if(input.type==="checkbox")input.checked=value;else input.value=value;
+ }
+ choosingMealRecipe=draft.choosing;
+ byId("meal-advanced").open=draft.advanced;
+ state.editingDate=draft.editingDate;
+ state.editorRevisions=draft.revisions;
+ byId("meal-extra-line").hidden=!byId("meal-extra-enabled").checked;
+ const cooked=parseDecimal(byId("meal-servings").value);
+ byId("meal-total").textContent=Number.isFinite(cooked)?"Kochmenge: "+decimalText(cooked)+" Portionen":"Bitte gib die Portionszahl ein";
+ portionNote();
+ refreshMealStepper();
+ renderMealRecipeOptions();
+ updateMealEditorFields();
+}
 function disableFormWhileSaving(form){
  const controls=[...form.querySelectorAll("input,select,button")],disabled=controls.map(control=>control.disabled);
  controls.forEach(control=>{control.disabled=true});form.setAttribute("aria-busy","true");
@@ -282,7 +349,7 @@ async function persistPlan(key){
  updatePlanNotice();
  if(state.tab==="shopping")renderShopping();
 }
-function openMealEditor(date,meal="dinner",recipeId=null){
+function openMealEditor(date,meal="dinner",recipeId=null,origin=document.activeElement){
  recipeChoiceLimit=8;recipeChoiceQuery="";
  if(cloudEnabled&&state.planBlocked)return;
  state.editorRevisions={...state.revisions};
@@ -294,7 +361,17 @@ function openMealEditor(date,meal="dinner",recipeId=null){
  byId("meal-type").value=meal;
  loadMealEditor();
  if(recipeId){byId("meal-kind").value="recipe";byId("meal-recipe").value=recipeId;suggestMealPortions();renderMealRecipeOptions();updateMealEditorFields()}
- byId("meal-editor").showModal();
+ mealDraftKey=JSON.stringify([localDate,meal,recipeId]);
+ mealBaseline=JSON.stringify(mealFormValues());
+ const draft=mealDrafts.get(mealDraftKey);
+ if(draft)restoreMealDraft(draft);
+ const dialog=byId("meal-editor");
+ enterDialog({dialog,origin,canClose:()=>{
+  if(state.savingMeal)return false;
+  preserveMealDraft();
+  return true;
+ }});
+ dialog.showModal();
  byId("meal-editor-title").focus({preventScroll:true});
 }
 function loadMealEditor(){
@@ -361,6 +438,7 @@ function reflectMealPortions(){
  byId("meal-extra").value=decimalText(extra);byId("meal-extra-enabled").checked=extra>0;
  byId("meal-extra-line").hidden=extra<=0;
  byId("meal-total").textContent=Number.isFinite(cooked)?"Kochmenge: "+decimalText(cooked)+" Portionen":"Bitte gib die Portionszahl ein";portionNote();
+ refreshMealStepper();
 }
 function syncMealPortions(){
  const need=parseDecimal(byId("meal-need").value),enabled=byId("meal-extra-enabled").checked;
@@ -370,6 +448,7 @@ function syncMealPortions(){
  const valid=Number.isFinite(need)&&Number.isFinite(extra)&&need>0&&extra>=0;
  byId("meal-servings").value=valid?decimalText(need+extra):"";
  byId("meal-total").textContent=valid?"Kochmenge: "+decimalText(need+extra)+" Portionen":"Bitte gib eine gültige Portionszahl ein";
+ refreshMealStepper();
 }
 function renderSourceChoices(){
  const target=mealKey(state.editingDate,byId("meal-type").value),plan=structuredClone(state.plan);
@@ -383,10 +462,11 @@ function renderSourceChoices(){
 }
 function focusRecipeStart(){
  const dialog=byId("recipe-dialog"),scroll=dialog.querySelector(".dialog-scroll");
+ const view=navigation.top();
  dialog.focus({preventScroll:true});
  scroll.scrollTop=0;
  // Safari can restore a previous scroll offset during the modal's opening frame.
- requestAnimationFrame(()=>{if(dialog.open)scroll.scrollTop=0});
+ requestAnimationFrame(()=>{if(dialog.open&&navigation.top()===view)scroll.scrollTop=0});
 }
 function setCookingMode(active){
  byId("recipe-dialog").classList.toggle("is-cooking",active);
@@ -394,8 +474,24 @@ function setCookingMode(active){
  byId("dialog-close").hidden=active;
  byId("dialog-favourite").hidden=active;
  setRecipeActionMenu(false);
- byId("dialog-ingredients-section").open=!active;
- focusRecipeStart();
+ if(active){
+  byId("dialog-ingredients-section").open=false;
+  focusRecipeStart();
+ }
+}
+function startCooking(){
+ const scroll=byId("recipe-dialog").querySelector(".dialog-scroll");
+ const offset=scroll.scrollTop;
+ const ingredients=byId("dialog-ingredients-section"),ingredientsOpen=ingredients.open;
+ navigation.open({name:"cooking",page:true,close:restore=>{
+  setCookingMode(false);
+  ingredients.open=ingredientsOpen;
+  if(restore){
+   scroll.scrollTop=offset;
+   byId("jump-to-ingredients").focus({preventScroll:true});
+  }
+ }});
+ setCookingMode(true);
 }
 function renderMealBalance(){
  const kind=byId("meal-kind").value;
@@ -460,7 +556,8 @@ async function saveMealEditor(event){
   }
   await persistPlan(key);
   if(epoch!==sessionEpoch)return;
-  byId("meal-editor").close();
+  mealDrafts.delete(mealDraftKey);
+  navigation.discard("meal-editor");
  }catch(err){
   if(epoch!==sessionEpoch)return;
   state.plan=previousPlan;
@@ -503,12 +600,11 @@ function transferManifest(){
   includeOptional:true,extras:state.extras,publicRecipeUrl:recipeImportUrl
  });
 }
-function openBringWeek(){
+function openBringWeek(event){
  const days=weekDays();
  byId("shopping-extra-status").textContent="";
  changeShoppingRange(localISO(days[0].date),localISO(days[6].date));
- showTab("shopping");
- byId("shopping-back").focus({preventScroll:true});
+ openTabPage("shopping",event.currentTarget);
 }
 function shoppingQuantity(row){
  if(row.unit==="unspecified")return "Ohne Mengenangabe";
@@ -698,9 +794,7 @@ function renderRecipeBring(recipe,count){
 function renderPortions(recipe){
  const count=currentServings(recipe),factor=count/recipe.baseServings;
  renderNutrition(byId("dialog-nutrition"),recipe.nutrition,count);
- byId("portion-count").textContent=count+" "+(count===1?"Portion":"Portionen");
- byId("portion-minus").disabled=count<=0.5;
- byId("portion-plus").disabled=count>=1000;
+ refreshRecipeStepper();
  renderRecipeMeta(recipe.totalMinutes??((recipe.prepMinutes||0)+(recipe.cookMinutes||0)), count, recipe.activeMinutes);
  byId("portion-session-note").hidden=state.plannedServings===null||count===state.plannedServings;
  renderRecipeBring(recipe,count);
@@ -709,10 +803,9 @@ function renderPortions(recipe){
  list.innerHTML=recipe.ingredients.map((row,i)=>'<li class="'+(checked.has(i)?'done':'')+'"><input type="checkbox" data-index="'+i+'" aria-label="'+escapeHtml(formatIngredient(row,factor))+'" id="ingredient-check-'+i+'"'+(checked.has(i)?' checked':'')+'><label for="ingredient-check-'+i+'">'+escapeHtml(formatIngredient(row,factor))+'</label></li>').join("");
  list.querySelectorAll('input').forEach(input=>input.addEventListener("change",()=>input.parentElement.classList.toggle("done",input.checked)));
 }
-function adjustPortions(delta){
+function adjustPortions(next){
  const id=state.activeRecipeId,recipe=state.recipes[id];
  if(!recipe)return;
- const next=Math.max(0.5,Math.min(1000,currentServings(recipe)+delta));
  state.recipeViewServings=next;
  if(state.plannedServings===null){
   state.servings[id]=next;
@@ -730,7 +823,6 @@ function renderFavorite(id){
  button.setAttribute("aria-pressed",String(selected));
  button.innerHTML=icon(selected?'favorite-selected':'favorite');
 }
-let previouslyFocused;
 let recipeDeleteRequest;
 function availableRecipeActions(){
  return [...byId("recipe-action-menu").querySelectorAll('[role="menuitem"]:not([hidden]):not(:disabled)')];
@@ -741,44 +833,50 @@ function setRecipeActionMenu(open,{last=false,returnFocus=false}={}){
  more.setAttribute("aria-expanded",String(open));
  if(open){
   const actions=availableRecipeActions();
-  (last?actions.at(-1):actions[0])?.focus();
+  (last?actions.at(-1):actions[0])?.focus({preventScroll:true});
  }else if(returnFocus){
   more.focus({preventScroll:true});
  }
 }
 function bindRecipeActionMenu(){
  const menu=byId("recipe-action-menu"),more=byId("recipe-more"),detail=byId("recipe-dialog");
- more.addEventListener("click",()=>setRecipeActionMenu(menu.hidden));
+ const group=byId("recipe-more-actions");
+ more.addEventListener("click",()=>setRecipeActionMenu(menu.hidden,{returnFocus:true}));
  more.addEventListener("keydown",event=>{
   if(event.key==="ArrowDown"||event.key==="ArrowUp"){
    event.preventDefault();
    setRecipeActionMenu(true,{last:event.key==="ArrowUp"});
   }
  });
- menu.addEventListener("keydown",event=>{
+ detail.addEventListener("keydown",event=>{
+  if(menu.hidden)return;
   if(event.key==="Escape"){
    event.preventDefault();
    setRecipeActionMenu(false,{returnFocus:true});
   }else if(event.key==="Tab"){
    setRecipeActionMenu(false,{returnFocus:true});
-  }else if(["ArrowDown","ArrowUp","Home","End"].includes(event.key)){
+  }else if(menu.contains(event.target)&&["ArrowDown","ArrowUp","Home","End"].includes(event.key)){
    event.preventDefault();
    const actions=availableRecipeActions();
    const current=actions.indexOf(document.activeElement);
    const step=event.key==="ArrowUp"?-1:1;
    const index=event.key==="Home"?0:event.key==="End"?actions.length-1:
     (current+step+actions.length)%actions.length;
-   actions[index]?.focus();
+   actions[index]?.focus({preventScroll:true});
   }
  });
- menu.addEventListener("focusout",event=>{
-  if(!menu.hidden&&event.relatedTarget!==more&&!menu.contains(event.relatedTarget))setRecipeActionMenu(false);
+ // Safari can blur the menu item with no relatedTarget before dispatching a
+ // second tap on the trigger. Only dismiss on confirmed outside interaction.
+ document.addEventListener("focusin",event=>{
+  if(!menu.hidden&&!group.contains(event.target))setRecipeActionMenu(false);
  });
- detail.addEventListener("click",event=>{
-  if(!menu.hidden&&!byId("recipe-more-actions").contains(event.target)){
+ const dismissOutside=event=>{
+  if(!menu.hidden&&!group.contains(event.target)){
    setRecipeActionMenu(false,{returnFocus:menu.contains(document.activeElement)});
   }
- });
+ };
+ document.addEventListener("pointerdown",dismissOutside);
+ document.addEventListener("click",dismissOutside);
  detail.addEventListener("close",()=>setRecipeActionMenu(false));
  byId("dialog-source").addEventListener("click",()=>setRecipeActionMenu(false,{returnFocus:true}));
 }
@@ -791,24 +889,24 @@ function openRecipeDelete(row,title){
  byId("recipe-delete-reload").hidden=true;
  for(const button of byId("recipe-delete-dialog").querySelectorAll("button"))button.disabled=false;
  setRecipeActionMenu(false);
- byId("recipe-delete-dialog").showModal();
+ const dialog=byId("recipe-delete-dialog");
+ enterDialog({dialog,origin:byId("recipe-more"),canClose:()=>!byId("recipe-delete-cancel").disabled,
+  onClose:()=>{recipeDeleteRequest=null;}});
+ dialog.showModal();
  byId("recipe-delete-cancel").focus();
 }
 function bindRecipeDeletion(){
- const more=byId("recipe-more"),detail=byId("recipe-dialog");
  const dialog=byId("recipe-delete-dialog"),cancel=byId("recipe-delete-cancel"),confirmDelete=byId("recipe-delete-confirm"),reload=byId("recipe-delete-reload"),status=byId("recipe-delete-status");
- cancel.addEventListener("click",()=>dialog.close());
- dialog.addEventListener("cancel",event=>{if(cancel.disabled)event.preventDefault()});
- dialog.addEventListener("close",()=>{
-  if(dialog.open)return;
-  recipeDeleteRequest=null;
-  if(detail.open)more.focus({preventScroll:true});
- });
+ const close=byId("recipe-delete-close");
+ cancel.addEventListener("click",()=>navigation.back());
+ close?.addEventListener("click",()=>navigation.back());
+ dialog.addEventListener("cancel",event=>{event.preventDefault();navigation.back();});
  async function perform(action,message){
   const request=recipeDeleteRequest;
   if(!request||cancel.disabled||request.target!==state.householdId||request.epoch!==sessionEpoch)return;
   const active=()=>dialog.open&&request===recipeDeleteRequest&&request.epoch===sessionEpoch;
   cancel.disabled=confirmDelete.disabled=reload.disabled=true;
+  if(close)close.disabled=true;
   status.removeAttribute("data-error");
   status.textContent=message;
   try{await action(request,active)}catch(error){
@@ -820,6 +918,7 @@ function bindRecipeDeletion(){
   }finally{
    if(active()){
     cancel.disabled=confirmDelete.disabled=reload.disabled=false;
+    if(close)close.disabled=false;
     (reload.hidden?cancel:reload).focus();
    }
   }
@@ -827,7 +926,7 @@ function bindRecipeDeletion(){
  confirmDelete.addEventListener("click",()=>perform(async ({target,id,revision},active)=>{
   const result=await account.deleteRecipe(target,id,revision);
   if(!active())return;
-  dialog.close();closeRecipe();
+  navigation.discard("recipe-dialog",false);
   finishRecipeWrite(null,result?.refreshed!==false);
   byId("recipe-search").focus();
  },"Rezept wird gelöscht …"));
@@ -835,17 +934,36 @@ function bindRecipeDeletion(){
   await account.refresh();
   if(!active())return;
   const item=state.archiveEntries.find(entry=>entry.id==="haushalt-"+id);
-  dialog.close();closeRecipe();
-  if(item)openRecipe(item);
-  else{showTab("archive");byId("recipe-search").focus();}
+  if(item){
+   navigation.discard("recipe-delete-dialog");
+   renderRecipeDetail({...item,planned:state.plannedServings!==null,servings:state.plannedServings});
+   byId("recipe-more").focus({preventScroll:true});
+  }else{
+   navigation.discard("recipe-dialog",false);
+   showTab("archive");byId("recipe-search").focus();
+  }
  },"Aktuelle Version wird geladen …"));
 }
 function finishRecipeWrite(id,refreshed){
- showTab("archive");
+ navigation.discard("house-recipe-editor");
+ if(byId("recipe-dialog").open)navigation.discard("recipe-dialog");
+ if(state.tab!=="archive")showTab("archive");
  byId("archive-status").textContent=(id?"Rezept gespeichert.":"Rezept gelöscht.")+(refreshed?"":" Lade die Seite neu, um den aktuellen Stand zu sehen.");
 }
-function openRecipe(item){
+function openRecipeEditor(row,origin){
+ const dialog=byId("house-recipe-editor");
+ enterDialog({dialog,origin,page:true,canClose:editor.canClose});
+ editor.open(row);
+}
+function openRecipe(item,origin=document.activeElement){
  if(!item)return;
+ const dialog=byId("recipe-dialog");
+ enterDialog({dialog,origin,page:true,onClose:resetRecipeSession});
+ renderRecipeDetail(item);
+ dialog.showModal();
+ focusRecipeStart();
+}
+function renderRecipeDetail(item){
  const recipe=state.recipes[item.id];
  state.activeRecipeId=item.id;
  state.plannedServings=item.planned?item.servings:null;
@@ -857,7 +975,10 @@ function openRecipe(item){
  const edit=byId("edit-recipe");
  const row=recipe?.householdRecipe?state.recipeRows?.find(r=>"haushalt-"+r.id===item.id):null;
  edit.hidden=!row;
- edit.onclick=row?()=>{closeRecipe();editor.open(row)}:null;
+ edit.onclick=row?()=>{
+  setRecipeActionMenu(false,{returnFocus:true});
+  openRecipeEditor(row,byId("recipe-more"));
+ }:null;
  const canDelete=Boolean(row?.revision&&state.householdId);
  setRecipeActionMenu(false);
  const deleteAction=byId("recipe-delete");
@@ -868,8 +989,6 @@ function openRecipe(item){
  byId("dialog-ingredients-section").open=true;
  byId("dialog-nutrition").open=false;
  byId("recipe-dialog").classList.remove("is-cooking");
- const dialog=byId("recipe-dialog");
- previouslyFocused=document.activeElement;
  const image=byId("dialog-image");
  const imageUrl=recipe?.image||item.image;
  byId("dialog-hero").hidden=!imageUrl;
@@ -907,14 +1026,12 @@ function openRecipe(item){
   byId("dialog-nutrition").hidden=true;
   byId("dialog-instructions-section").hidden=true;
  }
- dialog.querySelector(".dialog-scroll").scrollTop=0;
- dialog.showModal();
- focusRecipeStart();
 }
-function closeRecipe(){byId("recipe-dialog").close();resetRecipeSession();previouslyFocused?.focus({preventScroll:true})}
 function resetRecipeSession(){
+ setRecipeActionMenu(false);
  recipeBringTransfer.select(null);
  byId("recipe-print").hidden=true;
+ state.activeRecipeId=null;
  state.recipeViewServings=null;
  state.plannedServings=null;
 }
@@ -966,6 +1083,8 @@ function lockSharedPlan(){
  state.householdId=null;
  state.household=null;state.recipeShares={};state.extras=[];
  householdDirty=false;settingsRevision=null;
+ navigation.reset();
+ mealDrafts.clear();
  for(const dialog of document.querySelectorAll("dialog[open]"))dialog.close();
  for(const input of byId("household-form").querySelectorAll("input"))input.value="";
  byId("household-total").textContent="";byId("household-status").textContent="";
@@ -986,8 +1105,6 @@ function applySharedSnapshot(snapshot){
  if(state.tab==="archive")renderArchive();
  state.planBlocked=false;
  if(!householdDirty){
-  for(const field of ["adults","children","babies","adultsShare","childrenShare","babiesShare"])
-   byId("household-"+field).value=state.household[field];
   byId("household-form").dispatchEvent(new Event("household-refresh"));
   settingsRevision=state.householdRevision;
  }
@@ -1015,6 +1132,7 @@ function bindHouseholdForm(){
  const groups=["adults","children","babies"];
  const countInput=group=>byId("household-"+group);
  const shareInput=group=>byId("household-"+group+"Share");
+ const steppers=[];
  const portionLabel=need=>new Intl.NumberFormat("de-CH",{maximumFractionDigits:12,useGrouping:false}).format(need)+(need===1?" Portion":" Portionen")+" pro Mahlzeit";
  function readForm(){
   const profile={};
@@ -1025,6 +1143,7 @@ function bindHouseholdForm(){
   return profile;
  }
  function showTotal(){
+  for(const refresh of steppers)refresh();
   try{total.textContent=portionLabel(householdNeed(readForm()))}
   catch{total.textContent="Bitte gib die Personenzahl und die Portionen an."}
  }
@@ -1032,23 +1151,25 @@ function bindHouseholdForm(){
   if(!householdDirty)settingsRevision=state.householdRevision;
   householdDirty=true;status.textContent="";showTotal();
  }
- form.addEventListener("household-refresh",showTotal);
- for(const group of groups){
-  countInput(group).value=state.household?.[group]??0;
-  const defaultShare=group==="adults"||(!state.household&&group==="children")?1:0;
-  const input=shareInput(group);
-  input.value=state.household?.[group+"Share"]??defaultShare;
-  input.addEventListener("blur",()=>{
-   const value=parseDecimal(input.value);
-   if(Number.isFinite(value))input.value=decimalText(value);
-  });
+ function fillProfile(){
+  for(const group of groups){
+   countInput(group).value=state.household?.[group]??0;
+   const defaultShare=group==="adults"||(!state.household&&group==="children")?1:0;
+   shareInput(group).value=state.household?.[group+"Share"]??defaultShare;
+  }
+  showTotal();
  }
- for(const button of form.querySelectorAll("[data-count]"))button.addEventListener("click",()=>{
-  const input=countInput(button.dataset.count);
-  const next=Math.trunc(input.valueAsNumber||0)+Number(button.dataset.step);
-  input.value=Math.max(0,Math.min(100,next));
-  onEdit();
- });
+ form.addEventListener("household-refresh",fillProfile);
+ for(const group of groups){
+  const share=shareInput(group),count=countInput(group);
+  share.addEventListener("blur",()=>{
+   const value=parseDecimal(share.value);
+   if(Number.isFinite(value))share.value=decimalText(value);
+  });
+  const [minus,plus]=form.querySelectorAll('[data-count="'+group+'"]');
+  steppers.push(bindStepper({minus,plus,value:()=>Math.trunc(count.valueAsNumber||0),min:0,max:100,step:1,
+   change:next=>{count.value=next;onEdit();}}));
+ }
  form.addEventListener("input",onEdit);
  form.addEventListener("submit",async event=>{
   event.preventDefault();
@@ -1069,7 +1190,17 @@ function bindHouseholdForm(){
   }catch(err){if(epoch===sessionEpoch){status.textContent=err.message;if(err.code==="40001")byId("household-reload").hidden=false}}
   finally{enableForm()}
  });
- showTotal();
+ fillProfile();
+}
+function closeSettingsAllowed(){
+ const form=byId("household-form");
+ if(form.getAttribute("aria-busy")==="true")return false;
+ if(!householdDirty)return true;
+ if(!confirm("Ungespeicherte Änderungen am Haushalt verwerfen?"))return false;
+ householdDirty=false;
+ form.dispatchEvent(new Event("household-refresh"));
+ byId("household-status").textContent="";
+ return true;
 }
 function init(){
  document.addEventListener("error",event=>{
@@ -1087,15 +1218,20 @@ function init(){
  editor=recipeEditor({account:()=>account,household:()=>state.householdId,
   findRow:id=>state.recipeRows?.find(r=>r.id===id),
   householdRows:()=>state.recipeRows??[],
+  onBack:()=>navigation.back(),
   onSaved:finishRecipeWrite});
+ document.addEventListener("close",event=>{
+  const dialog=event.target;
+  if(!dialog.open&&navigation.top()===dialog.id)navigation.discard(dialog.id);
+ },true);
  bindRecipeActionMenu();
  bindRecipeDeletion();
- byId("new-house-recipe").onclick=()=>editor.open();
+ byId("new-house-recipe").onclick=event=>openRecipeEditor(null,event.currentTarget);
  byId("plan-status").addEventListener("click",event=>{
   const button=event.target.closest("[data-review-key]");
   if(!button)return;
   const [date,meal]=button.dataset.reviewKey.split("|");
-  showTab("week");openMealEditor(date,meal);
+  openMealEditor(date,meal,null,button);
  });
  for(const id of ["meal-need","meal-extra","meal-servings","meal-consumed","meal-leftover-portions","recipe-child-share"]){
   byId(id).addEventListener("blur",()=>{
@@ -1105,10 +1241,12 @@ function init(){
  }
  for(const id of ["meal-need","meal-extra","meal-extra-enabled"])byId(id).addEventListener("input",syncMealPortions);
  for(const id of ["meal-servings","meal-consumed"])byId(id).addEventListener("input",reflectMealPortions);
- for(const [id,delta] of [["meal-minus",-0.5],["meal-plus",0.5]])byId(id).addEventListener("click",()=>{byId("meal-need").value=decimalText(Math.max(0,Math.min(1000,(parseDecimal(byId("meal-need").value)||0)+delta)));syncMealPortions()});
+ refreshMealStepper=bindStepper({minus:byId("meal-minus"),plus:byId("meal-plus"),
+  value:()=>parseDecimal(byId("meal-need").value)||0,min:0,max:1000,step:0.5,
+  change:next=>{byId("meal-need").value=decimalText(next);syncMealPortions();}});
  byId("meal-source-choice").addEventListener("change",e=>{const [date,meal]=e.target.value.split("|");byId("meal-leftover-source").value=date||"";byId("meal-leftover-source-meal").value=meal||"";renderMealBalance()});
  byId("meal-date").addEventListener("change",()=>{if(byId("meal-date").value){state.editingDate=byId("meal-date").value;renderSourceChoices()}});
- byId("cooking-exit").addEventListener("click",()=>setCookingMode(false));
+ byId("cooking-exit").addEventListener("click",()=>navigation.back());
  for(const id of ["meal-leftover-source","meal-leftover-source-meal"])byId(id).addEventListener("change",renderMealBalance);
  bindShoppingFallback();
  byId("plan-restore").addEventListener("click",async()=>{
@@ -1126,7 +1264,10 @@ function init(){
  });
  byId("meal-reload").addEventListener("click",async()=>{
   if(!confirm("Diesen Entwurf verwerfen und den aktuellen Stand laden?"))return;
-  try{await account.refresh();state.editorRevisions={...state.revisions};loadMealEditor()}
+  try{
+   await account.refresh();state.editorRevisions={...state.revisions};loadMealEditor();
+   mealDrafts.delete(mealDraftKey);mealBaseline=JSON.stringify(mealFormValues());
+  }
   catch(err){byId("meal-editor-error").textContent=err.message}
  });
  byId("recipe-share-save").addEventListener("click",async()=>{
@@ -1147,22 +1288,30 @@ function init(){
  const now=new Date();
  const match=days.findIndex(x=>x.date.toDateString()===now.toDateString());
  state.current=match>=0?match:0;
- document.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>showTab(btn.dataset.tab)));
+ document.querySelectorAll("button[data-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  const tab=btn.dataset.tab;
+  if(tab==="settings"){
+   if(!navigation.top())openTabPage(tab,btn,closeSettingsAllowed);
+   return;
+  }
+  if(navigation.top() && ["settings","shopping"].includes(navigation.top())&&!navigation.back())return;
+  if(!navigation.top())showTab(tab);
+ }));
  byId("week-prev").addEventListener("click",()=>setWeekOffset(-1));
  byId("week-next").addEventListener("click",()=>setWeekOffset(1));
  byId("plan-next-week").addEventListener("click",()=>{
-  state.weekOffset=1;state.current=0;
+  state.weekOffset++;state.current=0;
   selectPlannerView("week");
  });
  byId("screen-week").addEventListener("click",event=>{
   const day=event.target.closest("[data-day]"),edit=event.target.closest("[data-edit-day]"),view=event.target.closest("button[data-view]");
   if(day&&Date.now()-lastWeekSwipeAt<420)return;
   if(day)setDay(Number(day.dataset.day));
-  if(edit){setDay(Number(edit.dataset.editDay));openMealEditor(weekDays()[state.current].date,displayedMeal())}
+  if(edit){setDay(Number(edit.dataset.editDay));openMealEditor(weekDays()[state.current].date,displayedMeal(),null,edit)}
   if(view)selectPlannerView(view.dataset.view);
  });
- byId("day-card").addEventListener("click",()=>{if(Date.now()-lastSwipeAt<420)return;const date=weekDays()[state.current].date,item=itemForDay(date,displayedMeal());if(item.real)openRecipe(item);else openMealEditor(date,displayedMeal())});
- byId("day-edit").addEventListener("click",()=>openMealEditor(weekDays()[state.current].date,displayedMeal()));
+ byId("day-card").addEventListener("click",event=>{if(Date.now()-lastSwipeAt<420)return;const date=weekDays()[state.current].date,item=itemForDay(date,displayedMeal());if(item.real)openRecipe(item,event.currentTarget);else openMealEditor(date,displayedMeal(),null,event.currentTarget)});
+ byId("day-edit").addEventListener("click",event=>openMealEditor(weekDays()[state.current].date,displayedMeal(),null,event.currentTarget));
  document.querySelectorAll("[data-meal-page]").forEach(btn=>btn.addEventListener("click",()=>{
   state.selectedMeal=btn.dataset.mealPage;renderPlanner();
  }));
@@ -1185,14 +1334,8 @@ function init(){
   if(!renderRecipePrint()&&!state.planBlocked&&state.tab==="week")renderWeekPrint();
  });
  byId("prepare-bring").addEventListener("click",openBringWeek);
- byId("shopping-back").addEventListener("click",()=>{
-  showTab("week");
-  (more.getClientRects().length?more:byId("prepare-bring")).focus({preventScroll:true});
- });
- byId("settings-back").addEventListener("click",()=>{
-  showTab(state.returnTab||"week");
-  document.querySelector(".header-settings").focus({preventScroll:true});
- });
+ byId("shopping-back").addEventListener("click",()=>navigation.back());
+ byId("settings-back").addEventListener("click",()=>navigation.back());
  byId("meal-recipes-more").addEventListener("click",()=>{recipeChoiceLimit+=8;renderMealRecipeOptions()});
  byId("meal-recipe-search").addEventListener("input",renderMealRecipeOptions);
  byId("meal-recipe-clear").addEventListener("click",()=>{
@@ -1226,7 +1369,8 @@ function init(){
    byId("meal-editor-error").textContent="Bitte wähle ein gültiges Datum.";
   }
  });
- byId("meal-editor-close").addEventListener("click",()=>byId("meal-editor").close());
+ byId("meal-editor-close").addEventListener("click",()=>navigation.back());
+ byId("meal-editor").addEventListener("cancel",event=>{event.preventDefault();navigation.back();});
  byId("meal-form").addEventListener("submit",saveMealEditor);
  byId("meal-type").addEventListener("change",()=>{if(!state.editorRecipeId)loadMealEditor()});
  byId("meal-kind").addEventListener("change",updateMealEditorFields);
@@ -1236,7 +1380,11 @@ function init(){
   const enableForm=disableFormWhileSaving(byId("meal-form"));
   const key=mealKey(state.editingDate,byId("meal-type").value),previous=state.plan.entries[key];
   const oldPlan=state.plan;
-  try{state.plan=updateMeal(state.plan,key,null,state.recipes);await persistPlan(key);if(epoch===sessionEpoch)byId("meal-editor").close()}
+  try{
+   state.plan=updateMeal(state.plan,key,null,state.recipes);
+   await persistPlan(key);
+   if(epoch===sessionEpoch){mealDrafts.delete(mealDraftKey);navigation.discard("meal-editor");}
+  }
   catch(err){
    if(epoch!==sessionEpoch)return;
    state.plan=oldPlan;
@@ -1339,15 +1487,16 @@ function init(){
  byId("recipe-filters").addEventListener("click",e=>{const target=e.target.closest("[data-filter]");if(!target)return;state.filter=target.dataset.filter;renderArchive()});
  byId("start-day").value=String(state.startDay);
  byId("start-day").addEventListener("change",e=>{state.startDay=Number(e.target.value);save("wachochemer:weekstart",state.startDay);state.current=0;state.weekOffset=0;renderPlanner()});
- byId("portion-minus").addEventListener("click",()=>adjustPortions(-0.5));
- byId("portion-plus").addEventListener("click",()=>adjustPortions(0.5));
- byId("dialog-close").addEventListener("click",closeRecipe);
- byId("recipe-dialog").addEventListener("close",resetRecipeSession);
+ refreshRecipeStepper=bindStepper({minus:byId("portion-minus"),plus:byId("portion-plus"),min:0.5,max:1000,step:0.5,
+  value:()=>state.recipes[state.activeRecipeId]?currentServings(state.recipes[state.activeRecipeId]):0.5,
+  change:adjustPortions,output:byId("portion-count"),format:count=>decimalText(count)+(count===1?" Portion":" Portionen")});
+ byId("dialog-close").addEventListener("click",()=>navigation.back());
  byId("recipe-dialog").addEventListener("cancel",event=>{
   event.preventDefault();
-  closeRecipe();
+  if(!byId("recipe-action-menu").hidden)setRecipeActionMenu(false,{returnFocus:true});
+  else navigation.back();
  });
- byId("jump-to-ingredients").addEventListener("click",()=>setCookingMode(true));
+ byId("jump-to-ingredients").addEventListener("click",startCooking);
  const bringButton=byId("dialog-bring"),bringOptions=byId("dialog-bring-options");
  bringButton.addEventListener("click",()=>{
   bringOptions.hidden=!bringOptions.hidden;
@@ -1355,25 +1504,19 @@ function init(){
  });
  byId("plan-recipe").addEventListener("click",()=>{
   const recipeId=state.activeRecipeId;
-  closeRecipe();
-  openMealEditor(weekDays()[state.current].date,displayedMeal(),recipeId);
+  openMealEditor(weekDays()[state.current].date,displayedMeal(),recipeId,byId("plan-recipe"));
  });
- byId("recipe-dialog").addEventListener("click",e=>{if(e.target===byId("recipe-dialog"))closeRecipe()});
  byId("dialog-favourite").addEventListener("click",()=>{
   const id=byId("dialog-favourite").dataset.id;
   if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);
   save("wachochemer:favorites",[...state.favorites]);
   renderFavorite(id);
-  if(state.tab==="archive"){
-   const origin=previouslyFocused?.dataset.recipe;
-   renderArchive();
-   if(origin)previouslyFocused=[...byId("recipe-grid").querySelectorAll("[data-recipe]")]
-    .find(button=>button.dataset.recipe===origin)||byId("recipe-search");
-  }
+  if(state.tab==="archive")renderArchive();
  });
  showTab("week");
  loadRecipes().then(async()=>{
-  if(cloudEnabled)account=await startAccount({onSnapshot:applySharedSnapshot,onLock:lockSharedPlan,onImport:importLocalPlan});
+  if(cloudEnabled)account=await startAccount({onSnapshot:applySharedSnapshot,onLock:lockSharedPlan,onImport:importLocalPlan,
+   onOpenTask:enterView,onBack:()=>navigation.back()});
   else{byId("account-startup").hidden=true;byId("app").hidden=false;}
  });
 }
@@ -1411,7 +1554,7 @@ updateInstallHelp();
 const helpPages=[
  ["Woche planen","Tippe am Mittwoch auf «Nächste Woche planen». Wähle einen Tag und bearbeite das Menü über das Stiftsymbol. Alle im Haushalt sehen den gemeinsamen Plan."],
  ["Mittagessen und Abendessen","Wische auf der Tageskarte nach links zum Abendessen oder nach rechts zum Mittagessen. Du kannst die Mahlzeit auch unten antippen. Den Tag wählst du oben. In der installierten App kommst du aus Untermenüs zurück, indem du vom linken Rand nach rechts wischst."],
- ["Rezept und Kochmodus","Öffne ein Rezept im Kochbuch und tippe auf «Kochmodus starten». Dort kannst du Portionen anpassen, Zutaten abhaken und die Zubereitung Schritt für Schritt lesen."],
+ ["Rezept und Kochmodus","Öffne ein Rezept im Kochbuch und tippe auf «Kochmodus». Dort kannst du Portionen anpassen, Zutaten abhaken und die Zubereitung Schritt für Schritt lesen."],
  ["Rezept erfassen","Tippe im Kochbuch auf das Plus neben der Suche. Erfasse dein Rezept von Hand oder importiere einen Link. Für Rezepttext oder Fotos kannst du die KI verwenden. Wähle die Rezeptseiten in Lesereihenfolge aus. Prüfe Zutaten, Portionen und Schritte in der Vorschau. Tippe auf «Im Haushalt speichern», um das Rezept mit deinem Haushalt zu teilen."],
  ["Gemeinsam planen","Unter «Einstellungen» findest du «Mitglieder und Einladungen». Sende eine Einladung oder teile den Link. Die eingeladene Person kann mit ihrem Konto dem Haushalt beitreten. Diese Hilfe findest du jederzeit in den Einstellungen."]
 ];
@@ -1422,13 +1565,18 @@ function renderHelp(){
  byId("help-next").textContent=helpPage===helpPages.length-1?"Los geht’s":"Weiter";
 }
 function openHelp(){
- helpPage=0;renderHelp();byId("help-dialog").showModal();
+ helpPage=0;renderHelp();
+ const dialog=byId("help-dialog");
+ enterDialog({dialog,origin:state.tab==="settings"?byId("open-help"):byId("day-card")});
+ dialog.showModal();
+ byId("help-title").focus({preventScroll:true});
 }
 byId("open-help").addEventListener("click",openHelp);
-byId("help-close").addEventListener("click",()=>byId("help-dialog").close());
+byId("help-close").addEventListener("click",()=>navigation.back());
+byId("help-dialog").addEventListener("cancel",event=>{event.preventDefault();navigation.back();});
 byId("help-next").addEventListener("click",()=>{
- if(helpPage===helpPages.length-1)byId("help-dialog").close();
- else{helpPage++;renderHelp()}
+ if(helpPage===helpPages.length-1)navigation.back();
+ else{helpPage++;renderHelp();byId("help-title").focus({preventScroll:true});}
 });
 byId("help-dialog").addEventListener("close",()=>save("wachochemer:introSeen",true));
 if(!readSaved("wachochemer:introSeen",false) && !cloudEnabled)openHelp();
@@ -1452,17 +1600,7 @@ document.addEventListener("touchend",event=>{
  if(!start || !event.changedTouches.length)return;
  const touch=event.changedTouches[0],dx=touch.clientX-start.x,dy=touch.clientY-start.y;
  if(dx<70 || dx<Math.abs(dy)*1.5)return;
- const modal=[...document.querySelectorAll("dialog[open]")].at(-1);
- if(modal){
-  if(modal.id==="recipe-delete-dialog")byId("recipe-delete-cancel").click();
-  else if(modal.id==="recipe-dialog")closeRecipe();
-  else if(modal.id==="house-recipe-editor")byId("house-editor-close").click();
-  else if(modal.id==="meal-editor")byId("meal-editor-close").click();
-  else modal.close();
-  return;
- }
- if(state.tab!=="settings")return;
- const task=byId("account-settings")?.querySelector(".account-task:not([hidden])");
- if(task)task.querySelector("button").click();
- else showTab(state.returnTab||"week");
+ if(byId("app").hidden)return;
+ if(!byId("recipe-action-menu").hidden)setRecipeActionMenu(false,{returnFocus:true});
+ else navigation.back();
 },{passive:true});

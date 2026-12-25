@@ -22,7 +22,7 @@ test('day view exposes both lunch and dinner and keeps manual override until day
  assert.match(js,/function itemForDay\(date,requestedMeal=null\)/);
  assert.match(js,/state\.selectedMeal=btn\.dataset\.mealPage;renderPlanner\(\)/);
  assert.match(js,/calendarDay!==localToday\(\).*state\.selectedMeal=null/);
- assert.match(js,/openMealEditor\(weekDays\(\)\[state\.current\]\.date,displayedMeal\(\)\)/);
+ assert.match(js,/openMealEditor\(weekDays\(\)\[state\.current\]\.date,displayedMeal\(\),null,event\.currentTarget\)/);
 });
 test('compact mobile title and no obsolete image placeholder glyph',()=>{
  assert.match(css,/\.topbar \.brand-block\{display:none\}/);

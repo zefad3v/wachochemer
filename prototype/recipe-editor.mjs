@@ -1,4 +1,4 @@
-import {icon} from './ui-icons.mjs?v=20261223-tabler-recipe71';
+import {icon} from './ui-icons.mjs?v=20261225-ui-iteration';
 import {nutritionEditor,renderNutrition} from './recipe-nutrition.mjs';
 import {maxPages,preparePage} from './import-pages.mjs?v=20261214-import61';
 import {compressRecipeImage,compressRecipePhoto,isRecipePhoto,clipboardPhoto} from './recipe-photo.mjs?v=20261215-gerichtfoto';
@@ -40,7 +40,7 @@ const messages={
   ai_failed:'Die KI konnte das Rezept nicht lesen. Deine Eingabe bleibt erhalten.',
   '23505':'Ein anderes Rezept mit derselben Quelle ist inzwischen vorhanden. Prüfe die Duplikathinweise oder bearbeite die Quelle. Dein Entwurf bleibt erhalten.'
 };
-export function recipeEditor({account,household,findRow,householdRows,onSaved}) {
+export function recipeEditor({account,household,findRow,householdRows,onSaved,onBack}) {
   const dialog=el('house-recipe-editor'),form=el('house-recipe-form'), fields=form.elements;
   const photoStatus=el('house-photo-status'),photoFile=el('house-photo-file');
   const pasteTarget=el('house-paste-target'),pasteField=el('house-photo-clipboard');
@@ -288,11 +288,16 @@ export function recipeEditor({account,household,findRow,householdRows,onSaved}) 
     el('house-revise').disabled=value;
     updatePreviewButton();
   }
+  function canClose(){
+    return !busy && (!dirty||confirm('Entwurf verwerfen?'));
+  }
   function close(){
-    if(!busy && (!dirty||confirm('Entwurf verwerfen?')))dialog.close();
+    if(onBack)onBack();
+    else if(canClose())dialog.close();
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
     showImportProgress();showDuplicates([]);clearPages();generation++;preview=null;edit(blank());
     el('house-preview-image').removeAttribute('src');
     el('house-ai-text').value='';el('house-import-url').value='';
@@ -508,5 +513,5 @@ export function recipeEditor({account,household,findRow,householdRows,onSaved}) 
       setPhoto(result.draft.image);photoEdited=true;dirty=true;feedback(photoStatus,'Rezeptbild in den Entwurf übernommen.');
     }
   },photoStatus);
-  return {open};
+  return {open,canClose};
 }

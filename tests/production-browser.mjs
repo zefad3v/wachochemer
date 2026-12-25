@@ -109,10 +109,11 @@ for(const [width,height] of [[340,740],[393,852],[844,390],[768,1024],[1280,900]
    desktop:el.closest('header')!==null,position:style.position,background:style.backgroundColor,
    separate:style.borderTopWidth==='0px'&&style.boxShadow==='none',
    activeSurface:selected.backgroundColor!==resting.backgroundColor,
-   activeShape:selected.borderRadius!==resting.borderRadius
+   activeShape:selected.borderRadius===resting.borderRadius,
+   activeIndicator:el.querySelector('[aria-current=page]')&&getComputedStyle(el.querySelector('[aria-current=page]'),'::after').content!=='none'
   };
  });
- assert(navStyle.activeSurface&&navStyle.activeShape&&navStyle.separate);
+ assert(navStyle.activeSurface&&navStyle.activeShape&&navStyle.activeIndicator&&navStyle.separate);
  assert.equal(navStyle.background,'rgba(0, 0, 0, 0)');
  assert.equal(navStyle.desktop,width>=1100);
  if(width<1100){
@@ -126,8 +127,9 @@ for(const [width,height] of [[340,740],[393,852],[844,390],[768,1024],[1280,900]
  assert.equal(await archiveNav.getAttribute('aria-current'),'page');
  assert.equal(await weekNav.getAttribute('aria-current'),null);
  await settings.click();
- assert.equal(await settings.getAttribute('aria-current'),'page');
- assert.equal(await archiveNav.getAttribute('aria-current'),null);
+ assert.equal(await page.locator('#screen-settings').isVisible(),true);
+ assert.equal(await page.locator('#settings-back').isVisible(),true);
+ assert.equal(await navigation.isVisible(),false);
  await page.locator('#settings-back').click();
  assert.equal(await archiveNav.getAttribute('aria-current'),'page');
  assert(await settings.evaluate(button=>button===document.activeElement));
