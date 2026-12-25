@@ -170,9 +170,26 @@ Fabian hat im interaktiven Einstellmodell folgende Werte ausgewählt. Sie ersetz
 - Favoritenherz am Rezepttitel bleibt ausdrücklich ohne sichtbare Buttonfläche oder Glasschatten. Mindest-Touchflächen, Abstände und Tabler-Symbolvorgaben unverändert. Keine globale Übernahme des 27-px-Radius für Karten, Dialoge oder alle anderen Komponenten.
 - Vor Veröffentlichung relevante technische Prüfungen gemäss AGENTS.md; Referenzbilder erst nach Umsetzung und persönliche iPhone-Abnahme in Safari und installierter PWA offen. Die übrigen Fragen zu Dialog/Seite, Portionen-Pille und kompakten Rezeptaktionen bleiben separat offen (#71).
 
+### Seiten, Dialoge und Kontextmenüs (vorläufig freigegeben, 25. Dezember 2026)
+
+Fabian hat die Zuordnung und das Ausblenden der Hauptnavigation auf Unterseiten als erste Umsetzung zur persönlichen Sichtung freigegeben. Die endgültige visuelle und ergonomische Abnahme bleibt offen. Der Verlust schneller Wechsel zwischen Kochbuch und Wochenplan sowie die Daumenerreichbarkeit werden auf dem iPhone ausdrücklich mitgeprüft; bei Bedarf die Navigation später neu beurteilen. Die höhere Glastransparenz ist ebenfalls zu berücksichtigen.
+
+| Typ | Bedienregel | Zugeordnete Ansichten |
+| --- | --- | --- |
+| A: Hauptseite | Bestehende Symbol-Hauptnavigation, kein Zurück/X | Wochenplan (Tages- und Wochenansicht als Zustände), Kochbuch (Filter/Suche als Zustände) |
+| B: Unterseite | Tabler-Zurückpfeil oben links ohne sichtbaren Text; Hauptnavigation zunächst ausblenden | Rezeptdetail, Kochmodus, Rezept erfassen/bearbeiten inkl. Import/Vorschau, Einkauf, Einstellungen, Konto-Unterbereiche (Passwort, Mitglieder/Einladungen, MFA, Planübernahme) |
+| C: Dialog | Tabler-X oben rechts ohne sichtbaren Text, Rückkehr zum Auslöser | Mahlzeit planen/bearbeiten, Löschbestätigung, Hilfe/Einführung, kurze Auswahlaufgaben |
+| D: Popover | Kein eigener Zurück-/Schliessbutton, erneutes Antippen des Auslösers, Klick ausserhalb oder Escape schliesst | Drei-Punkte-Rezeptmenü und vergleichbare Kontextmenüs |
+
+- Die UX-Rolle ist unabhängig vom technischen HTML-Element. Eine vollflächige Ansicht darf technisch weiterhin ein Dialog sein, wenn die Seitenbedienung, die Historie und der Fokus korrekt funktionieren; kein unnötiger Neuaufbau.
+- Unterseiten kehren zur tatsächlichen vorherigen Ansicht zurück: Kochmodus zum Rezept, Rezeptdetail zum Kochbuch oder Wochenplan je nach Ursprung. Suche, Filter, Datum, Mahlzeit, Scrollposition und gegebenenfalls ungespeicherte Entwürfe erhalten. Entwürfe nie stillschweigend verwerfen; vorhandene Speicher-/Abbruch-/Löschsicherungen bleiben.
+- Dialoge schliessen per X und geben Fokus zurück; zusätzliche klare Bestätigungs-/Abbruchaktionen (insbesondere bei destruktiven Vorgängen) bleiben erhalten. Browser-/PWA-Zurückverhalten, Tastatur, Safe Areas und zugängliche Namen unbeschrifteter Symbole prüfen. 44 × 44 px Mindest-Touchflächen bleiben verbindlich.
+- Auth-Einstieg und Sicherheitsabläufe sind getrennt; kein Rückweg in eine gesperrte App, keine Auth-/Backend-Änderung. Druckvorschau ist eine Browserfunktion.
+- Separate Zielwerte für texttragende Glasflächen (z.B. Rezeptkartentitel) erst nach Sichtung entscheiden, falls die einheitlichen Liquid-Glass-Werte aus PR #95 nicht genügen. Keine vorzeitige Festlegung anderer Werte.
+
 ### Abnahme der nächsten Iteration
 
-Stand 23. Dezember 2026: Die persönliche Geräteabnahme ist derzeit nicht möglich. Alle folgenden Schritte bleiben offen, bis die Umsetzung und die jeweils erforderliche Prüfung tatsächlich erfolgt sind. Die ausstehende visuelle Abnahme blockiert die freigegebene technische Umsetzung und Veröffentlichung nicht, sofern alle erforderlichen automatisierten Prüfungen erfolgreich sind und keine sicherheitsrelevante Geräteprüfung fehlt.
+Stand 25. Dezember 2026: Die persönliche Geräteabnahme hat begonnen; das freistehende Favoritenherz ist gestalterisch akzeptiert (#71). Die neue Seiten-/Dialogregel und die Glaswerte sind zur ersten Umsetzung freigegeben, die definitive Geräteabnahme bleibt offen. Die folgenden Schritte nach tatsächlicher Umsetzung und Prüfung einzeln nachführen. Die ausstehende visuelle Abnahme blockiert die freigegebene technische Umsetzung und Veröffentlichung nicht, sofern alle erforderlichen automatisierten Prüfungen erfolgreich sind und keine sicherheitsrelevante Geräteprüfung fehlt.
 
 - [ ] Herz rechts beim Rezepttitel: sichtbar nur als Symbol, Favoritenstatus umschaltbar, auch mit langem Titel; Touchfläche und Fokus geprüft.
 - [ ] Drei-Punkte-Menü: verfügbare Aktionen, Löschschutz, Rückfokus; Kochmodus, Bring! und Einplanen bleiben funktional erreichbar.
