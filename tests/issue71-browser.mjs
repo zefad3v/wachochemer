@@ -38,6 +38,12 @@ const recipeRows = [{
     nutrition:originalNutrition,
   },
 }];
+const limitTitle = 'Testrezept mit grosser Portionszahl';
+const flatImage = await readFile(new URL('./issue71-flat-fixture.jpg',import.meta.url),'base64');
+recipeRows.push({
+  id:'portion-limit', revision:1,
+  draft:{...recipeRows[0].draft,title:limitTitle,image:'data:image/jpeg;base64,'+flatImage},
+});
 const account = `
   export const cloudEnabled=true;
   export async function startAccount({onSnapshot}){
@@ -53,6 +59,40 @@ const account = `
     return {};
   }
 `;
+const baseColor = 'rgb(38, 61, 48)';
+const themeColor = 'meta[name="theme-color"]';
+async function checkPageBase(page, selector) {
+  const colors = await page.locator(selector).evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).backgroundColor));
+  assert(colors.length>0 && colors.every(color=>color===baseColor),selector+' paints the app base: '+colors);
+  assert.equal(await page.locator(themeColor).getAttribute('content'),'#263d30');
+}
+
+async function stepperLayout(stepper) {
+  return stepper.evaluate(node=>{
+    const field = node.querySelector('output,input');
+    const [minus,plus] = node.querySelectorAll('button');
+    const geometry = element=>{
+      const rect=element.getBoundingClientRect();
+      return [rect.x,rect.width,rect.height];
+    };
+    return {
+      controls:[node,minus,field,plus].map(geometry),
+      fits:field.scrollWidth<=field.clientWidth+1,
+      numerals:getComputedStyle(field).fontVariantNumeric,
+    };
+  });
+}
+
+function assertFixedStepper(before,after) {
+  for (const [index,rect] of before.controls.entries()) {
+    assert(rect.every((value,dimension)=>Math.abs(value-after.controls[index][dimension])<1),
+      'portion value keeps stepper geometry: '+JSON.stringify({before,after}));
+  }
+  assert([1,3].every(index=>after.controls[index][1]>=44&&after.controls[index][2]>=44));
+  assert.match(after.numerals,/tabular-nums/);
+  assert(after.fits);
+}
+
 const profiles = [
   ['iphone-portrait',390,844],
   ['iphone-landscape',844,390],
@@ -97,6 +137,7 @@ try {
     await page.goto(appBase);
     await el('app').waitFor({state:'visible'});
     if (await el('help-dialog').isVisible()) await el('help-close').click();
+    await checkPageBase(page,'html,body,.topbar');
 
     if (await el('screen-week').getAttribute('data-view') !== 'day') {
       await page.locator('button[data-view=day]').click();
@@ -126,7 +167,10 @@ try {
     await el('recipe-dialog').waitFor();
     assert.equal(await el('dialog-title').textContent(),title);
     assert.equal(await el('plan-recipe').isVisible(),false);
+    await checkPageBase(page,'#recipe-dialog');
     await el('dialog-close').click();
+    await checkPageBase(page,'html,body,.topbar');
+    assert.equal(await el('app').evaluate(node=>node.classList.contains('is-subpage')),false);
     await weekView.click();
     assert.equal(await el('screen-week').getAttribute('data-view'),'week');
     assert.equal(await el('day-week-actions').isVisible(),false);
@@ -170,6 +214,18 @@ try {
     await page.getByRole('navigation',{name:'Hauptnavigation'}).getByRole('button',{name:'Kochbuch'}).click();
     const archiveCard = page.locator('.archive-card').filter({hasText:title});
     await archiveCard.click();
+    await checkPageBase(page,'#recipe-dialog');
+    const picker=el('dialog-portion-picker');
+    const whole=await stepperLayout(picker);
+    assert.match(await el('portion-count').textContent(),/^4 Portionen$/);
+    await el('portion-plus').click();
+    assert.match(await el('portion-count').textContent(),/^4[.,]5 Portionen$/);
+    assertFixedStepper(whole,await stepperLayout(picker));
+    await el('portion-minus').click();
+    await el('portion-minus').evaluate(button=>{for(let step=0;step<6;step++)button.click()});
+    assert.equal(await el('portion-count').textContent(),'1 Portion');
+    assertFixedStepper(whole,await stepperLayout(picker));
+    await el('portion-plus').evaluate(button=>{for(let step=0;step<6;step++)button.click()});
     const cooking = el('jump-to-ingredients');
     const bring = el('dialog-bring');
     const plan = el('dialog-actions').getByRole('button',{name:'Zum Wochenplan hinzufügen'});
@@ -257,6 +313,8 @@ try {
     assert.match(await el('dialog-bring-notice').innerText(),/kein Bring!-Transfer/);
     await cooking.click();
     await el('cooking-exit').waitFor();
+    await checkPageBase(page,'#recipe-dialog.is-cooking');
+    assertFixedStepper(whole,await stepperLayout(picker));
     for (const action of [edit,print,more,bring,plan,el('dialog-bring-options'),el('dialog-description-section'),el('dialog-nutrition')]) {
       assert.equal(await action.isVisible(),false);
     }
@@ -270,6 +328,23 @@ try {
     await plan.click();
     await el('meal-editor').waitFor();
     assert.equal(await el('meal-recipe').inputValue(),'haushalt-layout');
+    const mealStepper=page.locator('.portion-stepper');
+    const mealLayout=await stepperLayout(mealStepper);
+    await el('meal-need').fill('99,5');
+    assert.match(await el('meal-total').textContent(),/99\.5 Portionen/);
+    assertFixedStepper(mealLayout,await stepperLayout(mealStepper));
+    await el('meal-editor-close').click();
+    await el('dialog-close').click();
+    await checkPageBase(page,'html,body,.topbar');
+
+    await page.getByRole('button',{name:'Einstellungen',exact:true}).click();
+    const householdStepper=page.locator('.household-stepper').first();
+    const householdLayout=await stepperLayout(householdStepper);
+    await el('household-adults').fill('100');
+    assertFixedStepper(householdLayout,await stepperLayout(householdStepper));
+    assert.equal(await householdStepper.locator('[data-step="1"]').getAttribute('aria-disabled'),'true');
+    page.once('dialog', dialog=>dialog.accept());
+    await el('settings-back').click();
     const iconInventory = await page.locator('.ui-icon').evaluateAll(nodes=>nodes.map(node=>({name:node.dataset.icon,href:node.querySelector('use')?.getAttribute('href')})));
     assert(iconInventory.length>0);
     for(const icon of iconInventory){
@@ -285,6 +360,7 @@ try {
   const touchContext = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   const touchPage = await touchContext.newPage();
   await touchPage.clock.setFixedTime(new Date(2026,11,31,12));
+  await touchPage.addInitScript(()=>localStorage.setItem('wachochemer:recipeServings',JSON.stringify({'haushalt-portion-limit':999.5})));
   await touchPage.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.origin!==appOrigin)return route.abort();
@@ -301,6 +377,40 @@ try {
   assert.equal(await touchMore.getAttribute('aria-expanded'),'true');
   await touchMore.tap();
   assert.equal(await touchMore.getAttribute('aria-expanded'),'false');
+  await touchPage.locator('#dialog-close').tap();
+  await checkPageBase(touchPage,'html,body,.topbar');
+  const archiveLimit=touchPage.locator('.archive-card').filter({hasText:limitTitle});
+  await archiveLimit.tap();
+  await touchPage.locator('#dialog-image').evaluate(image=>image.decode());
+  const limitPicker=touchPage.locator('#dialog-portion-picker');
+  const limitBefore=await stepperLayout(limitPicker);
+  const beforeLimitText=await touchPage.locator('#portion-count').textContent();
+  assert.match(beforeLimitText,/999[.,]5 Portionen/);
+  const plus=touchPage.locator('#portion-plus');
+  await plus.scrollIntoViewIfNeeded();
+  const button=await plus.boundingBox();
+  await touchPage.mouse.move(button.x+button.width/2,button.y+button.height/2);
+  await touchPage.mouse.down();
+  await touchPage.waitForFunction(()=>document.getElementById('portion-plus').getAttribute('aria-disabled')==='true');
+  await touchPage.mouse.up();
+  assert.equal(await touchPage.locator('#portion-count').textContent(),'1000 Portionen');
+  assert.equal(await plus.getAttribute('aria-disabled'),'true');
+  assertFixedStepper(limitBefore,await stepperLayout(limitPicker));
+  await touchPage.setViewportSize({width:844,height:390});
+  await checkPageBase(touchPage,'#recipe-dialog');
+  await touchPage.locator('#jump-to-ingredients').tap();
+  await checkPageBase(touchPage,'#recipe-dialog.is-cooking');
+  await touchPage.locator('#cooking-exit').tap();
+  await touchPage.locator('#dialog-close').tap();
+  await checkPageBase(touchPage,'html,body,.topbar');
+  await touchPage.setViewportSize({width:390,height:844});
+  await archiveLimit.tap();
+  await touchPage.waitForFunction(()=>history.state?.wachochemerNavigation?.path?.length===1);
+  await touchPage.goBack();
+  await touchPage.locator('#recipe-dialog').waitFor({state:'hidden'});
+  assert(await archiveLimit.evaluate(node=>node===document.activeElement));
+  await checkPageBase(touchPage,'html,body,.topbar');
+  console.log('PASS touch, rotation, browser Back, shallow image, and held stepper at 999.5 → 1000');
   await touchContext.close();
 } finally {
   await browser.close();
