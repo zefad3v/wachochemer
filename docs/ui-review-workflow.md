@@ -10,6 +10,10 @@ In Codex das Repository `zefad3v/wachochemer` und den aktuellen main wählen. Di
 
 Bei künftigen Aufträgen die Issue-Nummern und betroffenen Ansichten anpassen. In lokalen Codex-Clients können Rollen bei Bedarf als projektspezifische Agenten in `.codex/agents/` eingerichtet werden; keine neue permanente Konfiguration vor dem Pilotnachweis voraussetzen. Cloud-Fähigkeiten zuerst prüfen. Falls verschachtelte Delegation nicht verfügbar ist, koordiniert der Hauptagent die Unteraufgaben direkt; falls gar keine Subagenten verfügbar sind, getrennte Implementierungs- und Prüfphasen bzw. getrennte Aufgaben verwenden und die Einschränkung offen ausweisen.
 
+## Verbindlicher Freigaberahmen
+
+Vor jeder Rolle die [allgemeine Agentenrichtlinie](agent-governance.md) lesen und weitergeben. Ein Review-Befund erlaubt keine neue sichtbare Gestaltung. Bei Kontrast- oder Bedienproblemen zuerst eine Lösung im bereits freigegebenen Spielraum prüfen. Andernfalls konkrete Alternative mit Vergleich zur Entscheidung vorlegen und nur den betroffenen Teil zurückstellen. Koordinator prüft vor Merge alle sichtbaren Änderungen gegen die konkrete Freigabe; nicht zuordenbare Elemente zurücknehmen oder separat vorlegen. Tests und Referenzbilder sind keine nachträgliche Produktfreigabe.
+
 ## Ablauf und Zuständigkeiten
 
 1. Koordinator ermittelt verbindliche Anforderungen aus UI-Standards, freigegebenen Issues und Referenzbildern. Formuliert messbare Kriterien je Ansicht und Zustand; unbekannte Designfragen nicht erfinden. Startet die getrennten Rollen und führt Ergebnisse zusammen.
