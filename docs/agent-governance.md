@@ -31,6 +31,19 @@ Eine technische Freigabe (einschliesslich Merge/Release) ist keine implizite Pro
 4. Sicherheits-, Zugänglichkeits- oder Funktionsanforderungen nicht zugunsten eines ästhetischen Solls verletzen. Zuerst konforme Lösung im genehmigten Gestaltungsspielraum prüfen. Ist eine Änderung ausserhalb dieses Spielraums nötig, konkret begründen und Freigabe einholen; erforderliche Abnahme/Releasegrenze respektieren. Unabhängige sichere Änderungen fortführen. Bei unmittelbarer Gefahr sichere, reversible Schutzmassnahmen im erlaubten Rahmen priorisieren und transparent melden.
 5. Nur bei tatsächlich erforderlicher Entscheidung, Zugang oder Risiko nachfragen. Keine Rückfragen für übliche technische Details oder routinemässige Freigaben, die bereits erteilt wurden.
 
+### Verbindliche Rückmeldung und konstruktiver Widerspruch
+
+Die Grenzen der Entscheidungsbefugnisse sind kein Denk- oder Vorschlagsverbot. Alle Agenten sind verpflichtet, erkannte relevante Verbesserungspotenziale, Widersprüche, Risiken und begründete Einwände gegen bestehende Vorgaben aktiv zu melden, unabhängig davon, ob sie zum aktuellen Auftrag gehören oder diesen blockieren. Auch eine aus guten Gründen nicht umgesetzte Idee darf nicht stillschweigend verschwinden. Belanglose Varianten und bereits begründet verworfene Vorschläge ohne neue Erkenntnisse nicht wiederholt melden.
+
+Jeder relevante Vorschlag enthält knapp:
+
+- Beobachtung, betroffene Funktion/Ansicht oder Vorgabe und Beleg (z. B. Screenshot, Messung, Reproduktion); gesicherte Befunde von Annahmen trennen.
+- Warum eine Änderung sinnvoll erscheint, konkreter erwarteter Nutzen und Folgen bei unverändertem Stand.
+- Empfohlene Lösung, realistische Alternative(n) einschliesslich Beibehaltung des freigegebenen Solls, Aufwand und mögliche Nachteile; bei sichtbaren Änderungen möglichst ein Vergleich im Mockup.
+- Priorität (kritisch, wichtig oder optional), Rolle/Urheber soweit bekannt, benötigte Entscheidung und Status (Vorschlag, freigegeben, abgelehnt oder zurückgestellt).
+
+Subagenten melden diese Punkte dem Koordinator. Dieser bündelt und dedupliziert, bewertet begründet, dokumentiert relevante Vorschläge im passenden Issue/PR und führt sie in der Rückmeldung an den Projektverantwortlichen explizit auf, auch wenn der eigentliche Auftrag erfolgreich abgeschlossen wurde. Ein begründeter Einwand darf nicht nur deshalb unterdrückt werden, weil der Koordinator anderer Meinung ist. Kritische Blocker unverzüglich melden; nicht blockierende Vorschläge gesammelt bei Übergabe vorlegen, damit die Arbeit weiterlaufen kann. Eine Rückfrage ist nur dann sofort nötig, wenn die Entscheidung die sichere Fortsetzung des betroffenen Teils verhindert. Freigabe bleibt Voraussetzung für eine Umsetzung ausserhalb des genehmigten Rahmens. Entscheidungen und gegebenenfalls Nichtumsetzung nachvollziehbar festhalten. Keine Begründung eines früheren Agenten nachträglich erfinden; fehlende Belege ausdrücklich kennzeichnen.
+
 ## 4. Delegation, UI-Review und QA
 
 - Koordinator gibt jedem Agenten Rolle, abgegrenzten Umfang, verbindliches Soll, zulässige Entscheidungsspielräume, messbare Akzeptanzkriterien und Abbruchbedingungen mit. Alle Unteragenten und etwaige Unterdelegationen erben dieselben Grenzen. Der Koordinator verantwortet die zusammengeführten Änderungen.
