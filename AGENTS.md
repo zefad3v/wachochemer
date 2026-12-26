@@ -6,6 +6,15 @@ Dieses Repository ist ausschliesslich `zefad3v/wachochemer`. Vor Schreiboperatio
 
 Ein Supabase-Projekt darf erst nach eindeutig bestätigter Zuordnung zu Wachochemer verändert werden. Öffentliche Projekt-URL und Publishable Key dürfen in die Browserkonfiguration. Datenbankpasswörter, Secret Keys und `service_role` dürfen weder in Browserdateien noch in Commits gelangen.
 
+## Verbindliche Agentenrichtlinie und Entscheidungsgrenzen
+
+Die [allgemeine Arbeits- und Freigaberichtlinie](docs/agent-governance.md) ist ab 26.12.2026 verbindlich und vor Auftragsbeginn zu lesen. Sie gilt für Hauptagent, alle Subagenten, Implementierung, Reviews, QA und Release.
+
+- Eigenständig technische Umsetzung, belegbare Fehlerkorrekturen innerhalb des ausdrücklich freigegebenen Solls, Tests und erlaubte Veröffentlichung erledigen. Keine neue fachliche, gestalterische oder sonstige Produktentscheidung ableiten oder ungefragt umsetzen.
+- Sichtbare Änderungen müssen durch eine konkrete Freigabe oder ausdrücklich delegierten Spielraum gedeckt sein. Zusätzliche Indikatoren, Icons, Konturen, Schatten, Farben, Form-/Layoutänderungen und neue Bedienabläufe sind kein automatischer Teil einer technischen Korrektur, auch nicht aufgrund eines Review-Hinweises oder einer allgemeinen Anforderung an Kontrast/Erkennbarkeit.
+- Bei notwendigen ungeklärten Design-/Produktentscheidungen konkrete Abweichung und Vorschlag vorlegen; nur betroffenen Teil zurückstellen, unabhängige freigegebene Arbeiten fortführen. Zugänglichkeit, Sicherheit und erforderliche Prüfungen nicht umgehen. Keine Änderung der Sollvorgaben zur Rechtfertigung einer Implementierung.
+- Koordinator übergibt Grenzen an jeden Agenten und kontrolliert vor Merge die tatsächlichen Änderungen gegen dokumentierte Freigaben. Nicht freigegebene sichtbare Änderungen aus dem Release entfernen oder separat zur Entscheidung vorlegen. Review-Befund, technische Freigabe und persönliche Produktabnahme auseinanderhalten.
+
 ## Fachliche Vorgaben
 
 - Mehrere Konten teilen einen Haushalt. Alle Mitglieder haben dieselben Rechte.
