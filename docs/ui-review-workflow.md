@@ -14,6 +14,8 @@ Bei künftigen Aufträgen die Issue-Nummern und betroffenen Ansichten anpassen. 
 
 Vor jeder Rolle die [allgemeine Agentenrichtlinie](agent-governance.md) lesen und weitergeben. Ein Review-Befund erlaubt keine neue sichtbare Gestaltung. Bei Kontrast- oder Bedienproblemen zuerst eine Lösung im bereits freigegebenen Spielraum prüfen. Andernfalls konkrete Alternative mit Vergleich zur Entscheidung vorlegen und nur den betroffenen Teil zurückstellen. Koordinator prüft vor Merge alle sichtbaren Änderungen gegen die konkrete Freigabe; nicht zuordenbare Elemente zurücknehmen oder separat vorlegen. Tests und Referenzbilder sind keine nachträgliche Produktfreigabe.
 
+UI-Prüfer und Entwickler melden auch nicht blockierende Verbesserungsideen und begründete Einwände gegen das freigegebene Soll aktiv, mit Befund, Nutzen, Empfehlung, Alternativen, Risiken und Priorität. Der Koordinator dokumentiert diese im zuständigen Issue/PR und legt sie dem Projektverantwortlichen in der Abschlussrückmeldung ausdrücklich vor. Beispiele: zusätzlicher aktiver Navigationsindikator oder Symbolkontur zur Erkennbarkeit. Begründung aus Prüfbelegen ableiten, nicht nachträglich vermuten; Vergleich vorlegen, keine Umsetzung ohne Freigabe.
+
 ## Ablauf und Zuständigkeiten
 
 1. Koordinator ermittelt verbindliche Anforderungen aus UI-Standards, freigegebenen Issues und Referenzbildern. Formuliert messbare Kriterien je Ansicht und Zustand; unbekannte Designfragen nicht erfinden. Startet die getrennten Rollen und führt Ergebnisse zusammen.
