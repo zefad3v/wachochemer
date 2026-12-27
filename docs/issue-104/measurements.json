@@ -1,0 +1,1031 @@
+{
+  "browser": "156.0.8078.79",
+  "results": [
+    {
+      "name": "portrait",
+      "variant": "ist",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            137,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "\"\"",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            199,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "portrait",
+      "variant": "ist",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            137,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            199,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "\"\"",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "portrait",
+      "variant": "soll",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            137,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            199,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "portrait",
+      "variant": "soll",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            137,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            199,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "portrait",
+      "variant": "vorschlag-scrim",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            137,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            199,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "portrait",
+      "variant": "vorschlag-scrim",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            137,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            199,
+            782,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "landscape",
+      "variant": "ist",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            728,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "\"\"",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            784,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "landscape",
+      "variant": "ist",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            728,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            784,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 1px 0px 0px) drop-shadow(rgb(16, 24, 16) -1px 0px 0px) drop-shadow(rgb(16, 24, 16) 0px 1px 0px) drop-shadow(rgb(16, 24, 16) 0px -1px 0px)",
+          "marker": "\"\"",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "landscape",
+      "variant": "soll",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            728,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            784,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "landscape",
+      "variant": "soll",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            728,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            784,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "landscape",
+      "variant": "vorschlag-scrim",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            728,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            784,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "landscape",
+      "variant": "vorschlag-scrim",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            728,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            784,
+            334,
+            48,
+            48
+          ],
+          "radius": "24px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "desktop",
+      "variant": "ist",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            553,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 0px 1px 1px) drop-shadow(rgb(16, 24, 16) 0px -1px 1px)",
+          "marker": "\"\"",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            615,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "desktop",
+      "variant": "ist",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            553,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            615,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "drop-shadow(rgb(16, 24, 16) 0px 1px 1px) drop-shadow(rgb(16, 24, 16) 0px -1px 1px)",
+          "marker": "\"\"",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "desktop",
+      "variant": "soll",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            553,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            615,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "desktop",
+      "variant": "soll",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            553,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(25, 48, 34, 0.5)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            615,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(167, 205, 129, 0.3)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "desktop",
+      "variant": "vorschlag-scrim",
+      "state": "Wochenplan",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": "page",
+          "rect": [
+            553,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": null,
+          "rect": [
+            615,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    },
+    {
+      "name": "desktop",
+      "variant": "vorschlag-scrim",
+      "state": "Kochbuch",
+      "values": [
+        {
+          "name": "Wochenplan",
+          "current": null,
+          "rect": [
+            553,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        },
+        {
+          "name": "Kochbuch",
+          "current": "page",
+          "rect": [
+            615,
+            10,
+            54,
+            54
+          ],
+          "radius": "27px",
+          "background": "rgba(0, 0, 0, 0.6)",
+          "filter": "blur(2px) saturate(1.4)",
+          "boxShadow": "rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px",
+          "icon": [
+            28,
+            28
+          ],
+          "stroke": "1.5px",
+          "iconFilter": "none",
+          "marker": "none",
+          "focus": "rgb(242, 238, 228)"
+        }
+      ],
+      "focus": {
+        "visible": true,
+        "outline": "rgb(225, 235, 191) solid 2px",
+        "offset": "2px",
+        "shadow": "rgb(23, 33, 25) 0px 0px 0px 5px, rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.75) 0px 6px 15px 0px"
+      }
+    }
+  ]
+}

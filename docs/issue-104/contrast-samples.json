@@ -1,0 +1,254 @@
+[
+  {
+    "variant": "ist",
+    "tone": "hell",
+    "colors": [
+      [
+        228,
+        240,
+        217
+      ],
+      [
+        140,
+        151,
+        144
+      ]
+    ],
+    "icon_ratios": [
+      1.02,
+      2.61
+    ],
+    "surface_ratio": 2.56
+  },
+  {
+    "variant": "ist",
+    "tone": "dunkel",
+    "colors": [
+      [
+        61,
+        73,
+        50
+      ],
+      [
+        21,
+        32,
+        25
+      ]
+    ],
+    "icon_ratios": [
+      8.25,
+      14.47
+    ],
+    "surface_ratio": 1.75
+  },
+  {
+    "variant": "ist",
+    "tone": "foto-hell",
+    "colors": [
+      [
+        115,
+        141,
+        99
+      ],
+      [
+        53,
+        74,
+        57
+      ]
+    ],
+    "icon_ratios": [
+      3.17,
+      8.28
+    ],
+    "surface_ratio": 2.61
+  },
+  {
+    "variant": "ist",
+    "tone": "foto-dunkel",
+    "colors": [
+      [
+        83,
+        110,
+        69
+      ],
+      [
+        31,
+        53,
+        36
+      ]
+    ],
+    "icon_ratios": [
+      4.92,
+      11.38
+    ],
+    "surface_ratio": 2.31
+  },
+  {
+    "variant": "soll",
+    "tone": "hell",
+    "colors": [
+      [
+        228,
+        240,
+        217
+      ],
+      [
+        140,
+        151,
+        144
+      ]
+    ],
+    "icon_ratios": [
+      1.02,
+      2.61
+    ],
+    "surface_ratio": 2.56
+  },
+  {
+    "variant": "soll",
+    "tone": "dunkel",
+    "colors": [
+      [
+        61,
+        73,
+        50
+      ],
+      [
+        21,
+        32,
+        25
+      ]
+    ],
+    "icon_ratios": [
+      8.25,
+      14.47
+    ],
+    "surface_ratio": 1.75
+  },
+  {
+    "variant": "soll",
+    "tone": "foto-hell",
+    "colors": [
+      [
+        115,
+        141,
+        99
+      ],
+      [
+        53,
+        74,
+        57
+      ]
+    ],
+    "icon_ratios": [
+      3.17,
+      8.28
+    ],
+    "surface_ratio": 2.61
+  },
+  {
+    "variant": "soll",
+    "tone": "foto-dunkel",
+    "colors": [
+      [
+        83,
+        110,
+        69
+      ],
+      [
+        31,
+        53,
+        36
+      ]
+    ],
+    "icon_ratios": [
+      4.92,
+      11.38
+    ],
+    "surface_ratio": 2.31
+  },
+  {
+    "variant": "vorschlag-scrim",
+    "tone": "hell",
+    "colors": [
+      [
+        122,
+        134,
+        111
+      ],
+      [
+        64,
+        75,
+        68
+      ]
+    ],
+    "icon_ratios": [
+      3.32,
+      7.85
+    ],
+    "surface_ratio": 2.37
+  },
+  {
+    "variant": "vorschlag-scrim",
+    "tone": "dunkel",
+    "colors": [
+      [
+        54,
+        66,
+        43
+      ],
+      [
+        16,
+        27,
+        20
+      ]
+    ],
+    "icon_ratios": [
+      9.2,
+      15.25
+    ],
+    "surface_ratio": 1.66
+  },
+  {
+    "variant": "vorschlag-scrim",
+    "tone": "foto-hell",
+    "colors": [
+      [
+        76,
+        93,
+        63
+      ],
+      [
+        28,
+        44,
+        33
+      ]
+    ],
+    "icon_ratios": [
+      6.16,
+      12.66
+    ],
+    "surface_ratio": 2.06
+  },
+  {
+    "variant": "vorschlag-scrim",
+    "tone": "foto-dunkel",
+    "colors": [
+      [
+        63,
+        81,
+        51
+      ],
+      [
+        20,
+        35,
+        24
+      ]
+    ],
+    "icon_ratios": [
+      7.44,
+      14.12
+    ],
+    "surface_ratio": 1.9
+  }
+]
